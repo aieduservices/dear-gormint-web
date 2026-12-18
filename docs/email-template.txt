@@ -1,0 +1,49 @@
+EMAIL TEMPLATE (used by the Android "Send mail" button)
+Style follows Pankaj Tanwar's original Dear Gormint invoice: satirical "Dear Gormint" invoice framing,
+Rs 10 / 50 / 200 tiers, "i'm paying road tax", "i just want them to ack and start acting on it".
+Polite enough for officials, with a clear repair request and legal basis.
+
+SUBJECT
+Pothole invoice: {jolts} jolts on {distanceKm} km in {city} on {date} | Ref {reportId}
+
+BODY
+Dear Respected Government ({authorityName}),
+
+I am a tax-paying rider. Today my bike paid for your roads, so here is the invoice.
+
+RIDE
+Date: {date}
+Area: {areaLine}
+Distance: {distanceKm} km in {duration}
+Jolts recorded by phone sensors: {jolts} (Minor {minor}, Major {major}, Severe {severe})
+
+ITEMISED BUMP BILL
+Minor impacts   {minor} x Rs 10   = Rs {minorAmt}
+Major impacts   {major} x Rs 50   = Rs {majorAmt}
+Severe impacts  {severe} x Rs 200  = Rs {severeAmt}
+Bad-stretch surcharge             = Rs {surcharge}
+-----------------------------------------------
+TOTAL                             = Rs {total}
+
+WORST SPOTS (please inspect and repair)
+{worstList}
+(each line: "1. SEVERE · {road} · {locality} · https://maps.google.com/?q={lat},{lon}")
+
+ROADS ON THIS RIDE AND WHO MAINTAINS THEM
+{roadsList}
+(each line: "- {road label} → {authority name}")
+
+WHY THIS IS ADDRESSED TO YOU
+{legal}
+
+I am not asking for a cheque. I am asking for these stretches to be repaired, and for an acknowledgement
+that this was received. I'm paying road tax. I expect roads that don't break my bike, or my back.
+
+Regards,
+A tax-paying rider
+
+---
+Report ID {reportId} · Recorded with {appName} ({playLink})
+Live pothole map of India: https://deargormint.com/map
+Raw motion/location CSVs attached where available. Phone sensors detect road impacts; please verify on site.
+Dear Gormint is a citizen satire app and is not affiliated with any government.

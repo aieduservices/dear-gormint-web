@@ -1,0 +1,392 @@
+(() => {
+  const API = window.DG.API;
+  const SEV_COL = { MINOR: "#e8710a", MAJOR: "#d93025", SEVERE: "#8e24aa" };
+  const STATUS_COL = { stale: "#9aa0a6", fixed: "#1e8e3e" };
+  const CITIES = [
+    ["Bengaluru", 12.9716, 77.5946], ["Mumbai", 19.076, 72.8777], ["Delhi", 28.6139, 77.209], ["Chennai", 13.0827, 80.2707],
+    ["Hyderabad", 17.385, 78.4867], ["Kolkata", 22.5726, 88.3639], ["Pune", 18.5204, 73.8567], ["Ahmedabad", 23.0225, 72.5714],
+    ["Jaipur", 26.9124, 75.7873], ["Lucknow", 26.8467, 80.9462], ["Kanpur", 26.4499, 80.3319], ["Nagpur", 21.1458, 79.0882],
+    ["Indore", 22.7196, 75.8577], ["Bhopal", 23.2599, 77.4126], ["Surat", 21.1702, 72.8311], ["Patna", 25.5941, 85.1376],
+    ["Gurugram", 28.4595, 77.0266], ["Noida", 28.5355, 77.391], ["Ghaziabad", 28.6692, 77.4538], ["Thane", 19.2183, 72.9781],
+    ["Navi Mumbai", 19.033, 73.0297], ["Visakhapatnam", 17.6868, 83.2185], ["Kochi", 9.9312, 76.2673],
+    ["Thiruvananthapuram", 8.5241, 76.9366], ["Coimbatore", 11.0168, 76.9558], ["Mysuru", 12.2958, 76.6394],
+    ["Mangaluru", 12.9141, 74.856], ["Chandigarh", 30.7333, 76.7794], ["Bhubaneswar", 20.2961, 85.8245],
+    ["Guwahati", 26.1445, 91.7362], ["Vadodara", 22.3072, 73.1812], ["Ludhiana", 30.901, 75.8573], ["Agra", 27.1767, 78.0081],
+    ["Varanasi", 25.3176, 82.9739], ["Raipur", 21.2514, 81.6296], ["Ranchi", 23.3441, 85.3096], ["Dehradun", 30.3165, 78.0322],
+    ["Panaji", 15.4909, 73.8278]
+  ];
+
+const GM_ICON = '<svg viewBox="0 0 24 24" width="16" height="16" style="vertical-align:-3px;margin-right:5px"><defs><clipPath id="gmp"><path d="M12 1.5C7.86 1.5 4.5 4.86 4.5 9c0 5.6 7.5 13.5 7.5 13.5s7.5-7.9 7.5-13.5c0-4.14-3.36-7.5-7.5-7.5z"/></clipPath></defs><g clip-path="url(#gmp)"><rect width="12" height="9.5" fill="#4285F4"/><rect x="12" width="12" height="9.5" fill="#EA4335"/><rect y="9.5" width="24" height="4.5" fill="#FBBC04"/><rect y="14" width="24" height="10" fill="#34A853"/></g><circle cx="12" cy="9" r="2.7" fill="#fff"/></svg>';
+  const fmt = n => Number(n || 0).toLocaleString("en-IN");
+  const ago = ms => {
+    const s = Math.max(1, (Date.now() - ms) / 1000);
+    if (s < 3600) return Math.round(s / 60) + " min ago";
+    if (s < 86400) return Math.round(s / 3600) + " h ago";
+    const d = Math.round(s / 86400);
+    if (d > 60) return "in " + new Date(ms).toLocaleDateString("en-IN", { month: "short", year: "numeric" });
+    return d + (d === 1 ? " day ago" : " days ago");
+  };
+  const big = u => u.includes("ik.imagekit.io/blrpotholes/") ? u.replace("ik.imagekit.io/blrpotholes/", "ik.imagekit.io/blrpotholes/tr:w-900/") : u;
+  const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const gm = (lat, lon) => `https://www.google.com/maps/search/?api=1&query=${lat},${lon}`;
+  const thumb = u => u.replace("ik.imagekit.io/blrpotholes/", "ik.imagekit.io/blrpotholes/tr:n-ik_ml_thumbnail/");
+  const sv = (lat, lon) => `https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${lat},${lon}`;
+  const embed = (lat, lon) => `https://maps.google.com/maps?q=${lat},${lon}&t=k&z=19&output=embed`;
+
+  // ---- base map: Esri street / satellite (free, keyless). Detail panel uses Google Maps embeds and links.
+  const map = L.map("map", { zoomControl: true, minZoom: 4, maxZoom: 19, worldCopyJump: true, preferCanvas: true })
+    .setView([22.5, 79], 5);
+  const street = L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}",
+    { maxZoom: 19, attribution: "Basemap © Esri, HERE, Garmin, NGA, USGS | Data: Dear Gormint riders, <a href=\"https://blr-potholes.pages.dev\" target=\"_blank\" rel=\"noopener\">Bengaluru Live Pothole Map</a>" }).addTo(map);
+  const sat = L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
+    { maxZoom: 19, attribution: "Imagery © Esri, Maxar, Earthstar Geographics | Data: Dear Gormint riders, <a href=\"https://blr-potholes.pages.dev\" target=\"_blank\" rel=\"noopener\">Bengaluru Live Pothole Map</a>" });
+  const Toggle = L.Control.extend({
+    onAdd() {
+      const b = L.DomUtil.create("div", "maptoggle");
+      b.textContent = "Satellite";
+      L.DomEvent.on(b, "click", e => {
+        L.DomEvent.stop(e);
+        if (map.hasLayer(street)) { map.removeLayer(street); sat.addTo(map); b.textContent = "Streets"; }
+        else { map.removeLayer(sat); street.addTo(map); b.textContent = "Satellite"; }
+      });
+      return b;
+    }
+  });
+  new Toggle({ position: "topright" }).addTo(map);
+  const layer = L.layerGroup().addTo(map);
+
+  // ---- KPIs
+  fetch(API + "/v1/stats").then(r => r.json()).then(s => {
+    for (const k of ["potholes", "jolts", "devices", "photos"]) document.getElementById("k-" + k).textContent = fmt(s[k]);
+  }).catch(() => {});
+
+  // ---- city jump
+  const sel = document.getElementById("city");
+  for (const [n, la, lo] of CITIES) sel.add(new Option(n, la + "," + lo));
+  sel.onchange = () => { if (sel.value) { const [la, lo] = sel.value.split(",").map(Number); map.setView([la, lo], 12); } };
+  document.getElementById("locate").onclick = () => map.locate({ setView: true, maxZoom: 14 });
+
+  const q = new URLSearchParams(location.search);
+  if (q.get("embed")) { document.body.classList.add("embed"); setTimeout(() => map.invalidateSize(), 0); }
+  if (q.get("lat") && q.get("lon")) map.setView([+q.get("lat"), +q.get("lon")], +q.get("z") || 15);
+  else if (q.get("city")) { const c = CITIES.find(c => c[0].toLowerCase() === q.get("city").toLowerCase()); if (c) map.setView([c[1], c[2]], 12); }
+
+  // ---- data
+  let items = [], sortBy = "last", reqId = 0, timer;
+  const load = () => {
+    clearTimeout(timer);
+    timer = setTimeout(async () => {
+      const b = map.getBounds(), z = map.getZoom(), id = ++reqId;
+      const bbox = [b.getSouth(), b.getWest(), b.getNorth(), b.getEast()].map(v => v.toFixed(4)).join(",");
+      try {
+        const since = showOld ? "" : `&since=${Math.floor((Date.now() - MONTH) / 3600000) * 3600000}`;
+        const r = await fetch(`${API}/v1/potholes?bbox=${bbox}&zoom=${z}${since}`);
+        const d = await r.json();
+        if (id !== reqId) return;
+        render(d);
+      } catch (e) { console.warn(e); }
+    }, 250);
+  };
+
+  // Spots not reported for a month are assumed fixed and hidden unless the visitor asks for them.
+  const MONTH = 30 * 86400000;
+  let showOld = new URLSearchParams(location.search).get("old") === "1";
+  const isOld = it => Date.now() - Math.max(it.lastSeen, it.status === "confirmed" ? it.lastVerified || 0 : 0) > MONTH;
+  const colorOf = it => (isOld(it) ? "#9aa0a6" : STATUS_COL[it.status]) || SEV_COL[it.maxSeverity] || "#d93025";
+
+  const OldCtl = L.Control.extend({
+    onAdd() {
+      const b = L.DomUtil.create("button", "oldbtn");
+      b.type = "button";
+      L.DomEvent.disableClickPropagation(b);
+      L.DomEvent.on(b, "click", () => { showOld = !showOld; load(); });
+      this.b = b;
+      return b;
+    }
+  });
+  const oldCtl = new OldCtl({ position: "bottomleft" }).addTo(map);
+  let lastData = { items: [] };
+
+  function render(d) {
+    lastData = d;
+    layer.clearLayers();
+    const all = d.items || [];
+    items = showOld ? all : all.filter(i => !isOld(i));
+    const hidden = all.length - items.length;
+    oldCtl.b.textContent = showOld ? "Hide spots older than 1 month" : `Show older than 1 month${hidden ? ` (${hidden} hidden)` : ""}`;
+    oldCtl.b.classList.toggle("on", showOld);
+    if (d.clusters) {
+      for (const c of items) {
+        const size = Math.min(64, 22 + Math.sqrt(c.count) * 4);
+        const icon = L.divIcon({ className: "", iconSize: [size, size],
+          html: `<div class="cl" style="width:${size}px;height:${size}px;background:${isOld(c) ? "#9aa0a6" : SEV_COL[c.maxSeverity]}cc">${c.count > 999 ? Math.round(c.count / 1000) + "k" : c.count}</div>` });
+        L.marker([c.lat, c.lon], { icon, title: `${c.count} jolts · ${c.cells} potholes` })
+          .on("click", () => map.setView([c.lat, c.lon], Math.max(map.getZoom() + 3, 12))).addTo(layer);
+      }
+    } else {
+      for (const p of items) {
+        const r = Math.min(18, 5 + Math.sqrt(p.count) * 2.2);
+        L.circleMarker([p.lat, p.lon], {
+          radius: r, color: "#fff", weight: 2, fillColor: colorOf(p), fillOpacity: p.status === "stale" ? 0.55 : 0.9,
+          dashArray: p.status === "stale" ? "3 3" : null
+        }).bindTooltip(`${p.maxSeverity.toLowerCase()} · reported ${p.count}× · ${ago(p.lastSeen)}${p.photos?.length ? " · 📷" : ""}`)
+          .on("click", () => show(p)).addTo(layer);
+      }
+    }
+    list();
+  }
+
+  function list() {
+    const ol = document.getElementById("items");
+    const pts = items.filter(i => i.status !== undefined);
+    if (!pts.length) {
+      ol.innerHTML = `<li class="empty">${items.length ? "Zoom in further to list individual potholes." : (showOld ? "No potholes reported here yet. Ride here with the app and be the first change maker." : "No potholes reported here in the last month. Tap “Show older than 1 month” to see older ones.")}</li>`;
+      return;
+    }
+    let arr = pts.slice();
+    if (sortBy === "last") arr.sort((a, b) => b.lastSeen - a.lastSeen);
+    if (sortBy === "count") arr.sort((a, b) => b.count - a.count);
+    if (sortBy === "stale") arr = arr.filter(p => p.status === "stale").sort((a, b) => a.lastSeen - b.lastSeen);
+    if (!arr.length) { ol.innerHTML = `<li class="empty">Nothing to verify here. 🎉</li>`; return; }
+    ol.innerHTML = arr.slice(0, 60).map((p, i) =>
+      `<li data-i="${pts.indexOf(p)}"><i class="dot" style="background:${colorOf(p)}"></i><span>${esc(p.road || p.maxSeverity.toLowerCase() + " pothole")}<br><small style="color:#888">${ago(p.lastSeen)} · ${p.devices} rider${p.devices === 1 ? "" : "s"}</small></span><span class="c">${p.count}×</span></li>`).join("");
+    ol.querySelectorAll("li[data-i]").forEach(li => li.onclick = () => { const p = pts[+li.dataset.i]; map.setView([p.lat, p.lon], Math.max(map.getZoom(), 16)); show(p); });
+  }
+  document.querySelectorAll(".tabs button").forEach(b => b.onclick = () => {
+    document.querySelectorAll(".tabs button").forEach(x => x.classList.toggle("on", x === b));
+    sortBy = b.dataset.sort; list();
+  });
+
+  async function show(p) {
+    stopPicking();
+    const el = reportPanel("");
+    const cm = p.source === "blr-potholes";
+    const when = new Date(p.lastSeen).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
+    const statusText = isOld(p) && p.status !== "fixed"
+      ? `No reports since ${when}, so we assume it was fixed${cm ? ` (community report from <a href="https://blr-potholes.pages.dev" target="_blank" rel="noopener">Bengaluru Live Pothole Map</a>)` : ""}. Still there? Tap “Still there” to bring it back.`
+      : { active: "Active", stale: "Not reported for 7+ days – maybe fixed? Please verify", fixed: "Reported fixed", confirmed: "Verified still there" }[p.status] || p.status;
+    const badge = isOld(p) && p.status !== "fixed" ? `<span class="badge stale">assumed fixed</span>` : `<span class="badge ${p.status}">${esc(p.status)}</span>`;
+    el.innerHTML = `
+      <h3 id="rp-title">${esc(p.road || "Pothole")} ${badge}</h3>
+      <div class="meta">${statusText}</div>
+      ${p.photos?.length ? `<a class="hero-photo" href="${esc(p.photos[p.photos.length - 1])}" target="_blank" rel="noopener"><img src="${esc(big(p.photos[p.photos.length - 1]))}" alt="Pothole photo"></a>` : ""}
+      <div class="grid"><div><b>${p.count}×</b>reported</div><div><b>${p.devices}</b>riders</div><div><b style="color:${SEV_COL[p.maxSeverity]}">${p.maxSeverity[0] + p.maxSeverity.slice(1).toLowerCase()}</b>worst</div></div>
+      <div class="meta">Latest report ${ago(p.lastSeen)} · first seen ${new Date(p.firstSeen).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })} · avg intensity ${p.avgScore}/100${p.marks ? ` · ${p.marks} manual mark${p.marks > 1 ? "s" : ""}` : ""}</div>
+      ${p.photos?.length > 1 ? `<div class="photos">${p.photos.slice(0, -1).reverse().map(u => `<a href="${esc(u)}" target="_blank" rel="noopener"><img src="${esc(thumb(u))}" alt="Pothole photo" loading="lazy"></a>`).join("")}</div>` : ""}
+      ${cm && !isOld(p) ? `<div class="meta">Includes community reports from <a href="https://blr-potholes.pages.dev" target="_blank" rel="noopener">Bengaluru Live Pothole Map</a></div>` : ""}
+      <iframe loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="${embed(p.lat, p.lon)}" title="Google Maps"></iframe>
+      <div class="btns">
+        <a href="${gm(p.lat, p.lon)}" target="_blank" rel="noopener">${GM_ICON}Open in Google Maps</a>
+        <a href="${sv(p.lat, p.lon)}" target="_blank" rel="noopener">${GM_ICON}Street View</a>
+        <button class="yes" data-v="1">Still there</button><button class="no" data-v="0">Fixed</button>
+      </div>
+      <div class="who" id="who">Finding who maintains this road…</div>`;
+    el.querySelectorAll("button[data-v]").forEach(b => b.onclick = async () => {
+      const key = "dg-v-" + p.id;
+      if (localStorage.getItem(key)) { b.textContent = "Thanks, already noted"; return; }
+      b.disabled = true;
+      try {
+        const r = await fetch(`${API}/v1/potholes/${p.id}/verify`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ stillThere: b.dataset.v === "1" }) });
+        const d = await r.json();
+        localStorage.setItem(key, "1");
+        b.textContent = "Thanks! Status: " + d.status;
+        load();
+      } catch { b.textContent = "Try again"; b.disabled = false; }
+    });
+    try {
+      const a = await (await fetch(`${API}/v1/authority?lat=${p.lat}&lon=${p.lon}`)).json();
+      const pl = a.place || {}, au = a.authority || {}, rd = a.road || {};
+      const road = rd.ref || rd.name || "This road";
+      const kind = { NH: "National Highway", SH: "State Highway", MDR: "District road", URBAN: "City road", RURAL: "Rural road" }[rd.type] || "Road";
+      const where = [pl.ward && "Ward " + (pl.wardNumber ? pl.wardNumber + " · " : "") + pl.ward, pl.city, pl.state].filter(Boolean).join(", ");
+      document.getElementById("who").innerHTML =
+        `<div><b>${esc(road)}</b> · ${kind}${where ? " · " + esc(where) : ""}</div>
+         <div>Responsible: <b>${esc(au.name || "Ministry of Road Transport and Highways")}</b></div>
+         ${au.portal ? `<div><a href="${esc(au.portal)}" target="_blank" rel="noopener">Complaint portal</a>${au.phone ? " · Helpline " + esc(au.phone) : ""}${au.twitter ? " · " + esc(au.twitter) : ""}</div>` : ""}
+         ${a.legal ? `<div class="meta" style="margin-top:4px">${esc(a.legal)}</div>` : ""}`;
+    } catch { document.getElementById("who").textContent = ""; }
+  }
+
+  // ---- report a pothole from the website (POST /v1/marks)
+  const deviceId = (() => {
+    let d = localStorage.getItem("dg-device");
+    if (!d) { d = (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(16).slice(2)); localStorage.setItem("dg-device", d); }
+    return d;
+  })();
+  const newId = () => (crypto.randomUUID ? crypto.randomUUID() : "w" + Date.now() + Math.random().toString(16).slice(2, 10));
+  const inIndia = (la, lo) => la >= 6 && la <= 37.6 && lo >= 68 && lo <= 97.6;
+  let pick = null, pickMarker = null, picking = false;
+
+  const ReportCtl = L.Control.extend({
+    onAdd() {
+      const b = L.DomUtil.create("button", "reportbtn");
+      b.type = "button";
+      b.textContent = "＋ Report a pothole";
+      L.DomEvent.on(b, "click", e => { L.DomEvent.stop(e); startReport(); });
+      return b;
+    }
+  });
+  new ReportCtl({ position: "topleft" }).addTo(map);
+
+  // Report UI lives in a modal dialog; picking on the map temporarily hides it behind a banner.
+  const modal = document.createElement("div");
+  modal.className = "dg-modal"; modal.hidden = true;
+  modal.innerHTML = `<div class="dg-dialog" role="dialog" aria-modal="true" aria-labelledby="rp-title"><button type="button" class="dg-x" aria-label="Close">×</button><div class="dg-body" id="rp-form"></div></div>`;
+  document.body.appendChild(modal);
+  modal.querySelector(".dg-x").onclick = endReport;
+  modal.addEventListener("click", ev => { if (ev.target === modal) endReport(); });
+  document.addEventListener("keydown", ev => { if (ev.key === "Escape" && !modal.hidden) endReport(); });
+  const banner = L.DomUtil.create("div", "dg-banner", map.getContainer());
+  banner.hidden = true;
+  banner.innerHTML = `<span>Tap the pothole's spot on the map</span><button type="button">Cancel</button>`;
+  L.DomEvent.disableClickPropagation(banner);
+  banner.querySelector("button").onclick = () => { stopPicking(); pick ? showForm() : startReport(); };
+
+  function reportPanel(html) {
+    const el = modal.querySelector(".dg-body");
+    el.innerHTML = html;
+    modal.hidden = false;
+    return el;
+  }
+
+  function startPicking() {
+    picking = true;
+    modal.hidden = true;
+    banner.hidden = false;
+    map.getContainer().classList.add("picking");
+  }
+
+  function stopPicking() {
+    picking = false;
+    banner.hidden = true;
+    map.getContainer().classList.remove("picking");
+  }
+
+  function useMyLocation(btn) {
+    if (!navigator.geolocation) { alert("Location is not available in this browser. Pick the spot on the map instead."); return; }
+    btn.disabled = true; btn.textContent = "Locating…";
+    navigator.geolocation.getCurrentPosition(
+      p => setPick(p.coords.latitude, p.coords.longitude, true),
+      () => { btn.disabled = false; btn.textContent = "◎ Use my current location"; alert("Could not get your location. Pick the spot on the map instead."); },
+      { enableHighAccuracy: true, timeout: 15000, maximumAge: 60000 });
+  }
+
+  function startReport() {
+    stopPicking();
+    if (pickMarker) { map.removeLayer(pickMarker); pickMarker = null; }
+    pick = null;
+    const el = reportPanel(`
+      <h3 id="rp-title">Report a pothole</h3>
+      <p class="meta">Where is it? Stand near the pothole and use your location, or pick the spot on the map.</p>
+      <div class="dg-choices">
+        <button type="button" id="rp-loc" class="yes">◎ Use my current location</button>
+        <button type="button" id="rp-map">🗺 Pick on the map</button>
+      </div>`);
+    el.querySelector("#rp-loc").onclick = ev => useMyLocation(ev.currentTarget);
+    el.querySelector("#rp-map").onclick = startPicking;
+    el.querySelector("#rp-loc").focus();
+  }
+
+  function endReport() {
+    stopPicking();
+    if (pickMarker) { map.removeLayer(pickMarker); pickMarker = null; }
+    pick = null;
+    modal.hidden = true;
+  }
+
+  map.on("click", e => { if (picking) setPick(e.latlng.lat, e.latlng.lng, false); });
+
+  function setPick(lat, lon, fly) {
+    if (!inIndia(lat, lon)) { alert("Please pick a location in India."); return; }
+    stopPicking();
+    pick = { lat: +lat.toFixed(6), lon: +lon.toFixed(6) };
+    if (pickMarker) pickMarker.setLatLng([pick.lat, pick.lon]);
+    else pickMarker = L.marker([pick.lat, pick.lon]).addTo(map);
+    map.setView([pick.lat, pick.lon], Math.max(map.getZoom(), fly ? 17 : map.getZoom()));
+    showForm();
+  }
+
+  function showForm() {
+    if (!pick) return;
+    const f = reportPanel(`
+      <h3 id="rp-title">Report a pothole</h3>
+      <div class="meta">📍 ${pick.lat}, ${pick.lon} · <a href="${gm(pick.lat, pick.lon)}" target="_blank" rel="noopener">${GM_ICON}check in Google Maps</a> · <button type="button" class="linkbtn" id="rp-move">Change location</button></div>
+      <div class="dg-label">How bad is it?</div>      <div class="sevpick">
+        <label><input type="radio" name="rp-sev" value="MINOR"> Minor</label>
+        <label><input type="radio" name="rp-sev" value="MAJOR" checked> Major</label>
+        <label><input type="radio" name="rp-sev" value="SEVERE"> Severe</label>
+      </div>
+      <label class="rp-file">📷 Add a photo (recommended)<input id="rp-photo" type="file" accept="image/*" capture="environment"></label>
+      <div id="rp-prev"></div>
+      <textarea id="rp-note" maxlength="280" rows="2" placeholder="Note (optional), e.g. deep pothole, left lane"></textarea>
+      <p class="hint">Your report, photo and note become public on this map (anonymous). Please avoid faces and number plates.</p>
+      <div class="btns"><button type="button" id="rp-send" class="yes">Submit report</button><button type="button" id="rp-cancel">Cancel</button></div>
+      <div id="rp-status" class="meta"></div>`);
+    f.querySelector("#rp-photo").onchange = ev => {
+      const file = ev.target.files && ev.target.files[0];
+      f.querySelector("#rp-prev").innerHTML = file ? `<img src="${URL.createObjectURL(file)}" alt="" style="max-height:120px;border-radius:8px;margin-top:6px">` : "";
+    };
+    f.querySelector("#rp-send").onclick = submitReport;
+    f.querySelector("#rp-cancel").onclick = endReport;
+    f.querySelector("#rp-move").onclick = startPicking;
+  }
+
+  async function toJpegBase64(file) {
+    const img = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = URL.createObjectURL(file); });
+    const scale = Math.min(1, 1600 / Math.max(img.naturalWidth, img.naturalHeight));
+    const c = document.createElement("canvas");
+    c.width = Math.round(img.naturalWidth * scale); c.height = Math.round(img.naturalHeight * scale);
+    c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+    let q = 0.8, data = c.toDataURL("image/jpeg", q);
+    while (data.length > 2_000_000 && q > 0.4) { q -= 0.1; data = c.toDataURL("image/jpeg", q); }
+    return data.split(",")[1];
+  }
+
+  async function submitReport() {
+    const f = document.getElementById("rp-form"), st = f.querySelector("#rp-status"), btn = f.querySelector("#rp-send");
+    btn.disabled = true; st.textContent = "Uploading…";
+    try {
+      const body = { id: newId(), t: Date.now(), lat: pick.lat, lon: pick.lon,
+        severity: (f.querySelector('input[name="rp-sev"]:checked') || {}).value || "MAJOR",
+        note: f.querySelector("#rp-note").value.trim().slice(0, 280) };
+      const file = f.querySelector("#rp-photo").files[0];
+      if (file) body.photo = await toJpegBase64(file);
+      const r = await fetch(`${API}/v1/marks`, { method: "POST",
+        headers: { "Content-Type": "application/json", "X-App": "web", "X-App-Version": "1", "X-Device": deviceId },
+        body: JSON.stringify(body) });
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(d.error || "HTTP " + r.status);
+      const at = { lat: pick.lat, lon: pick.lon };
+      if (pickMarker) { map.removeLayer(pickMarker); pickMarker = null; }
+      pick = null;
+      reportPanel(`<h3 id="rp-title">Thank you, change maker! 🙏</h3>
+        <div class="meta">Your pothole is on the map${d.photoUrl ? " with your photo" : ""}. Share it so the responsible office sees it.</div>
+        <div class="btns"><a href="${gm(at.lat, at.lon)}" target="_blank" rel="noopener">${GM_ICON}Open in Google Maps</a>
+        <button type="button" id="rp-again">Report another</button><button type="button" id="rp-done">Done</button></div><div class="who" id="who">Finding who maintains this road…</div>`);
+      document.getElementById("rp-again").onclick = startReport;
+      document.getElementById("rp-done").onclick = endReport;
+      map.setView([at.lat, at.lon], Math.max(map.getZoom(), 16));
+      load();
+      try {
+        const a = await (await fetch(`${API}/v1/authority?lat=${at.lat}&lon=${at.lon}`)).json();
+        const au = a.authority || {}, rd = a.road || {};
+        const subject = encodeURIComponent(`Pothole report at ${rd.ref || rd.name || "this road"}${a.place && a.place.city ? ", " + a.place.city : ""}`);
+        const bodyTxt = encodeURIComponent(`Dear Respected Government (${au.name || "Ministry of Road Transport and Highways"}),\n\nI am reporting a pothole at ${at.lat}, ${at.lon}:\n${gm(at.lat, at.lon)}\n\n${a.legal || ""}\n\nPlease inspect and repair it, and acknowledge this report.\n\nRegards,\nA tax-paying citizen\n\nLive pothole map: https://deargormint.com/map`);
+        const to = (au.to || []).join(","), cc = (au.cc || []).join(",");
+        document.getElementById("who").innerHTML = `<div>Responsible: <b>${esc(au.name || "Ministry of Road Transport and Highways")}</b></div>
+          <div class="btns"><a href="mailto:${to}?cc=${encodeURIComponent(cc)}&subject=${subject}&body=${bodyTxt}">✉️ Email the authority</a>${au.portal ? `<a href="${esc(au.portal)}" target="_blank" rel="noopener">Complaint portal</a>` : ""}</div>`;
+      } catch { document.getElementById("who").textContent = ""; }
+    } catch (e) {
+      st.textContent = "Could not submit: " + e.message;
+      btn.disabled = false;
+    }
+  }
+
+  const hdr = document.getElementById("hdr-report");
+  if (hdr) hdr.onclick = startReport;
+  if (q.get("report")) startReport();
+  window.addEventListener("message", ev => { if (ev.origin === location.origin && ev.data === "dg-report") startReport(); });
+
+  map.on("moveend", load);
+  load();
+})();

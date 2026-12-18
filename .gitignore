@@ -1,0 +1,9 @@
+.venv/
+__pycache__/
+*.pyc
+.firebase/
+web/.firebaserc
+local.settings.json
+*.zip
+*-service-account*.json
+.env

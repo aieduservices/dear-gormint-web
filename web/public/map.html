@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>India Pothole Map – Dear Gormint · live, crowd-sourced by riders</title>
+<meta name="description" content="Live crowd-sourced pothole map of India from Dear Gormint riders. Every jolt your bike feels is plotted: frequency, severity, latest report, photos, and who is responsible for fixing the road.">
+<link rel="canonical" href="https://deargormint.com/map">
+<meta name="theme-color" content="#0f0f10">
+<meta property="og:title" content="India Pothole Map – Dear Gormint">
+<meta property="og:description" content="Every jhatka our riders feel, on one map of India. Drive like a change maker.">
+<meta property="og:url" content="https://deargormint.com/map">
+<link rel="icon" href="data:image/svg+xml,<svg viewBox='0 0 100 100' width='64' height='64'><rect width='100' height='100' rx='22' fill='%23111'/><path d='M14 54h24l7-14 9 30 8-26 4 10h20' fill='none' stroke='%23fff' stroke-width='7' stroke-linecap='round' stroke-linejoin='round'/></svg>">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+<link rel="stylesheet" href="/map.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="/"><svg viewBox="0 0 100 100" width="34" height="34"><rect width="100" height="100" rx="22" fill="#111"/><path d="M14 54h24l7-14 9 30 8-26 4 10h20" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg><b>Dear Gormint</b></a>
+  <div class="title"><h1>India Pothole Map</h1><span>Every jhatka our riders feel. <em>You drive like a change maker.</em></span></div>
+  <div class="kpis" id="kpis">
+    <div><b id="k-potholes">–</b>potholes</div>
+    <div><b id="k-jolts">–</b>jolts</div>
+    <div><b id="k-devices">–</b>riders</div>
+    <div><b id="k-photos">–</b>photos</div>
+  </div>
+  <button type="button" class="cta rep" id="hdr-report">+ Report pothole</button>
+  <a class="cta" href="https://play.google.com/store/apps/details?id=com.app.deargovernment" target="_blank" rel="noopener">Get the app</a>
+</header>
+
+<main class="layout">
+  <div id="map" aria-label="Map of reported potholes in India"></div>
+
+  <aside class="panel" id="panel">
+    <div class="search">
+      <select id="city" aria-label="Jump to city"><option value="">Jump to a city…</option></select>
+      <button id="locate" title="My location">◎</button>
+    </div>
+
+    <div class="legend">
+      <div><i class="dot sev2"></i>Severe</div><div><i class="dot sev1"></i>Major</div><div><i class="dot sev0"></i>Minor</div>
+      <div><i class="dot stale"></i>Not reported 7+ days · verify?</div><div><i class="dot fixed"></i>Fixed</div><div><i class="dot stale"></i>No report for 1+ month: assumed fixed (hidden)</div>
+      <p class="hint">Bigger circle = reported more often. Zoom in to see individual potholes.</p>
+    </div>
+
+    <section id="detail" class="detail" hidden></section>
+
+    <section class="list">
+      <div class="tabs"><button data-sort="last" class="on">Latest reported</button><button data-sort="count">Most reported</button><button data-sort="stale">Verify these</button></div>
+      <ol id="items"><li class="empty">Zoom into a city to see potholes.</li></ol>
+    </section>
+
+    <footer class="mini">
+      Data: anonymous jolts from Dear Gormint &amp; Dear Government riders. Phone sensors detect road impacts; please verify on site.
+      Satire app, not affiliated with any government. <a href="/privacy">Privacy</a> · <a href="https://github.com/aieduservices/dear-gormint-web" target="_blank" rel="noopener">GitHub</a>
+    </footer>
+  </aside>
+</main>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<script src="/config.js"></script>
+<script src="/map.js"></script>
+</body>
+</html>

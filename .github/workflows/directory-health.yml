@@ -1,0 +1,63 @@
+name: Daily authority-directory health (AI)
+# Checks every authority portal/source link once a day and asks an AI step to summarise what needs fixing.
+on:
+  schedule:
+    - cron: "30 0 * * *" # 06:00 IST
+  workflow_dispatch:
+permissions:
+  contents: read
+  issues: write
+  models: read
+jobs:
+  health:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check links
+        run: |
+          python3 - <<'PY' > report.txt
+          import json, urllib.request, concurrent.futures as cf
+          d = json.load(open("data/authorities.json", encoding="utf-8"))
+          entries = [("default", d["default"])] + [(f"national.{k}", v) for k, v in d["national"].items()]
+          for s, v in d["states"].items():
+              entries += [(f"{s}.{k}", v[k]) for k in ("pwd", "urban", "rural", "grievance")]
+          entries += [(f"city.{c}", v) for c, v in d["cities"].items()]
+          urls = sorted({(n, u) for n, e in entries for u in (e.get("portal"), e.get("source")) if u})
+          def head(item):
+              n, u = item
+              try:
+                  req = urllib.request.Request(u, headers={"User-Agent": "DearGormint-link-check"})
+                  with urllib.request.urlopen(req, timeout=15) as r:
+                      return n, u, r.status
+              except Exception as ex:
+                  return n, u, type(ex).__name__ + ":" + str(getattr(ex, "code", ""))
+          with cf.ThreadPoolExecutor(16) as ex:
+              res = list(ex.map(head, urls))
+          bad = [r for r in res if r[2] != 200]
+          noemail = [n for n, e in entries if not e.get("to")]
+          print(f"Checked {len(res)} links; {len(bad)} not OK.")
+          for n, u, s in bad: print(f"BROKEN {n} {u} {s}")
+          print(f"Entries without email ({len(noemail)}): " + ", ".join(noemail[:80]))
+          PY
+          cat report.txt >> "$GITHUB_STEP_SUMMARY"
+      - name: AI summary
+        id: ai
+        continue-on-error: true
+        uses: actions/ai-inference@v1
+        with:
+          model: openai/gpt-4o-mini
+          max-tokens: 700
+          system-prompt: >-
+            You maintain an open directory of Indian road authorities. Given a link-check report, write a short markdown
+            checklist of what volunteers should fix first (broken official links, missing emails for big states/cities).
+            Be concise. Never invent emails.
+          prompt-file: report.txt
+      - name: Update tracking issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SUMMARY: ${{ steps.ai.outputs.response }}
+        run: |
+          body=$(printf '## Daily directory health\n\n%s\n\n<details><summary>Raw report</summary>\n\n```\n%s\n```\n</details>\n' "${SUMMARY:-AI summary unavailable}" "$(head -c 50000 report.txt)")
+          num=$(gh issue list --repo "$GITHUB_REPOSITORY" --label directory-health --state open --json number -q '.[0].number')
+          if [ -n "$num" ]; then gh issue edit "$num" --repo "$GITHUB_REPOSITORY" --body "$body"
+          else gh issue create --repo "$GITHUB_REPOSITORY" --title "Authority directory health (auto-updated daily)" --label directory-health --body "$body"; fi

@@ -1,0 +1,79 @@
+# Dear Gormint / Dear Government – backend API contract (v1)
+
+Base URL: `$API_BASE` — deployment configuration, never committed (the website injects it at deploy time; the apps at build time).
+All requests/responses are JSON (UTF-8) unless stated. CORS allows `*`.
+
+Common request headers from the Android apps:
+- `X-App`: `com.app.deargovernment` or `com.app.deargormint`
+- `X-App-Version`: e.g. `1.1.0`
+- `X-Device`: random UUID generated once per install (stored in SharedPreferences). No personal data.
+
+## POST /v1/jolts  – upload detected jolts of a finished ride
+Request:
+```json
+{
+  "rideId": "uuid",
+  "startedAt": 1797300000000,
+  "distanceMeters": 10400.5,
+  "events": [
+    {"id": "uuid", "t": 1797300123456, "lat": 12.9716, "lon": 77.5946,
+     "severity": "MINOR|MAJOR|SEVERE", "score": 72, "accel": 9.8, "jerk": 120.0, "speed": 8.3}
+  ]
+}
+```
+- Events without lat/lon are skipped by the server. `t` = epoch ms of the jolt. `speed` m/s or null.
+- Max 2000 events per request (send in chunks).
+Response `200`: `{"accepted": 14, "skipped": 0}`
+
+## POST /v1/marks  – manual pothole mark (optionally with photo), sent during a ride
+Request:
+```json
+{"id": "uuid", "t": 1797300123456, "lat": 12.97, "lon": 77.59, "note": "deep pothole, left lane",
+ "photo": "<base64 JPEG, longest side <= 1600 px, <= 1.5 MB>"}
+```
+`photo` and `note` are optional.
+Response `200`: `{"id": "uuid", "photoUrl": "https://.../photos/uuid.jpg" | null}`
+
+## GET /v1/authority?lat=12.97&lon=77.59  – who is responsible for this road
+Response `200`:
+```json
+{
+  "road": {"type": "NH|SH|MDR|URBAN|RURAL|UNKNOWN", "ref": "NH 44", "name": "Hosur Road", "highway": "trunk"},
+  "place": {"ward": "Koramangala", "wardNumber": "151", "city": "Bengaluru", "ulb": "Bruhat Bengaluru Mahanagara Palike",
+            "ulbType": "Municipal Corporation", "district": "Bengaluru Urban", "state": "Karnataka"},
+  "authority": {"name": "National Highways Authority of India", "level": "central|state|local",
+                "to": ["email@..."], "cc": ["email@..."], "portal": "https://...", "phone": "1033",
+                "twitter": "@NHAI_Official"},
+  "legal": "One-paragraph legal basis (act / section) for this authority's responsibility.",
+  "default": {"name": "Ministry of Road Transport and Highways", "to": ["..."]},
+  "source": "osm-overpass+nominatim+civicatlas"
+}
+```
+On any lookup failure the server still returns 200 with `road.type = "UNKNOWN"` and `authority` = the default (MoRTH).
+
+## POST /v1/authority/batch – group many points (e.g. all jolts of a ride) into recipients
+Request: `{"points": [{"lat": 12.97, "lon": 77.59}, ...]}` (max 50 points; the app sends up to 50 jolts, most severe first)
+Response `200`:
+```json
+{"results": [ <same object as GET /v1/authority>, ... ],
+ "recipients": {"to": ["..."], "cc": ["..."]},
+ "authorities": [{"name": "...", "count": 9, "roads": ["NH 44", "Hosur Road"]}]}
+```
+
+## GET /v1/potholes?bbox=south,west,north,east&zoom=12  – map data
+Response `200`:
+```json
+{"zoom": 12, "clusters": false,
+ "items": [{"id": "tdr1v9y2", "lat": 12.97, "lon": 77.59, "count": 37, "devices": 6, "maxSeverity": "SEVERE", "avgScore": 71,
+            "firstSeen": 1797000000000, "lastSeen": 1797300000000, "status": "active|stale|fixed|confirmed",
+            "photos": ["https://.../photos/uuid.jpg"], "road": "NH 44", "authority": "NHAI"}]}
+```
+At low zoom (`zoom < 11`) the server returns aggregated `clusters: true` items (`count`, `lat`, `lon`, `cells`).
+Status rule: `active` = reported in the last 7 days; `stale` = not reported for 7+ days ("maybe fixed – please verify");
+`fixed` = verified fixed by users; `confirmed` = user verified still there.
+
+## POST /v1/potholes/{id}/verify  – `{"stillThere": true|false}` → `{"status": "..."}`
+
+## GET /v1/stats  – `{"jolts": 1234, "potholes": 321, "devices": 45, "photos": 12, "rides": 99, "updatedAt": ...}`
+
+## GET /health  – `{"ok": true}`

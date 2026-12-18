@@ -1,0 +1,2377 @@
+{
+  "version": "2026-12-17",
+  "default": {
+    "name": "Ministry of Road Transport and Highways (MoRTH)",
+    "level": "central",
+    "to": [
+      "js.morth@gov.in"
+    ],
+    "cc": [],
+    "portal": "https://pgportal.gov.in",
+    "phone": "",
+    "twitter": "@MORTHIndia",
+    "source": "https://www.india.gov.in/category/driving-transport/ministry/ministry-of-road-transport-and-highways-1531939293394403"
+  },
+  "national": {
+    "MORTH": {
+      "name": "Ministry of Road Transport and Highways (MoRTH)",
+      "level": "central",
+      "to": [
+        "js.morth@gov.in"
+      ],
+      "cc": [],
+      "portal": "https://pgportal.gov.in",
+      "phone": "",
+      "twitter": "@MORTHIndia",
+      "source": "https://www.india.gov.in/category/driving-transport/ministry/ministry-of-road-transport-and-highways-1531939293394403"
+    },
+    "NHAI": {
+      "name": "National Highways Authority of India (NHAI)",
+      "level": "central",
+      "to": [
+        "rajmargyatra@nhai.org"
+      ],
+      "cc": [],
+      "portal": "https://rajmargyatra.nhai.gov.in",
+      "phone": "1033",
+      "twitter": "@NHAI_Official",
+      "source": "https://rajmargyatra.nhai.gov.in/"
+    },
+    "NHIDCL": {
+      "name": "National Highways & Infrastructure Development Corporation Ltd (NHIDCL)",
+      "level": "central",
+      "to": [
+        "info@nhidcl.com"
+      ],
+      "cc": [],
+      "portal": "https://www.nhidcl.com",
+      "phone": "011-26768950",
+      "twitter": "",
+      "source": "https://www.nhidcl.com/en/corporate-office"
+    }
+  },
+  "legal": {
+    "NH": "Under Section 5 of the National Highways Act, 1956, it is the responsibility of the Central Government (Ministry of Road Transport and Highways) to develop and maintain National Highways. This work is executed by the National Highways Authority of India (constituted under the NHAI Act, 1988), by NHIDCL, or by State PWD National Highway wings acting as agencies of MoRTH. Section 198A of the Motor Vehicles Act, 1988 (inserted in 2019) makes the designated authority, contractor, consultant or concessionaire liable for failure to comply with the standards for road design, construction and maintenance.",
+    "SH": "State Highways are maintained by the State Public Works Department or a state road development corporation (e.g. KRDCL / KSHIP in Karnataka) under state highways legislation such as the Karnataka Highways Act, 1964. Under Section 198A of the Motor Vehicles Act, 1988 (2019 amendment), the responsible authority or contractor is liable for failing to follow road design, construction and maintenance standards that results in death or disability.",
+    "MDR": "Major District Roads and Other District Roads are maintained by the State PWD through its district divisions, with some district/rural roads under the Zilla Panchayat. Section 198A of the Motor Vehicles Act, 1988 (2019 amendment) applies to the responsible road-owning authority or contractor that fails to follow road design, construction and maintenance standards.",
+    "URBAN": "Under the 74th Constitutional Amendment (1992), 'roads and bridges' is listed in the Twelfth Schedule as a function devolved to Urban Local Bodies. City roads are therefore maintained by the municipal corporation or council under its state municipal law (for Bengaluru, the Greater Bengaluru Governance Act, 2024, which created the Greater Bengaluru Authority and its city corporations). Section 198A of the Motor Vehicles Act, 1988 (2019 amendment) makes the responsible authority or contractor liable for failing to follow road design, construction and maintenance standards.",
+    "RURAL": "Village roads fall under Panchayati Raj Institutions under the 73rd Constitutional Amendment (Eleventh Schedule: 'roads, culverts, bridges'). Roads built under PMGSY are maintained by the state rural roads development agency through 5-year maintenance contracts signed with the construction contractor, after which they enter the state's zonal maintenance cycle. Section 198A of the Motor Vehicles Act, 1988 applies to the responsible authority or contractor.",
+    "UNKNOWN": "The road category could not be determined. The complaint is addressed to the Ministry of Road Transport and Highways, the nodal ministry for road transport and highways, and filed via CPGRAMS. The complainant requests that it be forwarded to the competent road-owning authority (NHAI/State PWD/Urban Local Body/Panchayat) for action under the applicable statute and Section 198A of the Motor Vehicles Act, 1988."
+  },
+  "states": {
+    "Andhra Pradesh": {
+      "pwd": {
+        "name": "Roads & Buildings Department, Andhra Pradesh",
+        "level": "state",
+        "to": [
+          "encadmnrb@gmail.com"
+        ],
+        "cc": [],
+        "portal": "https://randb.ap.gov.in",
+        "phone": "",
+        "twitter": "",
+        "source": "https://randb.ap.gov.in/National-Highways"
+      },
+      "urban": {
+        "name": "Municipal Administration & Urban Development (CDMA), Andhra Pradesh",
+        "level": "state",
+        "to": [],
+        "cc": [],
+        "portal": "https://cdma.ap.gov.in",
+        "phone": "",
+        "twitter": "",
+        "source": "https://cdma.ap.gov.in"
+      },
+      "rural": {
+        "name": "Andhra Pradesh Rural Development / Panchayati Raj Dept (PMGSY roads: NRIDA OMMAS / Meri Sadak)",
+        "level": "state",
+        "to": [],
+        "cc": [],
+        "portal": "https://pmgsy.dord.gov.in/Home/CitizenPage/",
+        "phone": "",
+        "twitter": "",
+        "source": "https://pmgsy.dord.gov.in/Home/CitizenPage/"
+      },
+      "grievance": {
+        "name": "Public Grievance Redressal System (PGRS / Meekosam), Andhra Pradesh",
+        "level": "state",
+        "to": [],
+        "cc": [],
+        "portal": "https://pgrs.ap.gov.in",
+        "phone": "1100",
+        "twitter": "",
+        "source": "https://pgrs.ap.gov.in"
+      }
+    },
+    "Arunachal Pradesh": {
+      "pwd": {
+        "name": "Public Works Department, Arunachal Pradesh",
+        "level": "state",
+        "to": [
+          "cesidp-pwd-arn@nic.in"
+        ],
+        "cc": [],
+        "portal": "https://www.arunachalpwd.org",
+        "phone": "",
+        "twitter": "",
+        "source": "https://www.arunachalpwd.org/pdf/12122023/information_appelant-authority.pdf"
+      },
+      "urban": {
+        "name": "Urban Development & Housing Department, Arunachal Pradesh",
+        "level": "state",
+        "to": [],
+        "cc": [],
+        "portal": "https://arunachalpradesh.gov.in",
+        "phone": "",
+        "twitter": "",
+        "source": "https://arunachalpradesh.gov.in"
+      },
+      "rural": {
+        "name": "Arunachal Pradesh Rural Development / Panchayati Raj Dept (PMGSY roads: NRIDA OMMAS / Meri Sadak)",
+        "level": "state",
+        "to": [],
+        "cc": [],
+        "portal": "https://pmgsy.dord.gov.in/Home/CitizenPage/",
+        "phone": "",
+        "twitter": "",
+        "source": "https://pmgsy.dord.gov.in/Home/CitizenPage/"
+      },
+      "grievance": {
+        "name": "Arunachal Pradesh: CPGRAMS (select the State/UT as the organisation)",
+        "level": "central",
+        "to": [],
+        "cc": [],
+        "portal": "https://pgportal.gov.in",
+        "phone": "",
+        "twitter": "",
+        "source": "https://pgportal.gov.in"
+      }
+    },
+    "Assam": {
+      "pwd": {
+        "name": "Public Works (Roads) Department, Assam",
+        "level": "state",
+        "to": [
+          "cepwdnhassam@gmail.com"
+        ],
+        "cc": [],
+        "portal": "https://pwdroads.assam.gov.in",
+        "phone": "",
+        "twitter": "",
+        "source": "https://pwdbnh.assam.gov.in/about-us/key-contacts"
+      },
+      "urban": {
+        "name": "Housing & Urban Affairs Department, Assam",
+        "level": "state",
+        "to": [],
+        "cc": [],
+        "portal": "https://assam.gov.in",
+        "phone": "",
+        "twitter": "",
+        "source": "https://assam.gov.in"
+      },
+      "rural": {
+        "name": "Assam Rural Development / Panchayati Raj Dept (PMGSY roads: NRIDA OMMAS / Meri Sadak)",
+        "level": "state",
+        "to": [],
+        "cc": [],
+        "portal": "https://pmgsy.dord.gov.in/Home/CitizenPage/",
+        "phone": "",
+        "twitter": "",
+        "source": "https://pmgsy.dord.gov.in/Home/CitizenPage/"
+      },
+      "grievance": {
+        "name": "Chief Minister of Assam - Write to CM / Public Grievances",
+        "level": "state",
+        "to": [
+          "cm@assam.gov.in"
+        ],
+        "cc": [],
+        "portal": "https://cm.assam.gov.in/write-to-cm",
+        "phone": "0361-2262222",
+        "twitter": "",
+        "source": "https://cm.assam.gov.in/write-to-cm"
+      }
+    },
+    "Bihar": {
+      "pwd": {
+        "name": "Road Construction Department, Bihar",
+        "level": "state",
+        "to": [
+          "secyrcd-bih@nic.in"
+        ],
+        "cc": [],
+        "portal": "https://state.bihar.gov.in/rcd",
+        "phone": "",
+        "twitter": "",
+        "source": "https://state.bihar.gov.in/rcd/"
+      },
+      "urban": {
+        "name": "Urban Development & Housing Department, Bihar",
+        "level": "state",
+        "to": [],
+        "cc": [],
+        "portal": "https://state.bihar.gov.in/urban/ULBHome.html",
+        "phone": "",
+        "twitter": "",
+        "source": "https://state.bihar.gov.in/urban/ULBHome.html"
+      },
+      "rural": {
+        "name": "Bihar Rural Development / Panchayati Raj Dept (PMGSY roads: NRIDA OMMAS / Meri Sadak)",
+        "level": "state",
+        "to": [],
+        "cc": [],
+        "portal": "https://pmgsy.dord.gov.in/Home/CitizenPage/",
+        "phone": "",
+        "twitter": "",
+        "source": "https://pmgsy.dord.gov.in/Home/CitizenPage/"
+      },
+      "grievance": {
+        "name": "Bihar Lok Shikayat Nivaran (Public Grievance Redressal)",
+        "level": "state",
+        "to": [],
+        "cc": [],
+        "portal": "https://lokshikayat.bihar.gov.in",
+        "phone": "",
+        "twitter": "",
+        "source": "https://lokshikayat.bihar.gov.in"
+      }
+    },
+    "Chhattisgarh": {
+      "pwd": {
+        "name": "Public Works Department (Lok Nirman Vibhag), Chhattisgarh",
+        "level": "state",
+        "to": [
+          "einc.pwd.cg@gov.in"
+        ],
+        "cc": [],
+        "portal": "https://pwd.cg.nic.in",
+        "phone": "",
+        "twitter": "",
+        "source": "https://pwd.cg.nic.in/EinC_Control/ContactUs.aspx"
+      },
+      "urban": {
+        "name": "Urban Administration & Development Department, Chhattisgarh",
+        "level": "state",
+        "to": [],
+        "cc": [],
+        "portal": "https://uad.cg.gov.in",
+        "phone": "",
+        "twitter": "",
+        "source": "https://uad.cg.gov.in"
+      },
+      "rural": {
+        "name": "Chhattisgarh Rural Development / Panchayati Raj Dept (PMGSY roads: NRIDA OMMAS / Meri Sadak)",
+        "level": "state",
+        "to": [],
+        "cc": [],
+        "portal": "https://pmgsy.dord.gov.in/Home/CitizenPage/",
+        "phone": "",
+        "twitter": "",
+        "source": "https://pmgsy.dord.gov.in/Home/CitizenPage/"
+      },
+      "grievance": {
+        "name": "Jan Darshan (CM grievance portal), Chhattisgarh",
+        "level": "state",
+        "to": [],
+        "cc": [],
+        "portal": "https://jandarshan.cg.nic.in",
+        "phone": "",
+        "twitter": "",
+        "source": "https://jandarshan.cg.nic.in"
+      }
+    },
+    "Goa": {
+      "pwd": {
+        "name": "Public Works Department, Goa",
+        "level": "state",
+        "to": [
+          "pce-pwd.goa@nic.in"
+        ],
+        "cc": [],
+        "portal": "https://pwd.goa.gov.in",
+        "phone": "",
+        "twitter": "",
+        "source": "https://www.pwd.goa.gov.in/com-jea/programmes-projects-and-schemes/building/43-content?format=feed&type=rss"
+      },
+      "urban": {
+        "name": "Urban Development Department, Goa",
+        "level": "state",
+        "to": [],
+        "cc": [],
+        "portal": "https://goa.gov.in",
+        "phone": "",
+        "twitter": "",
+        "source": "https://goa.gov.in"
+      },
+      "rural": {
+        "name": "Goa Rural Development / Panchayati Raj Dept (PMGSY roads: NRIDA OMMAS / Meri Sadak)",
+        "level": "state",
+        "to": [],
+        "cc": [],
+        "portal": "https://pmgsy.dord.gov.in/Home/CitizenPage/",
+        "phone": "",
+        "twitter": "",
+        "source": "https://pmgsy.dord.gov.in/Home/CitizenPage/"
+      },
+      "grievance": {
+        "name": "Goa: CPGRAMS (select the State/UT as the organisation)",
+        "level": "central",
+        "to": [],
+        "cc": [],
+        "portal": "https://pgportal.gov.in",
+        "phone": "",
+        "twitter": "",
+        "source": "https://pgportal.gov.in"
+      }
+    },
+    "Gujarat": {
+      "pwd": {
+        "name": "Roads & Buildings Department, Gujarat",
+        "level": "state",
+        "to": [
+          "secrnb@gujarat.gov.in"
+        ],
+        "cc": [],
+        "portal": "https://rnb.gujarat.gov.in",
+        "phone": "",
+        "twitter": "",
+        "source": "https://rnb.gujarat.gov.in/ContactUs"
+      },
+      "urban": {
+        "name": "Urban Development & Urban Housing Department, Gujarat",
+        "level": "state",
+        "to": [],
+        "cc": [],
+        "portal": "https://udd.gujarat.gov.in",
+        "phone": "",
+        "twitter": "",
+        "source": "https://udd.gujarat.gov.in"
+      },
+      "rural": {
+        "name": "Gujarat Rural Development / Panchayati Raj Dept (PMGSY roads: NRIDA OMMAS / Meri Sadak)",
+        "level": "state",
+        "to": [],
+        "cc": [],
+        "portal": "https://pmgsy.dord.gov.in/Home/CitizenPage/",
+        "phone": "",
+        "twitter": "",
+        "source": "https://pmgsy.dord.gov.in/Home/CitizenPage/"
+      },
+      "grievance": {
+        "name": "SWAGAT (CM online grievance), Gujarat",
+        "level": "state",
+        "to": [],
+        "cc": [],
+        "portal": "https://swagat.gujarat.gov.in",
+        "phone": "",
+        "twitter": "",
+        "source": "https://swagat.gujarat.gov.in"
+      }
+    },
+    "Haryana": {
+      "pwd": {
+        "name": "Public Works (B&R) Department, Haryana",
+        "level": "state",
+        "to": [
+          "pwd-eic@hry.nic.in"
+        ],
+        "cc": [],
+        "portal": "https://haryanapwd.gov.in",
+        "phone": "",
+        "twitter": "",
+        "source": "https://haryanapwd.gov.in/home/Contact_us.html"
+      },
+      "urban": {
+        "name": "Department of Urban Local Bodies, Haryana",
+        "level": "state",
+        "to": [],
+        "cc": [],
+        "portal": "https://ulbharyana.gov.in",
+        "phone": "",
+        "twitter": "",
+        "source": "https://ulbharyana.gov.in"
+      },
+      "rural": {
+        "name": "Haryana Rural Development / Panchayati Raj Dept (PMGSY roads: NRIDA OMMAS / Meri Sadak)",
+        "level": "state",
+        "to": [],
+        "cc": [],
+        "portal": "https://pmgsy.dord.gov.in/Home/CitizenPage/",
+        "phone": "",
+        "twitter": "",
+        "source": "https://pmgsy.dord.gov.in/Home/CitizenPage/"
+      },
+      "grievance": {
+        "name": "CM Window, Haryana",
+        "level": "state",
+        "to": [],
+        "cc": [],
+        "portal": "https://cmharyanacell.nic.in",
+        "phone": "",
+        "twitter": "",
+        "source": "https://cmharyanacell.nic.in"
+      }
+    },
+    "Himachal Pradesh": {
+      "pwd": {
+        "name": "Public Works Department, Himachal Pradesh",
+        "level": "state",
+        "to": [
+          "pwdsecy-hp@nic.in"
+        ],
+        "cc": [],
+        "portal": "https://hppwd.hp.gov.in",
+        "phone": "",
+        "twitter": "",
+        "source": "https://hppwd.hp.gov.in/contact-us-0"
+      },
+      "urban": {
+        "name": "Urban Development Department, Himachal Pradesh",
+        "level": "state",
+        "to": [],
+        "cc": [],
+        "portal": "https://ud.hp.gov.in",
+        "phone": "",
+        "twitter": "",
+        "source": "https://ud.hp.gov.in"
+      },
+      "rural": {
+        "name": "Himachal Pradesh Rural Development / Panchayati Raj Dept (PMGSY roads: NRIDA OMMAS / Meri Sadak)",
+        "level": "state",
+        "to": [],
+        "cc": [],
+        "portal": "https://pmgsy.dord.gov.in/Home/CitizenPage/",
+        "phone": "",
+        "twitter": "",
+        "source": "https://pmgsy.dord.gov.in/Home/CitizenPage/"
+      },
+      "grievance": {
+        "name": "CM Sankalp Sewa (helpline 1100), Himachal Pradesh",
+        "level": "state",
+        "to": [],
+        "cc": [],
+        "portal": "https://cmsankalp.hp.gov.in",
+        "phone": "1100",
+        "twitter": "",
+        "source": "https://cmsankalp.hp.gov.in"
+      }
+    },
+    "Jharkhand": {
+      "pwd": {
+        "name": "Road Construction Department, Jharkhand",
+        "level": "state",
+        "to": [
+          "secyrcd-jhr@nic.in"
+        ],
+        "cc": [],
+        "portal": "https://rcd.jharkhand.gov.in",
+        "phone": "0651-2400747",
+        "twitter": "",
+        "source": "https://rcd.jharkhand.gov.in/ccase.php"
+      },
+      "urban": {
+        "name": "Urban Development & Housing Department, Jharkhand",
+        "level": "state",
+        "to": [],
+        "cc": [],
+        "portal": "https://udhd.jharkhand.gov.in",
+        "phone": "",
+        "twitter": "",
+        "source": "https://udhd.jharkhand.gov.in"
+      },
+      "rural": {
+        "name": "Jharkhand Rural Development / Panchayati Raj Dept (PMGSY roads: NRIDA OMMAS / Meri Sadak)",
+        "level": "state",
+        "to": [],
+        "cc": [],
+        "portal": "https://pmgsy.dord.gov.in/Home/CitizenPage/",
+        "phone": "",
+        "twitter": "",
+        "source": "https://pmgsy.dord.gov.in/Home/CitizenPage/"
+      },
+      "grievance": {
+        "name": "Chief Minister of Jharkhand - Interact with CM",
+        "level": "state",
+        "to": [],
+        "cc": [],
+        "portal": "https://cm.jharkhand.gov.in/interactwith-cm",
+        "phone": "",
+        "twitter": "",
+        "source": "https://cm.jharkhand.gov.in/interactwith-cm"
+      }
+    },
+    "Karnataka": {
+      "pwd": {
+        "name": "Public Works Department, Karnataka (Secretary, PWD)",
+        "level": "state",
+        "to": [
+          "secytech-pwd@karnataka.gov.in"
+        ],
+        "cc": [],
+        "portal": "https://kpwd.karnataka.gov.in",
+        "phone": "080-22251548",
+        "twitter": "",
+        "source": "https://kpwd.karnataka.gov.in/7/contact-us/en"
+      },
+      "urban": {
+        "name": "Urban Development Department, Karnataka (Secretary, UDD)",
+        "level": "state",
+        "to": [
+          "secy-ud@karnataka.gov.in"
+        ],
+        "cc": [],
+        "portal": "https://udd.karnataka.gov.in",
+        "phone": "080-22035079",
+        "twitter": "",
+        "source": "https://udd.karnataka.gov.in/207/contact-us/en"
+      },
+      "rural": {
+        "name": "Rural Development & Panchayat Raj Department, Karnataka (Principal Secretary)",
+        "level": "state",
+        "to": [
+          "prs-rdpr@gov.in"
+        ],
+        "cc": [],
+        "portal": "https://rdpr.karnataka.gov.in",
+        "phone": "080-22032446",
+        "twitter": "",
+        "source": "https://rdpr.karnataka.gov.in/47/who-is-who/kn"
+      },
+      "grievance": {
+        "name": "Praja Seve / Janaspandana iPGRS, Karnataka",
+        "level": "state",
+        "to": [],
+        "cc": [],
+        "portal": "https://ipgrs.karnataka.gov.in",
+        "phone": "1902",
+        "twitter": "",
+        "source": "https://ipgrs.karnataka.gov.in/"
+      }
+    },
+    "Kerala": {
+      "pwd": {
+        "name": "Public Works Department, Kerala",
+        "level": "state",
+        "to": [
+          "secy.pwd@kerala.gov.in"
+        ],
+        "cc": [],
+        "portal": "https://pwd.kerala.gov.in",
+        "phone": "",
+        "twitter": "",
+        "source": "https://www.pwd.kerala.gov.in/IMF_website/About_us/whos_who.php?id=PrWTDD7QTBwvObHx8LIaZV26UfGv97Pf3J2cMDeFwnyORizUMsgQDDjUu-7DCP2Ayk4tRVXQSggtqrrcye3LyZwfG0bRqXDKpksCuoCvrFw&id_ml=RU4="
+      },
+      "urban": {
+        "name": "Local Self Government Department, Kerala",
+        "level": "state",
+        "to": [],
+        "cc": [],
+        "portal": "https://lsgkerala.gov.in",
+        "phone": "",
+        "twitter": "",
+        "source": "https://lsgkerala.gov.in"
+      },
+      "rural": {
+        "name": "Kerala Rural Development / Panchayati Raj Dept (PMGSY roads: NRIDA OMMAS / Meri Sadak)",
+        "level": "state",
+        "to": [],
+        "cc": [],
+        "portal": "https://pmgsy.dord.gov.in/Home/CitizenPage/",
+        "phone": "",
+        "twitter": "",
+        "source": "https://pmgsy.dord.gov.in/Home/CitizenPage/"
+      },
+      "grievance": {
+        "name": "CM's Public Grievance Redressal Cell, Kerala",
+        "level": "state",
+        "to": [],
+        "cc": [],
+        "portal": "https://cmd.kerala.gov.in",
+        "phone": "",
+        "twitter": "",
+        "source": "https://cmd.kerala.gov.in"
+      }
+    },
+    "Madhya Pradesh": {
+      "pwd": {
+        "name": "Public Works Department, Madhya Pradesh",
+        "level": "state",
+        "to": [
+          "pwdbhop@mp.nic.in"
+        ],
+        "cc": [],
+        "portal": "https://mppwd.gov.in",
+        "phone": "",
+        "twitter": "",
+        "source": "https://mppwd.gov.in/contact-us"
+      },
+      "urban": {
+        "name": "Urban Development & Housing Department, Madhya Pradesh",
+        "level": "state",
+        "to": [],
+        "cc": [],
+        "portal": "https://mpurban.gov.in",
+        "phone": "",
+        "twitter": "",
+        "source": "https://mpurban.gov.in"
+      },
+      "rural": {
+        "name": "Madhya Pradesh Rural Development / Panchayati Raj Dept (PMGSY roads: NRIDA OMMAS / Meri Sadak)",
+        "level": "state",
+        "to": [],
+        "cc": [],
+        "portal": "https://pmgsy.dord.gov.in/Home/CitizenPage/",
+        "phone": "",
+        "twitter": "",
+        "source": "https://pmgsy.dord.gov.in/Home/CitizenPage/"
+      },
+      "grievance": {
+        "name": "CM Helpline 181, Madhya Pradesh",
+        "level": "state",
+        "to": [],
+        "cc": [],
+        "portal": "https://cmhelpline.mp.gov.in",
+        "phone": "181",
+        "twitter": "",
+        "source": "https://cmhelpline.mp.gov.in"
+      }
+    },
+    "Maharashtra": {
+      "pwd": {
+        "name": "Public Works Department, Maharashtra",
+        "level": "state",
+        "to": [
+          "sec.pwdroads@maharashtra.gov.in"
+        ],
+        "cc": [],
+        "portal": "https://pwd.maharashtra.gov.in",
+        "phone": "",
+        "twitter": "",
+        "source": "https://pwd.maharashtra.gov.in/en/mantralay-directory/"
+      },
+      "urban": {
+        "name": "Urban Development Department, Maharashtra",
+        "level": "state",
+        "to": [],
+        "cc": [],
+        "portal": "https://urban.maharashtra.gov.in",
+        "phone": "",
+        "twitter": "",
+        "source": "https://urban.maharashtra.gov.in"
+      },
+      "rural": {
+        "name": "Maharashtra Rural Development / Panchayati Raj Dept (PMGSY roads: NRIDA OMMAS / Meri Sadak)",
+        "level": "state",
+        "to": [],
+        "cc": [],
+        "portal": "https://pmgsy.dord.gov.in/Home/CitizenPage/",
+        "phone": "",
+        "twitter": "",
+        "source": "https://pmgsy.dord.gov.in/Home/CitizenPage/"
+      },
+      "grievance": {
+        "name": "Aaple Sarkar Grievance Redressal, Maharashtra",
+        "level": "state",
+        "to": [],
+        "cc": [],
+        "portal": "https://grievances.maharashtra.gov.in",
+        "phone": "",
+        "twitter": "",
+        "source": "https://grievances.maharashtra.gov.in"
+      }
+    },
+    "Manipur": {
+      "pwd": {
+        "name": "Public Works Department, Manipur",
+        "level": "state",
+        "to": [],
+        "cc": [],
+        "portal": "https://pwdmanipur.mn.gov.in",
+        "phone": "",
+        "twitter": "",
+        "source": "https://pwdmanipur.mn.gov.in"
+      },
+      "urban": {
+        "name": "Municipal Administration, Housing & Urban Development (MAHUD), Manipur",
+        "level": "state",
+        "to": [],
+        "cc": [],
+        "portal": "https://mahud.mn.gov.in",
+        "phone": "",
+        "twitter": "",
+        "source": "https://mahud.mn.gov.in"
+      },
+      "rural": {
+        "name": "Manipur Rural Development / Panchayati Raj Dept (PMGSY roads: NRIDA OMMAS / Meri Sadak)",
+        "level": "state",
+        "to": [],
+        "cc": [],
+        "portal": "https://pmgsy.dord.gov.in/Home/CitizenPage/",
+        "phone": "",
+        "twitter": "",
+        "source": "https://pmgsy.dord.gov.in/Home/CitizenPage/"
+      },
+      "grievance": {
+        "name": "Manipur: CPGRAMS (select the State/UT as the organisation)",
+        "level": "central",
+        "to": [],
+        "cc": [],
+        "portal": "https://pgportal.gov.in",
+        "phone": "",
+        "twitter": "",
+        "source": "https://pgportal.gov.in"
+      }
+    },
+    "Meghalaya": {
+      "pwd": {
+        "name": "Public Works Department, Meghalaya",
+        "level": "state",
+        "to": [
+          "stateroads310@gmail.com"
+        ],
+        "cc": [],
+        "portal": "https://megpwd.gov.in",
+        "phone": "",
+        "twitter": "",
+        "source": "https://megpwd.gov.in/contacts.html"
+      },
+      "urban": {
+        "name": "Urban Affairs Department, Meghalaya",
+        "level": "state",
+        "to": [],
+        "cc": [],
+        "portal": "https://megurban.gov.in",
+        "phone": "",
+        "twitter": "",
+        "source": "https://megurban.gov.in"
+      },
+      "rural": {
+        "name": "Meghalaya Rural Development / Panchayati Raj Dept (PMGSY roads: NRIDA OMMAS / Meri Sadak)",
+        "level": "state",
+        "to": [],
+        "cc": [],
+        "portal": "https://pmgsy.dord.gov.in/Home/CitizenPage/",
+        "phone": "",
+        "twitter": "",
+        "source": "https://pmgsy.dord.gov.in/Home/CitizenPage/"
+      },
+      "grievance": {
+        "name": "Meghalaya: CPGRAMS (select the State/UT as the organisation)",
+        "level": "central",
+        "to": [],
+        "cc": [],
+        "portal": "https://pgportal.gov.in",
+        "phone": "",
+        "twitter": "",
+        "source": "https://pgportal.gov.in"
+      }
+    },
+    "Mizoram": {
+      "pwd": {
+        "name": "Public Works Department, Mizoram",
+        "level": "state",
+        "to": [
+          "eincpwdmz@gmail.com"
+        ],
+        "cc": [],
+        "portal": "https://pwd.mizoram.gov.in",
+        "phone": "",
+        "twitter": "",
+        "source": "https://pwd.mizoram.gov.in/uploads/attachments/2025/03/e241654701a3812a36497f3408dfa1c2/posts-368-office-order-dt-of-dpc-dated-10012025.pdf"
+      },
+      "urban": {
+        "name": "Urban Development & Poverty Alleviation Department, Mizoram",
+        "level": "state",
+        "to": [],
+        "cc": [],
+        "portal": "https://udpa.mizoram.gov.in",
+        "phone": "",
+        "twitter": "",
+        "source": "https://udpa.mizoram.gov.in"
+      },
+      "rural": {
+        "name": "Mizoram Rural Development / Panchayati Raj Dept (PMGSY roads: NRIDA OMMAS / Meri Sadak)",
+        "level": "state",
+        "to": [],
+        "cc": [],
+        "portal": "https://pmgsy.dord.gov.in/Home/CitizenPage/",
+        "phone": "",
+        "twitter": "",
+        "source": "https://pmgsy.dord.gov.in/Home/CitizenPage/"
+      },
+      "grievance": {
+        "name": "Mizoram: CPGRAMS (select the State/UT as the organisation)",
+        "level": "central",
+        "to": [],
+        "cc": [],
+        "portal": "https://pgportal.gov.in",
+        "phone": "",
+        "twitter": "",
+        "source": "https://pgportal.gov.in"
+      }
+    },
+    "Nagaland": {
+      "pwd": {
+        "name": "Public Works Department (Roads & Bridges), Nagaland",
+        "level": "state",
+        "to": [
+          "chiefengineer.rnb@gmail.com"
+        ],
+        "cc": [],
+        "portal": "https://npwd.nagaland.gov.in",
+        "phone": "",
+        "twitter": "",
+        "source": "https://npwd.nagaland.gov.in/contact-usrb/"
+      },
+      "urban": {
+        "name": "Urban Development Department, Nagaland",
+        "level": "state",
+        "to": [],
+        "cc": [],
+        "portal": "https://nagaland.gov.in",
+        "phone": "",
+        "twitter": "",
+        "source": "https://nagaland.gov.in"
+      },
+      "rural": {
+        "name": "Nagaland Rural Development / Panchayati Raj Dept (PMGSY roads: NRIDA OMMAS / Meri Sadak)",
+        "level": "state",
+        "to": [],
+        "cc": [],
+        "portal": "https://pmgsy.dord.gov.in/Home/CitizenPage/",
+        "phone": "",
+        "twitter": "",
+        "source": "https://pmgsy.dord.gov.in/Home/CitizenPage/"
+      },
+      "grievance": {
+        "name": "Nagaland: CPGRAMS (select the State/UT as the organisation)",
+        "level": "central",
+        "to": [],
+        "cc": [],
+        "portal": "https://pgportal.gov.in",
+        "phone": "",
+        "twitter": "",
+        "source": "https://pgportal.gov.in"
+      }
+    },
+    "Odisha": {
+      "pwd": {
+        "name": "Works Department, Odisha",
+        "level": "state",
+        "to": [
+          "workssec.or@nic.in"
+        ],
+        "cc": [],
+        "portal": "https://works.odisha.gov.in",
+        "phone": "",
+        "twitter": "",
+        "source": "https://works.odisha.gov.in/en/contact-us"
+      },
+      "urban": {
+        "name": "Housing & Urban Development Department, Odisha",
+        "level": "state",
+        "to": [],
+        "cc": [],
+        "portal": "https://urban.odisha.gov.in",
+        "phone": "",
+        "twitter": "",
+        "source": "https://urban.odisha.gov.in"
+      },
+      "rural": {
+        "name": "Odisha Rural Development / Panchayati Raj Dept (PMGSY roads: NRIDA OMMAS / Meri Sadak)",
+        "level": "state",
+        "to": [],
+        "cc": [],
+        "portal": "https://pmgsy.dord.gov.in/Home/CitizenPage/",
+        "phone": "",
+        "twitter": "",
+        "source": "https://pmgsy.dord.gov.in/Home/CitizenPage/"
+      },
+      "grievance": {
+        "name": "Public Grievance Redressal Portal, Odisha",
+        "level": "state",
+        "to": [],
+        "cc": [],
+        "portal": "https://ppjsn.odisha.gov.in",
+        "phone": "",
+        "twitter": "",
+        "source": "https://ppjsn.odisha.gov.in"
+      }
+    },
+    "Punjab": {
+      "pwd": {
+        "name": "Public Works Department (B&R), Punjab",
+        "level": "state",
+        "to": [
+          "einc.pwd@punjab.gov.in"
+        ],
+        "cc": [],
+        "portal": "https://pwd.punjab.gov.in",
+        "phone": "",
+        "twitter": "",
+        "source": "http://202.164.54.246:8090/EngineerinChief?languageid=1&pageid=31265&linkid=28777"
+      },
+      "urban": {
+        "name": "Department of Local Government, Punjab",
+        "level": "state",
+        "to": [
+          "pgrs.lg@punjab.gov.in"
+        ],
+        "cc": [],
+        "portal": "https://lgpunjab.gov.in",
+        "phone": "",
+        "twitter": "",
+        "source": "https://mcludhiana.punjab.gov.in/Home/ContactUs?mcid=1010&lng=en"
+      },
+      "rural": {
+        "name": "Punjab Rural Development / Panchayati Raj Dept (PMGSY roads: NRIDA OMMAS / Meri Sadak)",
+        "level": "state",
+        "to": [],
+        "cc": [],
+        "portal": "https://pmgsy.dord.gov.in/Home/CitizenPage/",
+        "phone": "",
+        "twitter": "",
+        "source": "https://pmgsy.dord.gov.in/Home/CitizenPage/"
+      },
+      "grievance": {
+        "name": "PGRS Punjab (Connect)",
+        "level": "state",
+        "to": [],
+        "cc": [],
+        "portal": "https://connect.punjab.gov.in",
+        "phone": "",
+        "twitter": "",
+        "source": "https://connect.punjab.gov.in"
+      }
+    },
+    "Rajasthan": {
+      "pwd": {
+        "name": "Public Works Department, Rajasthan",
+        "level": "state",
+        "to": [
+          "ps.pwd-rj@nic.in"
+        ],
+        "cc": [],
+        "portal": "https://pwd.rajasthan.gov.in",
+        "phone": "",
+        "twitter": "",
+        "source": "https://sugampath.rajasthan.gov.in/Home/OfficeLocation"
+      },
+      "urban": {
+        "name": "Local Self Government Department, Rajasthan",
+        "level": "state",
+        "to": [],
+        "cc": [],
+        "portal": "https://lsg.urban.rajasthan.gov.in",
+        "phone": "",
+        "twitter": "",
+        "source": "https://lsg.urban.rajasthan.gov.in"
+      },
+      "rural": {
+        "name": "Rajasthan Rural Development / Panchayati Raj Dept (PMGSY roads: NRIDA OMMAS / Meri Sadak)",
+        "level": "state",
+        "to": [],
+        "cc": [],
+        "portal": "https://pmgsy.dord.gov.in/Home/CitizenPage/",
+        "phone": "",
+        "twitter": "",
+        "source": "https://pmgsy.dord.gov.in/Home/CitizenPage/"
+      },
+      "grievance": {
+        "name": "Rajasthan Sampark (CM helpline 181)",
+        "level": "state",
+        "to": [],
+        "cc": [],
+        "portal": "https://sampark.rajasthan.gov.in",
+        "phone": "181",
+        "twitter": "",
+        "source": "https://sampark.rajasthan.gov.in"
+      }
+    },
+    "Sikkim": {
+      "pwd": {
+        "name": "Roads & Bridges Department, Sikkim",
+        "level": "state",
+        "to": [
+          "roadsandbridgessikkim1@gmail.com"
+        ],
+        "cc": [],
+        "portal": "http://www.sikkim-roadsandbridges.gov.in",
+        "phone": "",
+        "twitter": "",
+        "source": "https://sikkim.gov.in/departments/roads-and-bridges-department"
+      },
+      "urban": {
+        "name": "Urban Development Department, Sikkim",
+        "level": "state",
+        "to": [],
+        "cc": [],
+        "portal": "https://udd.sikkim.gov.in",
+        "phone": "",
+        "twitter": "",
+        "source": "https://udd.sikkim.gov.in"
+      },
+      "rural": {
+        "name": "Sikkim Rural Development / Panchayati Raj Dept (PMGSY roads: NRIDA OMMAS / Meri Sadak)",
+        "level": "state",
+        "to": [],
+        "cc": [],
+        "portal": "https://pmgsy.dord.gov.in/Home/CitizenPage/",
+        "phone": "",
+        "twitter": "",
+        "source": "https://pmgsy.dord.gov.in/Home/CitizenPage/"
+      },
+      "grievance": {
+        "name": "Sikkim: CPGRAMS (select the State/UT as the organisation)",
+        "level": "central",
+        "to": [],
+        "cc": [],
+        "portal": "https://pgportal.gov.in",
+        "phone": "",
+        "twitter": "",
+        "source": "https://pgportal.gov.in"
+      }
+    },
+    "Tamil Nadu": {
+      "pwd": {
+        "name": "Highways & Minor Ports Department, Tamil Nadu",
+        "level": "state",
+        "to": [
+          "hwaysec@tn.gov.in"
+        ],
+        "cc": [],
+        "portal": "https://www.tnhighways.tn.gov.in",
+        "phone": "",
+        "twitter": "",
+        "source": "https://www.tn.gov.in/kyg_template_tn/cont_dir_dept_view.php?dept_id=MTM=&category_value=Mw==&back_type=bGlzdF9iYWNr"
+      },
+      "urban": {
+        "name": "Municipal Administration & Water Supply Department, Tamil Nadu",
+        "level": "state",
+        "to": [],
+        "cc": [],
+        "portal": "https://tnurbantree.tn.gov.in",
+        "phone": "",
+        "twitter": "",
+        "source": "https://tnurbantree.tn.gov.in"
+      },
+      "rural": {
+        "name": "Tamil Nadu Rural Development / Panchayati Raj Dept (PMGSY roads: NRIDA OMMAS / Meri Sadak)",
+        "level": "state",
+        "to": [],
+        "cc": [],
+        "portal": "https://pmgsy.dord.gov.in/Home/CitizenPage/",
+        "phone": "",
+        "twitter": "",
+        "source": "https://pmgsy.dord.gov.in/Home/CitizenPage/"
+      },
+      "grievance": {
+        "name": "Mudhalvarin Mugavari / CM Helpline 1100, Tamil Nadu",
+        "level": "state",
+        "to": [],
+        "cc": [],
+        "portal": "https://cmhelpline.tnega.org",
+        "phone": "1100",
+        "twitter": "",
+        "source": "https://cmhelpline.tnega.org"
+      }
+    },
+    "Telangana": {
+      "pwd": {
+        "name": "Roads & Buildings Department, Telangana",
+        "level": "state",
+        "to": [
+          "splcs-trb@telangana.gov.in"
+        ],
+        "cc": [],
+        "portal": "https://roadbuild.telangana.gov.in",
+        "phone": "",
+        "twitter": "",
+        "source": "https://www.telangana.gov.in/contacts/secretariat/"
+      },
+      "urban": {
+        "name": "Municipal Administration & Urban Development Department, Telangana",
+        "level": "state",
+        "to": [],
+        "cc": [],
+        "portal": "https://emunicipal.telangana.gov.in",
+        "phone": "",
+        "twitter": "",
+        "source": "https://www.telangana.gov.in/departments/municipal-administration-urban-development/"
+      },
+      "rural": {
+        "name": "Telangana Rural Development / Panchayati Raj Dept (PMGSY roads: NRIDA OMMAS / Meri Sadak)",
+        "level": "state",
+        "to": [],
+        "cc": [],
+        "portal": "https://pmgsy.dord.gov.in/Home/CitizenPage/",
+        "phone": "",
+        "twitter": "",
+        "source": "https://pmgsy.dord.gov.in/Home/CitizenPage/"
+      },
+      "grievance": {
+        "name": "Prajavani (public grievance), Telangana",
+        "level": "state",
+        "to": [],
+        "cc": [],
+        "portal": "https://prajavani.cgg.gov.in",
+        "phone": "",
+        "twitter": "",
+        "source": "https://prajavani.cgg.gov.in"
+      }
+    },
+    "Tripura": {
+      "pwd": {
+        "name": "Public Works Department, Tripura",
+        "level": "state",
+        "to": [
+          "das.anup@tripura.gov.in"
+        ],
+        "cc": [],
+        "portal": "https://pwd.tripura.gov.in",
+        "phone": "",
+        "twitter": "",
+        "source": "https://pwd.tripura.gov.in/roads-and-bridges-rb-2/"
+      },
+      "urban": {
+        "name": "Urban Development Department, Tripura",
+        "level": "state",
+        "to": [],
+        "cc": [],
+        "portal": "https://udd.tripura.gov.in",
+        "phone": "",
+        "twitter": "",
+        "source": "https://udd.tripura.gov.in"
+      },
+      "rural": {
+        "name": "Tripura Rural Development / Panchayati Raj Dept (PMGSY roads: NRIDA OMMAS / Meri Sadak)",
+        "level": "state",
+        "to": [],
+        "cc": [],
+        "portal": "https://pmgsy.dord.gov.in/Home/CitizenPage/",
+        "phone": "",
+        "twitter": "",
+        "source": "https://pmgsy.dord.gov.in/Home/CitizenPage/"
+      },
+      "grievance": {
+        "name": "Tripura: CPGRAMS (select the State/UT as the organisation)",
+        "level": "central",
+        "to": [],
+        "cc": [],
+        "portal": "https://pgportal.gov.in",
+        "phone": "",
+        "twitter": "",
+        "source": "https://pgportal.gov.in"
+      }
+    },
+    "Uttar Pradesh": {
+      "pwd": {
+        "name": "Public Works Department, Uttar Pradesh",
+        "level": "state",
+        "to": [
+          "pwdeinc@gmail.com"
+        ],
+        "cc": [],
+        "portal": "https://uppwd.gov.in",
+        "phone": "",
+        "twitter": "",
+        "source": "https://uppwd.gov.in/en/deptofficer"
+      },
+      "urban": {
+        "name": "Directorate of Local Bodies / Urban Development, Uttar Pradesh",
+        "level": "state",
+        "to": [],
+        "cc": [],
+        "portal": "https://localbodies.up.nic.in",
+        "phone": "",
+        "twitter": "",
+        "source": "https://localbodies.up.nic.in"
+      },
+      "rural": {
+        "name": "Uttar Pradesh Rural Development / Panchayati Raj Dept (PMGSY roads: NRIDA OMMAS / Meri Sadak)",
+        "level": "state",
+        "to": [],
+        "cc": [],
+        "portal": "https://pmgsy.dord.gov.in/Home/CitizenPage/",
+        "phone": "",
+        "twitter": "",
+        "source": "https://pmgsy.dord.gov.in/Home/CitizenPage/"
+      },
+      "grievance": {
+        "name": "IGRS Jansunwai (CM helpline 1076), Uttar Pradesh",
+        "level": "state",
+        "to": [],
+        "cc": [],
+        "portal": "https://jansunwai.up.nic.in",
+        "phone": "1076",
+        "twitter": "",
+        "source": "https://jansunwai.up.nic.in"
+      }
+    },
+    "Uttarakhand": {
+      "pwd": {
+        "name": "Public Works Department, Uttarakhand",
+        "level": "state",
+        "to": [
+          "eicpwduk@nic.in"
+        ],
+        "cc": [],
+        "portal": "https://pwd.uk.gov.in",
+        "phone": "",
+        "twitter": "",
+        "source": "https://pwd.uk.gov.in/hi/%e0%a4%aa%e0%a5%80%e0%a4%a1%e0%a4%ac%e0%a5%8d%e0%a4%b2%e0%a5%8d%e0%a4%af%e0%a5%82%e0%a4%a1%e0%a5%80-%e0%a4%89%e0%a4%a4%e0%a5%8d%e0%a4%a4%e0%a4%b0%e0%a4%be%e0%a4%96%e0%a4%82%e0%a4%a1-%e0%a4%ab%e0%a5%8b/"
+      },
+      "urban": {
+        "name": "Urban Development Department, Uttarakhand",
+        "level": "state",
+        "to": [],
+        "cc": [],
+        "portal": "https://uk.gov.in",
+        "phone": "",
+        "twitter": "",
+        "source": "https://uk.gov.in"
+      },
+      "rural": {
+        "name": "Uttarakhand Rural Development / Panchayati Raj Dept (PMGSY roads: NRIDA OMMAS / Meri Sadak)",
+        "level": "state",
+        "to": [],
+        "cc": [],
+        "portal": "https://pmgsy.dord.gov.in/Home/CitizenPage/",
+        "phone": "",
+        "twitter": "",
+        "source": "https://pmgsy.dord.gov.in/Home/CitizenPage/"
+      },
+      "grievance": {
+        "name": "CM Helpline 1905, Uttarakhand",
+        "level": "state",
+        "to": [],
+        "cc": [],
+        "portal": "https://cmhelpline.uk.gov.in",
+        "phone": "1905",
+        "twitter": "",
+        "source": "https://cmhelpline.uk.gov.in"
+      }
+    },
+    "West Bengal": {
+      "pwd": {
+        "name": "Public Works Department, West Bengal",
+        "level": "state",
+        "to": [
+          "secpwd@wb.gov.in"
+        ],
+        "cc": [],
+        "portal": "https://wbpwd.gov.in",
+        "phone": "",
+        "twitter": "",
+        "source": "https://www.pwd.wb.gov.in/contact-us?searchByName=Smt.%20Antara%20Acharya%20(I.A.S.)"
+      },
+      "urban": {
+        "name": "Urban Development & Municipal Affairs Department, West Bengal",
+        "level": "state",
+        "to": [],
+        "cc": [],
+        "portal": "https://wburbanservices.gov.in",
+        "phone": "",
+        "twitter": "",
+        "source": "https://wburbanservices.gov.in"
+      },
+      "rural": {
+        "name": "West Bengal Rural Development / Panchayati Raj Dept (PMGSY roads: NRIDA OMMAS / Meri Sadak)",
+        "level": "state",
+        "to": [],
+        "cc": [],
+        "portal": "https://pmgsy.dord.gov.in/Home/CitizenPage/",
+        "phone": "",
+        "twitter": "",
+        "source": "https://pmgsy.dord.gov.in/Home/CitizenPage/"
+      },
+      "grievance": {
+        "name": "CMO Grievance Portal, West Bengal",
+        "level": "state",
+        "to": [],
+        "cc": [],
+        "portal": "https://cmo.wb.gov.in",
+        "phone": "",
+        "twitter": "",
+        "source": "https://cmo.wb.gov.in"
+      }
+    },
+    "Andaman and Nicobar Islands": {
+      "pwd": {
+        "name": "Andaman Public Works Department (APWD)",
+        "level": "state",
+        "to": [
+          "ceapwd@and.nic.in"
+        ],
+        "cc": [],
+        "portal": "https://apwd.and.nic.in",
+        "phone": "",
+        "twitter": "",
+        "source": "https://apwd.and.nic.in/ContactUs.htm"
+      },
+      "urban": {
+        "name": "Sri Vijaya Puram (Port Blair) Municipal Council / A&N Administration",
+        "level": "state",
+        "to": [],
+        "cc": [],
+        "portal": "https://andamannicobar.gov.in",
+        "phone": "",
+        "twitter": "",
+        "source": "https://andamannicobar.gov.in"
+      },
+      "rural": {
+        "name": "Andaman and Nicobar Islands Rural Development / Panchayati Raj Dept (PMGSY roads: NRIDA OMMAS / Meri Sadak)",
+        "level": "state",
+        "to": [],
+        "cc": [],
+        "portal": "https://pmgsy.dord.gov.in/Home/CitizenPage/",
+        "phone": "",
+        "twitter": "",
+        "source": "https://pmgsy.dord.gov.in/Home/CitizenPage/"
+      },
+      "grievance": {
+        "name": "Andaman and Nicobar Islands: CPGRAMS (select the State/UT as the organisation)",
+        "level": "central",
+        "to": [],
+        "cc": [],
+        "portal": "https://pgportal.gov.in",
+        "phone": "",
+        "twitter": "",
+        "source": "https://pgportal.gov.in"
+      }
+    },
+    "Chandigarh": {
+      "pwd": {
+        "name": "Engineering Department, Chandigarh Administration",
+        "level": "state",
+        "to": [
+          "ce-chd@nic.in"
+        ],
+        "cc": [],
+        "portal": "https://chandigarh.gov.in",
+        "phone": "",
+        "twitter": "",
+        "source": "https://chandigarh.gov.in/cadmin/uploads/1791795276_a1fa4abe8d643535c97f.pdf"
+      },
+      "urban": {
+        "name": "Municipal Corporation Chandigarh",
+        "level": "local",
+        "to": [
+          "comm-mcc-chd@nic.in"
+        ],
+        "cc": [],
+        "portal": "https://mcchandigarh.gov.in/Grievance.aspx",
+        "phone": "0172-2787200",
+        "twitter": "",
+        "source": "https://mcchandigarh.gov.in/Grievance.aspx"
+      },
+      "rural": {
+        "name": "Chandigarh Rural Development / Panchayati Raj Dept (PMGSY roads: NRIDA OMMAS / Meri Sadak)",
+        "level": "state",
+        "to": [],
+        "cc": [],
+        "portal": "https://pmgsy.dord.gov.in/Home/CitizenPage/",
+        "phone": "",
+        "twitter": "",
+        "source": "https://pmgsy.dord.gov.in/Home/CitizenPage/"
+      },
+      "grievance": {
+        "name": "Chandigarh: CPGRAMS (select the State/UT as the organisation)",
+        "level": "central",
+        "to": [],
+        "cc": [],
+        "portal": "https://pgportal.gov.in",
+        "phone": "",
+        "twitter": "",
+        "source": "https://pgportal.gov.in"
+      }
+    },
+    "Dadra and Nagar Haveli and Daman and Diu": {
+      "pwd": {
+        "name": "Public Works Department, DNH & DD Administration",
+        "level": "state",
+        "to": [
+          "secretary-pwd@ddd.gov.in"
+        ],
+        "cc": [],
+        "portal": "https://ddd.gov.in",
+        "phone": "",
+        "twitter": "",
+        "source": "https://ddd.gov.in/directory/"
+      },
+      "urban": {
+        "name": "Municipal Councils / Urban Development, DNH & DD",
+        "level": "state",
+        "to": [],
+        "cc": [],
+        "portal": "https://dnh.gov.in",
+        "phone": "",
+        "twitter": "",
+        "source": "https://dnh.gov.in"
+      },
+      "rural": {
+        "name": "Dadra and Nagar Haveli and Daman and Diu Rural Development / Panchayati Raj Dept (PMGSY roads: NRIDA OMMAS / Meri Sadak)",
+        "level": "state",
+        "to": [],
+        "cc": [],
+        "portal": "https://pmgsy.dord.gov.in/Home/CitizenPage/",
+        "phone": "",
+        "twitter": "",
+        "source": "https://pmgsy.dord.gov.in/Home/CitizenPage/"
+      },
+      "grievance": {
+        "name": "Dadra and Nagar Haveli and Daman and Diu: CPGRAMS (select the State/UT as the organisation)",
+        "level": "central",
+        "to": [],
+        "cc": [],
+        "portal": "https://pgportal.gov.in",
+        "phone": "",
+        "twitter": "",
+        "source": "https://pgportal.gov.in"
+      }
+    },
+    "Delhi": {
+      "pwd": {
+        "name": "Public Works Department, GNCT of Delhi",
+        "level": "state",
+        "to": [
+          "complaint@pwddelhi.gov.in"
+        ],
+        "cc": [],
+        "portal": "https://pwddelhi.gov.in/grievance-redress?lang=en",
+        "phone": "1800110093",
+        "twitter": "",
+        "source": "https://pwddelhi.gov.in/helpdesk"
+      },
+      "urban": {
+        "name": "Urban Development Department, GNCT of Delhi",
+        "level": "state",
+        "to": [],
+        "cc": [],
+        "portal": "https://udd.delhi.gov.in",
+        "phone": "",
+        "twitter": "",
+        "source": "https://udd.delhi.gov.in"
+      },
+      "rural": {
+        "name": "Delhi Rural Development / Panchayati Raj Dept (PMGSY roads: NRIDA OMMAS / Meri Sadak)",
+        "level": "state",
+        "to": [],
+        "cc": [],
+        "portal": "https://pmgsy.dord.gov.in/Home/CitizenPage/",
+        "phone": "",
+        "twitter": "",
+        "source": "https://pmgsy.dord.gov.in/Home/CitizenPage/"
+      },
+      "grievance": {
+        "name": "Public Grievance Monitoring System (PGMS), Delhi",
+        "level": "state",
+        "to": [],
+        "cc": [],
+        "portal": "https://pgms.delhi.gov.in",
+        "phone": "",
+        "twitter": "",
+        "source": "https://pgms.delhi.gov.in"
+      }
+    },
+    "Jammu and Kashmir": {
+      "pwd": {
+        "name": "Public Works (R&B) Department, Jammu & Kashmir",
+        "level": "state",
+        "to": [
+          "jkpwd-rb@jk.gov.in"
+        ],
+        "cc": [],
+        "portal": "https://pwdrb.jk.gov.in",
+        "phone": "",
+        "twitter": "",
+        "source": "https://pwdrb.jk.gov.in/ContactUs.html"
+      },
+      "urban": {
+        "name": "Housing & Urban Development Department, Jammu & Kashmir",
+        "level": "state",
+        "to": [],
+        "cc": [],
+        "portal": "https://jk.gov.in",
+        "phone": "",
+        "twitter": "",
+        "source": "https://jk.gov.in"
+      },
+      "rural": {
+        "name": "Jammu and Kashmir Rural Development / Panchayati Raj Dept (PMGSY roads: NRIDA OMMAS / Meri Sadak)",
+        "level": "state",
+        "to": [],
+        "cc": [],
+        "portal": "https://pmgsy.dord.gov.in/Home/CitizenPage/",
+        "phone": "",
+        "twitter": "",
+        "source": "https://pmgsy.dord.gov.in/Home/CitizenPage/"
+      },
+      "grievance": {
+        "name": "JK Samadhan (Dept. of Public Grievances), Jammu & Kashmir",
+        "level": "state",
+        "to": [
+          "jk-grievance@jk.gov.in"
+        ],
+        "cc": [],
+        "portal": "https://samadhan.jk.gov.in",
+        "phone": "1905",
+        "twitter": "",
+        "source": "https://samadhan.jk.gov.in/trackApp"
+      }
+    },
+    "Ladakh": {
+      "pwd": {
+        "name": "Public Works Department, UT Ladakh",
+        "level": "state",
+        "to": [
+          "chiefengineerpwdladakh@gmail.com"
+        ],
+        "cc": [],
+        "portal": "https://ladakh.gov.in",
+        "phone": "",
+        "twitter": "",
+        "source": "https://cdnbbsr.s3waas.gov.in/s395192c98732387165bf8e396c0f2dad2/uploads/2026/03/20260325737811048.pdf"
+      },
+      "urban": {
+        "name": "Urban Local Bodies (Leh/Kargil), UT Ladakh",
+        "level": "state",
+        "to": [],
+        "cc": [],
+        "portal": "https://ladakh.gov.in",
+        "phone": "",
+        "twitter": "",
+        "source": "https://ladakh.gov.in"
+      },
+      "rural": {
+        "name": "Ladakh Rural Development / Panchayati Raj Dept (PMGSY roads: NRIDA OMMAS / Meri Sadak)",
+        "level": "state",
+        "to": [],
+        "cc": [],
+        "portal": "https://pmgsy.dord.gov.in/Home/CitizenPage/",
+        "phone": "",
+        "twitter": "",
+        "source": "https://pmgsy.dord.gov.in/Home/CitizenPage/"
+      },
+      "grievance": {
+        "name": "Ladakh: CPGRAMS (select the State/UT as the organisation)",
+        "level": "central",
+        "to": [],
+        "cc": [],
+        "portal": "https://pgportal.gov.in",
+        "phone": "",
+        "twitter": "",
+        "source": "https://pgportal.gov.in"
+      }
+    },
+    "Lakshadweep": {
+      "pwd": {
+        "name": "Lakshadweep PWD",
+        "level": "state",
+        "to": [],
+        "cc": [],
+        "portal": "https://lakshadweep.gov.in",
+        "phone": "",
+        "twitter": "",
+        "source": "https://lakshadweep.gov.in"
+      },
+      "urban": {
+        "name": "Lakshadweep Administration (Urban/Local Bodies)",
+        "level": "state",
+        "to": [],
+        "cc": [],
+        "portal": "https://lakshadweep.gov.in",
+        "phone": "",
+        "twitter": "",
+        "source": "https://lakshadweep.gov.in"
+      },
+      "rural": {
+        "name": "Lakshadweep Rural Development / Panchayati Raj Dept (PMGSY roads: NRIDA OMMAS / Meri Sadak)",
+        "level": "state",
+        "to": [],
+        "cc": [],
+        "portal": "https://pmgsy.dord.gov.in/Home/CitizenPage/",
+        "phone": "",
+        "twitter": "",
+        "source": "https://pmgsy.dord.gov.in/Home/CitizenPage/"
+      },
+      "grievance": {
+        "name": "Lakshadweep: CPGRAMS (select the State/UT as the organisation)",
+        "level": "central",
+        "to": [],
+        "cc": [],
+        "portal": "https://pgportal.gov.in",
+        "phone": "",
+        "twitter": "",
+        "source": "https://pgportal.gov.in"
+      }
+    },
+    "Puducherry": {
+      "pwd": {
+        "name": "Public Works Department, Puducherry",
+        "level": "state",
+        "to": [
+          "cepwd.pon@nic.in"
+        ],
+        "cc": [],
+        "portal": "https://pwd.py.gov.in",
+        "phone": "",
+        "twitter": "",
+        "source": "https://pwd.py.gov.in/chief-engineer"
+      },
+      "urban": {
+        "name": "Local Administration Department, Puducherry",
+        "level": "state",
+        "to": [],
+        "cc": [],
+        "portal": "https://lad.py.gov.in",
+        "phone": "",
+        "twitter": "",
+        "source": "https://lad.py.gov.in"
+      },
+      "rural": {
+        "name": "Puducherry Rural Development / Panchayati Raj Dept (PMGSY roads: NRIDA OMMAS / Meri Sadak)",
+        "level": "state",
+        "to": [],
+        "cc": [],
+        "portal": "https://pmgsy.dord.gov.in/Home/CitizenPage/",
+        "phone": "",
+        "twitter": "",
+        "source": "https://pmgsy.dord.gov.in/Home/CitizenPage/"
+      },
+      "grievance": {
+        "name": "Puducherry: CPGRAMS (select the State/UT as the organisation)",
+        "level": "central",
+        "to": [],
+        "cc": [],
+        "portal": "https://pgportal.gov.in",
+        "phone": "",
+        "twitter": "",
+        "source": "https://pgportal.gov.in"
+      }
+    }
+  },
+  "cities": {
+    "Bengaluru": {
+      "match": [
+        "Bengaluru",
+        "Bangalore",
+        "BBMP",
+        "Bruhat Bengaluru Mahanagara Palike",
+        "Greater Bengaluru"
+      ],
+      "state": "Karnataka",
+      "name": "Greater Bengaluru Authority (GBA)",
+      "level": "local",
+      "to": [
+        "comm@bbmp.gov.in"
+      ],
+      "cc": [],
+      "portal": "https://sahaaya2.bbmp.gov.in",
+      "phone": "1533",
+      "twitter": "@GBA_office",
+      "source": "https://gba.karnataka.gov.in/",
+      "corporations": [
+        {
+          "name": "Bengaluru Central City Corporation",
+          "match": [
+            "Bengaluru Central City Corporation",
+            "Central City Corporation"
+          ],
+          "to": [],
+          "portal": "https://bengalurucentral.karnataka.gov.in",
+          "twitter": ""
+        },
+        {
+          "name": "Bengaluru North City Corporation",
+          "match": [
+            "Bengaluru North City Corporation",
+            "North City Corporation"
+          ],
+          "to": [],
+          "portal": "https://bengalurunorth.karnataka.gov.in",
+          "twitter": ""
+        },
+        {
+          "name": "Bengaluru South City Corporation",
+          "match": [
+            "Bengaluru South City Corporation",
+            "South City Corporation"
+          ],
+          "to": [],
+          "portal": "https://bengalurusouth.karnataka.gov.in",
+          "twitter": ""
+        },
+        {
+          "name": "Bengaluru East City Corporation",
+          "match": [
+            "Bengaluru East City Corporation",
+            "East City Corporation"
+          ],
+          "to": [],
+          "portal": "https://bengalurueast.karnataka.gov.in",
+          "twitter": ""
+        },
+        {
+          "name": "Bengaluru West City Corporation",
+          "match": [
+            "Bengaluru West City Corporation",
+            "West City Corporation"
+          ],
+          "to": [],
+          "portal": "https://bengaluruwest.karnataka.gov.in",
+          "twitter": ""
+        }
+      ]
+    },
+    "Mumbai": {
+      "match": [
+        "Mumbai",
+        "Greater Mumbai",
+        "Brihanmumbai",
+        "BMC",
+        "MCGM"
+      ],
+      "state": "Maharashtra",
+      "name": "Brihanmumbai Municipal Corporation (BMC / MCGM)",
+      "level": "local",
+      "to": [
+        "mc@mcgm.gov.in"
+      ],
+      "cc": [],
+      "portal": "https://portal.mcgm.gov.in/irj/portal/anonymous/complaint",
+      "phone": "1916",
+      "twitter": "@mybmc",
+      "source": "https://r3app.mcgm.gov.in:8000/irj/portal/anonymous/qlmc"
+    },
+    "Delhi": {
+      "match": [
+        "Delhi",
+        "New Delhi",
+        "MCD",
+        "Municipal Corporation of Delhi"
+      ],
+      "state": "Delhi",
+      "name": "Municipal Corporation of Delhi (MCD)",
+      "level": "local",
+      "to": [
+        "mcd-ithelpdesk@mcd.nic.in"
+      ],
+      "cc": [],
+      "portal": "https://mcdonline.nic.in/portal/feedback",
+      "phone": "155305",
+      "twitter": "@MCD_Delhi",
+      "source": "https://mcdonline.nic.in/portal/contactUs",
+      "corporations": [
+        {
+          "name": "New Delhi Municipal Council (NDMC)",
+          "match": [
+            "New Delhi Municipal Council",
+            "NDMC",
+            "Lutyens"
+          ],
+          "to": [],
+          "portal": "https://www.ndmc.gov.in",
+          "twitter": ""
+        },
+        {
+          "name": "Public Works Department, GNCT of Delhi (arterial roads)",
+          "match": [
+            "PWD Delhi"
+          ],
+          "to": [
+            "complaint@pwddelhi.gov.in"
+          ],
+          "portal": "https://pwddelhi.gov.in/grievance-redress?lang=en",
+          "twitter": ""
+        }
+      ]
+    },
+    "Chennai": {
+      "match": [
+        "Chennai",
+        "Madras",
+        "Greater Chennai Corporation",
+        "GCC"
+      ],
+      "state": "Tamil Nadu",
+      "name": "Greater Chennai Corporation",
+      "level": "local",
+      "to": [
+        "commissioner@chennaicorporation.gov.in"
+      ],
+      "cc": [],
+      "portal": "https://erp.chennaicorporation.gov.in/pgr/indexpgr.jsp",
+      "phone": "1913",
+      "twitter": "@chennaicorp",
+      "source": "https://www.tn.gov.in/detail_contact/868/5/go_view/go_view/"
+    },
+    "Hyderabad": {
+      "match": [
+        "Hyderabad",
+        "Secunderabad",
+        "GHMC",
+        "Greater Hyderabad"
+      ],
+      "state": "Telangana",
+      "name": "Greater Hyderabad Municipal Corporation (GHMC)",
+      "level": "local",
+      "to": [
+        "commissioner-ghmc@gov.in"
+      ],
+      "cc": [],
+      "portal": "https://www.ghmc.gov.in",
+      "phone": "040-21111111",
+      "twitter": "@GHMCOnline",
+      "source": "https://www.ghmc.gov.in/KeyContacts.aspx/Menu_Files/KeyContacts.aspx",
+      "corporations": [
+        {
+          "name": "Greater Hyderabad Municipal Corporation (GHMC)",
+          "match": [
+            "GHMC",
+            "Greater Hyderabad Municipal Corporation"
+          ],
+          "to": [
+            "commissioner-ghmc@gov.in"
+          ],
+          "portal": "https://www.ghmc.gov.in",
+          "twitter": "@GHMCOnline"
+        },
+        {
+          "name": "Cyberabad Municipal Corporation (CMC)",
+          "match": [
+            "Cyberabad Municipal Corporation",
+            "Cyberabad"
+          ],
+          "to": [
+            "cyberabadmunicipalcorporation@gmail.com"
+          ],
+          "portal": "https://cmc.telangana.gov.in",
+          "twitter": ""
+        },
+        {
+          "name": "Malkajgiri Municipal Corporation (MMC)",
+          "match": [
+            "Malkajgiri Municipal Corporation",
+            "Malkajgiri"
+          ],
+          "to": [],
+          "portal": "https://mmc.telangana.gov.in",
+          "twitter": ""
+        }
+      ]
+    },
+    "Kolkata": {
+      "match": [
+        "Kolkata",
+        "Calcutta",
+        "KMC",
+        "Kolkata Municipal Corporation"
+      ],
+      "state": "West Bengal",
+      "name": "Kolkata Municipal Corporation (KMC)",
+      "level": "local",
+      "to": [
+        "mc@kmcgov.in"
+      ],
+      "cc": [],
+      "portal": "https://www.kmcgov.in/KMCPortal/ComplaintFormAction.do",
+      "phone": "",
+      "twitter": "",
+      "source": "https://kmc.wb.gov.in/contact-us/importantContacts"
+    },
+    "Pune": {
+      "match": [
+        "Pune",
+        "Poona",
+        "PMC",
+        "Pune Municipal Corporation"
+      ],
+      "state": "Maharashtra",
+      "name": "Pune Municipal Corporation (PMC)",
+      "level": "local",
+      "to": [
+        "feedback@punecorporation.org"
+      ],
+      "cc": [],
+      "portal": "https://complaint.pmc.gov.in",
+      "phone": "",
+      "twitter": "@PMCPune",
+      "source": "https://complaint.pmc.gov.in/"
+    },
+    "Ahmedabad": {
+      "match": [
+        "Ahmedabad",
+        "Amdavad",
+        "AMC"
+      ],
+      "state": "Gujarat",
+      "name": "Amdavad Municipal Corporation (AMC)",
+      "level": "local",
+      "to": [
+        "ccrs@ahmedabadcity.gov.in"
+      ],
+      "cc": [],
+      "portal": "https://www.amccrs.com",
+      "phone": "155303",
+      "twitter": "",
+      "source": "https://www.amccrs.com/"
+    },
+    "Jaipur": {
+      "match": [
+        "Jaipur",
+        "Jaipur Municipal Corporation",
+        "Nagar Nigam Jaipur",
+        "Jaipur Greater",
+        "Jaipur Heritage"
+      ],
+      "state": "Rajasthan",
+      "name": "Nagar Nigam Jaipur",
+      "level": "local",
+      "to": [
+        "commissioner.jmc@rajasthan.gov.in"
+      ],
+      "cc": [],
+      "portal": "https://jaipurmc.org",
+      "phone": "0141-2747400",
+      "twitter": "",
+      "source": "https://jaipurmc.org/Presentation/Others/ConctactUs.aspx"
+    },
+    "Lucknow": {
+      "match": [
+        "Lucknow",
+        "Lucknow Municipal Corporation",
+        "Lucknow Nagar Nigam"
+      ],
+      "state": "Uttar Pradesh",
+      "name": "Lucknow Nagar Nigam",
+      "level": "local",
+      "to": [
+        "nnlko@nic.in"
+      ],
+      "cc": [],
+      "portal": "https://lmc.up.nic.in",
+      "phone": "1533",
+      "twitter": "@LMC_IECofficial",
+      "source": "https://lmc.up.nic.in/helpline.aspx/default.aspx"
+    },
+    "Kanpur": {
+      "match": [
+        "Kanpur",
+        "Kanpur Nagar Nigam",
+        "Kanpur Municipal Corporation"
+      ],
+      "state": "Uttar Pradesh",
+      "name": "Kanpur Nagar Nigam",
+      "level": "local",
+      "to": [],
+      "cc": [],
+      "portal": "https://kmc.up.nic.in",
+      "phone": "18001805124",
+      "twitter": "",
+      "source": "https://kmc.up.nic.in/"
+    },
+    "Nagpur": {
+      "match": [
+        "Nagpur",
+        "Nagpur Municipal Corporation"
+      ],
+      "state": "Maharashtra",
+      "name": "Nagpur Municipal Corporation (NMC)",
+      "level": "local",
+      "to": [
+        "mconagpur@gov.in"
+      ],
+      "cc": [],
+      "portal": "https://www.nmcnagpur.gov.in",
+      "phone": "0712-2567035",
+      "twitter": "",
+      "source": "https://www.nmcnagpur.gov.in/69f62956429865909921fa916d61c1f8"
+    },
+    "Indore": {
+      "match": [
+        "Indore",
+        "Indore Municipal Corporation"
+      ],
+      "state": "Madhya Pradesh",
+      "name": "Indore Municipal Corporation (IMC)",
+      "level": "local",
+      "to": [
+        "commindore@mpurban.gov.in"
+      ],
+      "cc": [],
+      "portal": "https://imcindore.mp.gov.in/grievance",
+      "phone": "",
+      "twitter": "",
+      "source": "https://imcindore.mp.gov.in/contact"
+    },
+    "Bhopal": {
+      "match": [
+        "Bhopal",
+        "Bhopal Municipal Corporation"
+      ],
+      "state": "Madhya Pradesh",
+      "name": "Bhopal Municipal Corporation (BMC)",
+      "level": "local",
+      "to": [
+        "support@bmconline.gov.in"
+      ],
+      "cc": [],
+      "portal": "https://www.bmconline.gov.in",
+      "phone": "155304",
+      "twitter": "",
+      "source": "https://www.bmconline.gov.in/"
+    },
+    "Surat": {
+      "match": [
+        "Surat",
+        "Surat Municipal Corporation"
+      ],
+      "state": "Gujarat",
+      "name": "Surat Municipal Corporation (SMC)",
+      "level": "local",
+      "to": [],
+      "cc": [],
+      "portal": "https://www.suratmunicipal.gov.in",
+      "phone": "1800-123-8000",
+      "twitter": "",
+      "source": "https://www.suratmunicipal.gov.in/Home/EmergencyContactNo"
+    },
+    "Patna": {
+      "match": [
+        "Patna",
+        "Patna Municipal Corporation",
+        "Patna Nagar Nigam"
+      ],
+      "state": "Bihar",
+      "name": "Patna Municipal Corporation (PMC)",
+      "level": "local",
+      "to": [
+        "patnamc-bih@gov.in"
+      ],
+      "cc": [],
+      "portal": "https://www.pmc.bihar.gov.in",
+      "phone": "155304",
+      "twitter": "",
+      "source": "https://www.pmc.bihar.gov.in/PMCOfficials.aspx"
+    },
+    "Gurugram": {
+      "match": [
+        "Gurugram",
+        "Gurgaon",
+        "MCG",
+        "Municipal Corporation of Gurugram"
+      ],
+      "state": "Haryana",
+      "name": "Municipal Corporation of Gurugram (MCG)",
+      "level": "local",
+      "to": [
+        "cmc@mcg.gov.in"
+      ],
+      "cc": [],
+      "portal": "https://www.mcg.gov.in",
+      "phone": "0124-2370911",
+      "twitter": "",
+      "source": "https://www.mcg.gov.in/contact/office-contacts"
+    },
+    "Noida": {
+      "match": [
+        "Noida",
+        "Noida Authority",
+        "Gautam Buddha Nagar",
+        "NOIDA"
+      ],
+      "state": "Uttar Pradesh",
+      "name": "New Okhla Industrial Development Authority (Noida Authority)",
+      "level": "local",
+      "to": [
+        "noida@noidaauthorityonline.com"
+      ],
+      "cc": [],
+      "portal": "https://noidaauthorityonline.in",
+      "phone": "0120-2422210",
+      "twitter": "",
+      "source": "https://noidaauthorityonline.in/en/page/reach-us-"
+    },
+    "Ghaziabad": {
+      "match": [
+        "Ghaziabad",
+        "Ghaziabad Nagar Nigam",
+        "Ghaziabad Municipal Corporation"
+      ],
+      "state": "Uttar Pradesh",
+      "name": "Ghaziabad Nagar Nigam",
+      "level": "local",
+      "to": [],
+      "cc": [],
+      "portal": "https://ghaziabadnagarnigam.in",
+      "phone": "1533",
+      "twitter": "",
+      "source": "https://ghaziabadnagarnigam.in/helpline.aspx"
+    },
+    "Thane": {
+      "match": [
+        "Thane",
+        "Thane Municipal Corporation"
+      ],
+      "state": "Maharashtra",
+      "name": "Thane Municipal Corporation (TMC)",
+      "level": "local",
+      "to": [],
+      "cc": [],
+      "portal": "https://thanecity.gov.in",
+      "phone": "",
+      "twitter": "",
+      "source": "https://thanecity.gov.in"
+    },
+    "Navi Mumbai": {
+      "match": [
+        "Navi Mumbai",
+        "NMMC",
+        "Navi Mumbai Municipal Corporation"
+      ],
+      "state": "Maharashtra",
+      "name": "Navi Mumbai Municipal Corporation (NMMC)",
+      "level": "local",
+      "to": [
+        "commissioner@nmmc.gov.in"
+      ],
+      "cc": [],
+      "portal": "https://www.nmmc.gov.in",
+      "phone": "",
+      "twitter": "",
+      "source": "https://www.nmmc.gov.in/contact-us"
+    },
+    "Visakhapatnam": {
+      "match": [
+        "Visakhapatnam",
+        "Vizag",
+        "Vishakhapatnam",
+        "GVMC"
+      ],
+      "state": "Andhra Pradesh",
+      "name": "Greater Visakhapatnam Municipal Corporation (GVMC)",
+      "level": "local",
+      "to": [],
+      "cc": [],
+      "portal": "https://gvmc.gov.in",
+      "phone": "1800-4250-0009",
+      "twitter": "",
+      "source": "https://gvmc.gov.in/wss/static_content/Grievances.jsp"
+    },
+    "Kochi": {
+      "match": [
+        "Kochi",
+        "Cochin",
+        "Ernakulam",
+        "Kochi Municipal Corporation"
+      ],
+      "state": "Kerala",
+      "name": "Kochi Municipal Corporation",
+      "level": "local",
+      "to": [
+        "kochicorpsecretary@gmail.com"
+      ],
+      "cc": [],
+      "portal": "https://kochicorporation.lsgkerala.gov.in",
+      "phone": "0484-2369007",
+      "twitter": "",
+      "source": "https://kochicorporation.lsgkerala.gov.in/en/secretary/370?language_content_entity=en"
+    },
+    "Thiruvananthapuram": {
+      "match": [
+        "Thiruvananthapuram",
+        "Trivandrum",
+        "Thiruvananthapuram Corporation"
+      ],
+      "state": "Kerala",
+      "name": "Thiruvananthapuram Corporation",
+      "level": "local",
+      "to": [
+        "secretary@tmcofficials.in"
+      ],
+      "cc": [],
+      "portal": "https://tmc.lsgkerala.gov.in",
+      "phone": "0471-2320821",
+      "twitter": "",
+      "source": "https://tmc.lsgkerala.gov.in/en/secretary"
+    },
+    "Coimbatore": {
+      "match": [
+        "Coimbatore",
+        "Kovai",
+        "CCMC"
+      ],
+      "state": "Tamil Nadu",
+      "name": "Coimbatore City Municipal Corporation (CCMC)",
+      "level": "local",
+      "to": [
+        "commr.coimbatore@tn.gov.in"
+      ],
+      "cc": [],
+      "portal": "https://www.ccmc.gov.in",
+      "phone": "0422-2390261",
+      "twitter": "",
+      "source": "https://www.ccmc.gov.in/index.php/contact-us"
+    },
+    "Mysuru": {
+      "match": [
+        "Mysuru",
+        "Mysore",
+        "Mysuru City Corporation"
+      ],
+      "state": "Karnataka",
+      "name": "Mysuru City Corporation",
+      "level": "local",
+      "to": [
+        "ka.mysuru.cc@gmail.com"
+      ],
+      "cc": [],
+      "portal": "https://ipgrs.karnataka.gov.in",
+      "phone": "1902",
+      "twitter": "",
+      "source": "http://www.mysurucity.mrc.gov.in/index.php/en/contact-us"
+    },
+    "Mangaluru": {
+      "match": [
+        "Mangaluru",
+        "Mangalore",
+        "Mangaluru City Corporation"
+      ],
+      "state": "Karnataka",
+      "name": "Mangaluru City Corporation",
+      "level": "local",
+      "to": [
+        "commissioner.mcc@gmail.com"
+      ],
+      "cc": [],
+      "portal": "https://ipgrs.karnataka.gov.in",
+      "phone": "1902",
+      "twitter": "",
+      "source": "http://mangalurucity.mrc.gov.in/en/form/contact"
+    },
+    "Chandigarh": {
+      "match": [
+        "Chandigarh",
+        "Municipal Corporation Chandigarh"
+      ],
+      "state": "Chandigarh",
+      "name": "Municipal Corporation Chandigarh",
+      "level": "local",
+      "to": [
+        "comm-mcc-chd@nic.in"
+      ],
+      "cc": [],
+      "portal": "https://mcchandigarh.gov.in/Grievance.aspx",
+      "phone": "0172-2787200",
+      "twitter": "",
+      "source": "https://mcchandigarh.gov.in/Grievance.aspx"
+    },
+    "Bhubaneswar": {
+      "match": [
+        "Bhubaneswar",
+        "Bhubaneshwar",
+        "Bhubaneswar Municipal Corporation"
+      ],
+      "state": "Odisha",
+      "name": "Bhubaneswar Municipal Corporation (BMC)",
+      "level": "local",
+      "to": [
+        "grievance@bmc.gov.in"
+      ],
+      "cc": [],
+      "portal": "https://www.bmc.gov.in",
+      "phone": "1929",
+      "twitter": "",
+      "source": "https://www.bmc.gov.in/help-desk"
+    },
+    "Guwahati": {
+      "match": [
+        "Guwahati",
+        "Gauhati",
+        "Guwahati Municipal Corporation"
+      ],
+      "state": "Assam",
+      "name": "Guwahati Municipal Corporation (GMC)",
+      "level": "local",
+      "to": [],
+      "cc": [],
+      "portal": "https://gmc.assam.gov.in",
+      "phone": "",
+      "twitter": "@gmcguwahati",
+      "source": "https://gmc.assam.gov.in"
+    },
+    "Vadodara": {
+      "match": [
+        "Vadodara",
+        "Baroda",
+        "Vadodara Municipal Corporation"
+      ],
+      "state": "Gujarat",
+      "name": "Vadodara Municipal Corporation (VMC)",
+      "level": "local",
+      "to": [],
+      "cc": [],
+      "portal": "https://vmc.gov.in",
+      "phone": "1800-233-0265",
+      "twitter": "",
+      "source": "https://vmc.gov.in/ViewContacts.aspx"
+    },
+    "Ludhiana": {
+      "match": [
+        "Ludhiana",
+        "Municipal Corporation Ludhiana"
+      ],
+      "state": "Punjab",
+      "name": "Municipal Corporation Ludhiana",
+      "level": "local",
+      "to": [
+        "pgrs.lg@punjab.gov.in"
+      ],
+      "cc": [],
+      "portal": "https://mcludhiana.punjab.gov.in",
+      "phone": "1800-1800-0172",
+      "twitter": "",
+      "source": "https://mcludhiana.punjab.gov.in/Home/ContactUs?mcid=1010&lng=en"
+    },
+    "Agra": {
+      "match": [
+        "Agra",
+        "Agra Nagar Nigam",
+        "Agra Municipal Corporation"
+      ],
+      "state": "Uttar Pradesh",
+      "name": "Agra Nagar Nigam",
+      "level": "local",
+      "to": [
+        "amcagra1@gmail.com"
+      ],
+      "cc": [],
+      "portal": "https://nagarnigamagra.com",
+      "phone": "1533",
+      "twitter": "",
+      "source": "https://nagarnigamagra.com/contact/"
+    },
+    "Varanasi": {
+      "match": [
+        "Varanasi",
+        "Banaras",
+        "Benares",
+        "Kashi",
+        "Varanasi Nagar Nigam"
+      ],
+      "state": "Uttar Pradesh",
+      "name": "Varanasi Nagar Nigam",
+      "level": "local",
+      "to": [
+        "nagarnigamvns@gmail.com"
+      ],
+      "cc": [],
+      "portal": "https://nnvns.org.in",
+      "phone": "0542-2221999",
+      "twitter": "",
+      "source": "https://nnvns.org.in/nnvns/index.php?option=com_content&view=article&id=61:contact-us&catid=12&lang=en&Itemid=119"
+    }
+  }
+}
