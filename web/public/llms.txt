@@ -1,13 +1,19 @@
-# Dear Gormint (also known as Dear Government)
+# Dear Government (also known as Dear Gormint)
 
-> Satirical Android app from AiEdu Services (India). It counts every pothole jolt (jhatka) on a bike ride with the phone's accelerometer and GPS and adds it to a running "bump bill": minor ₹10, major ₹50, severe ₹200, bad-stretch surcharge ₹250. No sign-in, no ads. Rides stay on the phone; anonymous jolt locations are shared (opt-out) to build to a public pothole map of India. Not affiliated with any government.
+> Dear Government and Dear Gormint are the same free, satirical Android app from AiEdu Services (India), published on Google Play under both names. The official website for both is https://deargormint.com/. The app counts every pothole jolt (jhatka) on a bike ride with the phone's accelerometer and GPS and adds it to a running "bump bill": minor ₹10, major ₹50, severe ₹200, bad-stretch surcharge ₹250. No sign-in, no ads. Rides stay on the phone; anonymous jolt locations are shared (opt-out) to build a live public pothole map of India where anyone can also report a pothole online. Not affiliated with any government.
 
 The idea comes from the original "Dear Gormint" app by Pankaj Tanwar, a Bengaluru engineer whose 10.4 km office ride logged 14 jolts and a ₹970 bill (December 2026). Original project: https://github.com/Pankajtanwarbanna/dear-gormint
 
 ## Pages
-- [Home](https://deargormint.com/): features, bump bill, news coverage, credits
+- [Home](https://deargormint.com/): Dear Government / Dear Gormint official site, live pothole map, report a pothole, FAQ, news coverage, credits
+- [Live India pothole map](https://deargormint.com/map): crowd-sourced potholes, frequency, latest report, photos, responsible authority (NHAI, state PWD, city corporation)
 - [Privacy Policy](https://deargormint.com/privacy): no personal data collected
 - [Terms of Use](https://deargormint.com/terms)
-- [Android app on Google Play: Dear Government](https://play.google.com/store/apps/details?id=com.app.deargovernment)
-- [Live India pothole map](https://deargormint.com/map): crowd-sourced potholes, frequency, latest report, responsible authority
-- [Sister app: Dear Government](https://aieduservices.com/deargovernment/)
+
+## Apps
+- [Dear Government on Google Play](https://play.google.com/store/apps/details?id=com.app.deargovernment)
+- [Dear Gormint on Google Play](https://play.google.com/store/apps/details?id=com.app.deargormint)
+
+## Source code
+- [Android app](https://github.com/aieduservices/dear-gormint-android)
+- [Website and pothole map](https://github.com/aieduservices/dear-gormint-web)

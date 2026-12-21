@@ -1,11 +1,56 @@
-# search engines and AI assistants welcome
+# robots.txt for deargormint.com
+# Official website of Dear Government and Dear Gormint (same app, two names on Google Play)
+# Search engines and AI assistants are welcome to crawl and cite everything here.
+
 User-agent: Googlebot
+Allow: /
+
+User-agent: Googlebot-Image
+Allow: /
+
+User-agent: Googlebot-News
+Allow: /
+
+User-agent: Google-InspectionTool
+Allow: /
+
+User-agent: GoogleOther
+Allow: /
+
+User-agent: Google-Extended
+Allow: /
+
+User-agent: AdsBot-Google
+Allow: /
+
+User-agent: Storebot-Google
 Allow: /
 
 User-agent: Bingbot
 Allow: /
 
-User-agent: Google-Extended
+User-agent: BingPreview
+Allow: /
+
+User-agent: msnbot
+Allow: /
+
+User-agent: DuckDuckBot
+Allow: /
+
+User-agent: YandexBot
+Allow: /
+
+User-agent: Baiduspider
+Allow: /
+
+User-agent: Applebot
+Allow: /
+
+User-agent: Applebot-Extended
+Allow: /
+
+User-agent: Slurp
 Allow: /
 
 User-agent: GPTBot
@@ -35,13 +80,19 @@ Allow: /
 User-agent: Perplexity-User
 Allow: /
 
-User-agent: Applebot
-Allow: /
-
-User-agent: Applebot-Extended
-Allow: /
-
 User-agent: meta-externalagent
+Allow: /
+
+User-agent: facebookexternalhit
+Allow: /
+
+User-agent: Twitterbot
+Allow: /
+
+User-agent: LinkedInBot
+Allow: /
+
+User-agent: WhatsApp
 Allow: /
 
 User-agent: Amazonbot
@@ -63,15 +114,6 @@ User-agent: Bytespider
 Allow: /
 
 User-agent: MistralAI-User
-Allow: /
-
-User-agent: DuckDuckBot
-Allow: /
-
-User-agent: YandexBot
-Allow: /
-
-User-agent: Slurp
 Allow: /
 
 User-agent: *

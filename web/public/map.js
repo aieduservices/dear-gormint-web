@@ -105,6 +105,21 @@ const GM_ICON = '<svg viewBox="0 0 24 24" width="16" height="16" style="vertical
     }
   });
   const oldCtl = new OldCtl({ position: "bottomleft" }).addTo(map);
+
+  // Only spots that have at least one photo (applies to individual potholes, not zoomed-out clusters).
+  let photosOnly = new URLSearchParams(location.search).get("photos") === "1";
+  const hasPhoto = it => it.status === undefined || !!it.photos?.length;
+  const PhotoCtl = L.Control.extend({
+    onAdd() {
+      const b = L.DomUtil.create("button", "oldbtn photobtn");
+      b.type = "button";
+      L.DomEvent.disableClickPropagation(b);
+      L.DomEvent.on(b, "click", () => { photosOnly = !photosOnly; render(lastData); });
+      this.b = b;
+      return b;
+    }
+  });
+  const photoCtl = new PhotoCtl({ position: "bottomleft" }).addTo(map);
   let lastData = { items: [] };
 
   function render(d) {
@@ -113,6 +128,9 @@ const GM_ICON = '<svg viewBox="0 0 24 24" width="16" height="16" style="vertical
     const all = d.items || [];
     items = showOld ? all : all.filter(i => !isOld(i));
     const hidden = all.length - items.length;
+    if (photosOnly) items = items.filter(hasPhoto);
+    photoCtl.b.textContent = photosOnly ? "📷 Showing only potholes with photos" : "📷 Only potholes with photos";
+    photoCtl.b.classList.toggle("on", photosOnly);
     oldCtl.b.textContent = showOld ? "Hide spots older than 1 month" : `Show older than 1 month${hidden ? ` (${hidden} hidden)` : ""}`;
     oldCtl.b.classList.toggle("on", showOld);
     if (d.clusters) {
@@ -140,7 +158,7 @@ const GM_ICON = '<svg viewBox="0 0 24 24" width="16" height="16" style="vertical
     const ol = document.getElementById("items");
     const pts = items.filter(i => i.status !== undefined);
     if (!pts.length) {
-      ol.innerHTML = `<li class="empty">${items.length ? "Zoom in further to list individual potholes." : (showOld ? "No potholes reported here yet. Ride here with the app and be the first change maker." : "No potholes reported here in the last month. Tap “Show older than 1 month” to see older ones.")}</li>`;
+      ol.innerHTML = `<li class="empty">${items.length ? "Zoom in further to list individual potholes." : photosOnly ? "No potholes with photos in this view. Zoom out or turn off the photo filter." : (showOld ? "No potholes reported here yet. Ride here with the app and be the first change maker." : "No potholes reported here in the last month. Tap “Show older than 1 month” to see older ones.")}</li>`;
       return;
     }
     let arr = pts.slice();
