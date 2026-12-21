@@ -90,4 +90,4 @@ body.embed .layout{height:100%}
 .dg-dialog .hero-photo{display:block;margin:10px 0 4px}
 .dg-dialog .hero-photo img{display:block;width:100%;max-height:46vh;object-fit:cover;border-radius:12px;background:#0f0f10;min-height:120px}
 .dg-dialog .badge{vertical-align:middle;margin-left:4px}
-.oldbtn{background:#1b1b1d;color:#eaeaea;border:1px solid #444;border-radius:999px;padding:7px 12px;font:600 12px system-ui;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.35)}.oldbtn.on{background:#9aa0a6;color:#111}
+.oldbtn{background:#1b1b1d;color:#eaeaea;border:1px solid #444;border-radius:999px;padding:7px 12px;font:600 12px system-ui;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.35)}.oldbtn.on{background:#9aa0a6;color:#111}.photobtn.on{background:#ffb020;color:#111;border-color:#ffb020}
