@@ -72,16 +72,50 @@ const GM_ICON = '<svg viewBox="0 0 24 24" width="16" height="16" style="vertical
   else if (q.get("city")) { const c = CITIES.find(c => c[0].toLowerCase() === q.get("city").toLowerCase()); if (c) map.setView([c[1], c[2]], 12); }
 
   // ---- data
+  // Reads are tile-aligned and bucketed so many visitors/viewports ask for identical URLs: the browser (and any shared
+  // cache) reuses them, and the server answers each distinct URL from its own short-lived cache.
+  const INDIA_BBOX = "6,68,37.6,97.6";
+  const memo = new Map();       // url -> { exp, data }
+  const pending = new Map();    // url -> Promise (de-duplicates concurrent identical requests)
+  let reloadNext = false;       // after a write, bypass every cache once
+  const bust = () => { memo.clear(); try { for (const k of Object.keys(sessionStorage)) if (k.startsWith("dg-c:")) sessionStorage.removeItem(k); } catch {} reloadNext = true; };
+  async function cachedJson(url, ttlMs) {
+    const hit = memo.get(url);
+    if (hit && hit.exp > Date.now()) return hit.data;
+    try {
+      const s = JSON.parse(sessionStorage.getItem("dg-c:" + url) || "null");
+      if (s && s.exp > Date.now()) { memo.set(url, s); return s.data; }
+    } catch {}
+    if (pending.has(url)) return pending.get(url);
+    const opts = reloadNext ? { cache: "reload" } : {};
+    reloadNext = false;
+    const p = fetch(url, opts).then(r => { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); }).then(data => {
+      const e = { exp: Date.now() + ttlMs, data };
+      memo.set(url, e);
+      if (memo.size > 40) memo.delete(memo.keys().next().value);
+      if (data.clusters) { try { sessionStorage.setItem("dg-c:" + url, JSON.stringify(e)); } catch {} }
+      return data;
+    }).finally(() => pending.delete(url));
+    pending.set(url, p);
+    return p;
+  }
+  const floorTo = (v, s) => Math.floor(v / s + 1e-9) * s;
+  const ceilTo = (v, s) => Math.ceil(v / s - 1e-9) * s;
+  function viewUrl(b, z) {
+    const since = showOld ? "" : `&since=${Math.floor((Date.now() - MONTH) / 3600000) * 3600000}`;
+    if (z < 11) return { url: `${API}/v1/potholes?bbox=${INDIA_BBOX}&zoom=5${since}`, ttl: 60000 };
+    const step = z >= 15 ? 0.05 : z >= 13 ? 0.1 : 0.4, zb = z >= 15 ? 15 : z >= 13 ? 13 : 11;
+    const bbox = [floorTo(b.getSouth(), step), floorTo(b.getWest(), step), ceilTo(b.getNorth(), step), ceilTo(b.getEast(), step)]
+      .map(v => v.toFixed(2)).join(",");
+    return { url: `${API}/v1/potholes?bbox=${bbox}&zoom=${zb}${since}`, ttl: 30000 };
+  }
   let items = [], sortBy = "last", reqId = 0, timer;
   const load = () => {
     clearTimeout(timer);
     timer = setTimeout(async () => {
-      const b = map.getBounds(), z = map.getZoom(), id = ++reqId;
-      const bbox = [b.getSouth(), b.getWest(), b.getNorth(), b.getEast()].map(v => v.toFixed(4)).join(",");
+      const { url, ttl } = viewUrl(map.getBounds(), map.getZoom()), id = ++reqId;
       try {
-        const since = showOld ? "" : `&since=${Math.floor((Date.now() - MONTH) / 3600000) * 3600000}`;
-        const r = await fetch(`${API}/v1/potholes?bbox=${bbox}&zoom=${z}${since}`);
-        const d = await r.json();
+        const d = await cachedJson(url, ttl);
         if (id !== reqId) return;
         render(d);
       } catch (e) { console.warn(e); }
@@ -121,14 +155,28 @@ const GM_ICON = '<svg viewBox="0 0 24 24" width="16" height="16" style="vertical
   });
   const photoCtl = new PhotoCtl({ position: "bottomleft" }).addTo(map);
   let lastData = { items: [] };
+  const justReported = [];   // this visitor's own reports, shown at once while the shared data catches up
+
+  function drawOwn() {
+    const cutoff = Date.now() - 90000;
+    while (justReported.length && justReported[0].t < cutoff) justReported.shift();
+    if (map.getZoom() < 11) return;
+    for (const m of justReported) {
+      L.circleMarker([m.lat, m.lon], { radius: 8, color: "#fff", weight: 2, fillColor: SEV_COL[m.sev] || "#d93025", fillOpacity: 0.9 })
+        .bindTooltip("Your report: it shows up for everyone in a moment").addTo(layer);
+    }
+  }
 
   function render(d) {
     lastData = d;
     layer.clearLayers();
     const all = d.items || [];
+    const view = map.getBounds().pad(0.3);
+    const inView = i => view.contains([i.lat, i.lon]);
     items = showOld ? all : all.filter(i => !isOld(i));
     const hidden = all.length - items.length;
     if (photosOnly) items = items.filter(hasPhoto);
+    items = items.filter(inView);
     photoCtl.b.textContent = photosOnly ? "📷 Showing only potholes with photos" : "📷 Only potholes with photos";
     photoCtl.b.classList.toggle("on", photosOnly);
     oldCtl.b.textContent = showOld ? "Hide spots older than 1 month" : `Show older than 1 month${hidden ? ` (${hidden} hidden)` : ""}`;
@@ -151,12 +199,14 @@ const GM_ICON = '<svg viewBox="0 0 24 24" width="16" height="16" style="vertical
           .on("click", () => show(p)).addTo(layer);
       }
     }
+    drawOwn();
     list();
   }
 
   function list() {
     const ol = document.getElementById("items");
-    const pts = items.filter(i => i.status !== undefined);
+    const here = map.getBounds();
+    const pts = items.filter(i => i.status !== undefined && here.contains([i.lat, i.lon]));
     if (!pts.length) {
       ol.innerHTML = `<li class="empty">${items.length ? "Zoom in further to list individual potholes." : photosOnly ? "No potholes with photos in this view. Zoom out or turn off the photo filter." : (showOld ? "No potholes reported here yet. Ride here with the app and be the first change maker." : "No potholes reported here in the last month. Tap “Show older than 1 month” to see older ones.")}</li>`;
       return;
@@ -208,6 +258,7 @@ const GM_ICON = '<svg viewBox="0 0 24 24" width="16" height="16" style="vertical
         const d = await r.json();
         localStorage.setItem(key, "1");
         b.textContent = "Thanks! Status: " + d.status;
+        bust();
         load();
       } catch { b.textContent = "Try again"; b.disabled = false; }
     });
@@ -384,6 +435,8 @@ const GM_ICON = '<svg viewBox="0 0 24 24" width="16" height="16" style="vertical
       document.getElementById("rp-again").onclick = startReport;
       document.getElementById("rp-done").onclick = endReport;
       map.setView([at.lat, at.lon], Math.max(map.getZoom(), 16));
+      justReported.push({ lat: at.lat, lon: at.lon, sev: body.severity, t: Date.now() });
+      bust();
       load();
       try {
         const a = await (await fetch(`${API}/v1/authority?lat=${at.lat}&lon=${at.lon}`)).json();
