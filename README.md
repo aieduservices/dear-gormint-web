@@ -24,8 +24,8 @@ Our goal: **make road maintenance visible and make the responsible office accoun
 | Part | Where | Notes |
 |---|---|---|
 | Road-authority directory (`data/`) | [data/authorities.json](data/authorities.json) | Who maintains which road, with official sources |
-| API | `$API_BASE` (deployment secret) | Separate private service; public contract in [API.md](API.md) |
-| Website (`web/`) | https://deargormint.com | Firebase Hosting |
+| API | `$API_BASE` | Separate private service; public contract in [API.md](API.md) |
+| Website (`web/public`) | https://deargormint.com | Static files |
 
 API contract: [API.md](API.md). Email template used by the apps: [docs/email-template.txt](docs/email-template.txt).
 
@@ -35,20 +35,14 @@ API contract: [API.md](API.md). Email template used by the apps: [docs/email-tem
 - Who maintains the road (`/v1/authority`): OpenStreetMap Nominatim reverse geocode (free, cached per cell, ≤1 req/s) → road ref (NH/SH/MDR) and OSM highway class → urban (city corporation / ward via CivicAtlas `data/ulb_wards.json`) or rural; contacts and legal basis from `data/authorities.json`. MoRTH is always copied.
 - Costs: no paid APIs. Map basemap is Esri (free, keyless) with Google Maps embeds/links per pothole (keyless).
 
-## Deploy
-Deployments run from a private pipeline; no credentials or hosting details live in this repository.
+## Releases
+Releases are built and published privately by the maintainers; no credentials, hosting details or deployment
+configuration live in this repository or its CI.
 
 ```bash
 python scripts/validate_directory.py   # checks the road-authority directory
 ```
 
-## Configuration (no deployment details in git)
-The API endpoint and every credential are **deployment configuration**, never committed. They live only as
-secrets in the protected `production` environment, which only `main` can use.
-
-| Setting | Where it is set |
-|---|---|
-| `API_BASE` | Environment secret. Android: injected at release build time (release builds refuse to build without it). Website: substituted for `__API_BASE__` at deploy time. |
-| Signing keys, store and hosting credentials | Environment secrets |
-
-For local development set `API_BASE` (or `apiBase=` in git-ignored `local.properties`); without it the app runs with backend features off.
+## Configuration
+The API endpoint is configuration, never committed: the pages reference it through the `__API_BASE__` placeholder.
+For local previews replace the placeholder in a temporary copy of `web/public` with any API base URL.
