@@ -194,6 +194,12 @@ def main():
             sub['keywords']=[k for k in sub['keywords'] if not (k.lower() in seen or seen.add(k.lower()))]
             if sub['id']=='pension-welfare': sub['keywords']+=['widow support','social security','retirement support']
             while len(sub['keywords'])<5: sub['keywords'].append(c['id']+' '+sub['id']+' '+str(len(sub['keywords'])))
+    # Everyday single words come last: they only decide when no specific phrase matched.
+    everyday=json.loads((curated/'everyday_words.json').read_text(encoding='utf-8'))
+    for c in cats:
+        for sub in c['subs']:
+            extra=[k for k in everyday.get(c['id']+'/'+sub['id'],[]) if k not in sub['keywords']]
+            sub['keywords']=(extra+sub['keywords'])[:20] if sub['id']=='other' else sub['keywords']+extra
     for c in cats: c['checked']=asof
     write(out/'taxonomy.json',{'version':1,'categories':cats,'departments':tax['departments']})
     responsible=[]

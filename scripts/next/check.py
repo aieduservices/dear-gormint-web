@@ -45,7 +45,7 @@ def main():
         if not 6<=len(c.get('subs',[]))<=13 and c['id']!='other': errors.append('subtopics '+c['id'])
         if c.get('subs',[])[-1]['id']!='other': errors.append('other missing '+c['id'])
         for sub in c.get('subs',[]):
-            if not 5<=len(sub.get('keywords',[]))<=15: errors.append('keywords '+sub['id'])
+            if not 5<=len(sub.get('keywords',[]))<=25: errors.append('keywords '+sub['id'])
     if not rules: errors.append('no responsible rules')
     if not all(x.get('checked')=='2026-12-22' for x in rules): errors.append('responsible checked dates')
     if any('MGNREGA Act 2005' in json.dumps(x) or 'Twelfth Schedule, item 13 (roads' in json.dumps(x) for x in rules): errors.append('repealed or incorrect law')
