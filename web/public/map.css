@@ -18,6 +18,9 @@ a{color:#ffb020}
 .kpis b{display:block;font-size:1.3rem;color:#ffb020;font-variant-numeric:tabular-nums}
 .cta{background:#ffb020;color:#111;font-weight:700;padding:9px 16px;border-radius:999px;text-decoration:none;white-space:nowrap}
 a.cta{background:none;color:#ffb020;box-shadow:inset 0 0 0 1px #ffb020}
+.ghl{display:inline-flex;align-items:center;gap:7px;color:#fff;text-decoration:none;font-weight:600;font-size:.92rem;border:1px solid #555;border-radius:999px;padding:8px 14px}
+.ghl:hover{border-color:#ffb020}
+@media(max-width:1240px){.ghl span{display:none}.ghl{padding:8px}}
 .pop{position:absolute;z-index:1500;top:calc(100% + 6px);right:16px;width:min(380px,calc(100vw - 32px));background:#1b1b1d;border:1px solid #3a3a3d;border-radius:14px;padding:14px 16px;box-shadow:0 12px 40px #000a;font-size:.88rem;line-height:1.5;color:#ccc}
 .pop[hidden]{display:none}
 .pop h2{font-size:1rem;margin:0 0 6px;color:#fff}.pop p{margin:0 0 8px}.pop p:last-child{margin:0}.pop p:empty{display:none}.pop b{color:#ffb020}
@@ -143,3 +146,4 @@ body:not(.embed) .reportbtn{display:block}
 .filters button,.maptoggle{padding:9px 12px}
 .dg-dialog{padding:16px}
 }
+@media(max-width:380px){.filters{gap:4px}.filters button,.maptoggle{font-size:11.5px;padding:8px 9px}}
