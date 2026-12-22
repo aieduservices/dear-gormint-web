@@ -68,12 +68,18 @@ Response `200`:
             "firstSeen": 1797000000000, "lastSeen": 1797300000000, "status": "active|stale|fixed|confirmed",
             "photos": ["https://.../photos/uuid.jpg"], "road": "NH 44", "authority": "NHAI"}]}
 ```
-At low zoom (`zoom < 11`) the server returns aggregated `clusters: true` items (`count`, `lat`, `lon`, `cells`).
+Filters, at every zoom: `since=<epoch ms>` hides potholes not reported after that time, `photos=1` keeps only potholes with a photo.
+Zoomed in, `hidden` is the number dropped by `since`, and `truncated` is true if only the 3,000 most recent are returned.
+At low zoom (`zoom < 11`) the server returns aggregated `clusters: true` items, one per area of about 39 x 20 km: `count` (reports),
+`cells` (potholes), `photoCells` (potholes with a photo), `sev` (potholes per severity: minor, major, severe), `lat`, `lon`, `lastSeen`.
+These come from a snapshot that is rebuilt every 5 minutes, and any `since` means "the last 30 days".
 Status rule: `active` = reported in the last 7 days; `stale` = not reported for 7+ days ("maybe fixed – please verify");
 `fixed` = verified fixed by users; `confirmed` = user verified still there.
 
 ## POST /v1/potholes/{id}/verify  – `{"stillThere": true|false}` → `{"status": "..."}`
 
-## GET /v1/stats  – `{"jolts": 1234, "potholes": 321, "devices": 45, "photos": 12, "rides": 99, "updatedAt": ...}`
+## GET /v1/stats  – `{"jolts": 1234, "potholes": 321, "devices": 45, "webDevices": 3, "photos": 12, "rides": 99, "updatedAt": ...}`
+`devices` is the number of contributors: distinct random IDs that sent at least one accepted report. The apps create one per install and the
+website one per browser (`webDevices`), so a reinstall or a second app on the same phone counts again.
 
 ## GET /health  – `{"ok": true}`

@@ -43,9 +43,15 @@ const GM_ICON = '<svg viewBox="0 0 24 24" width="16" height="16" style="vertical
   const layer = L.layerGroup().addTo(map);
 
   // ---- KPIs
+  const contribBtn = document.getElementById("contrib"), contribInfo = document.getElementById("contrib-info");
+  const toggleContrib = open => { contribInfo.hidden = !open; contribBtn.setAttribute("aria-expanded", String(open)); };
   fetch(API + "/v1/stats").then(r => r.json()).then(s => {
     for (const k of ["potholes", "jolts", "devices", "photos"]) document.getElementById("k-" + k).textContent = fmt(s[k]);
+    if (s.webDevices) document.getElementById("contrib-split").innerHTML = `<b>${fmt(s.devices - s.webDevices)}</b> app installs and <b>${fmt(s.webDevices)}</b> website browsers have sent at least one report.`;
   }).catch(() => {});
+  contribBtn.onclick = () => toggleContrib(contribInfo.hidden);
+  document.addEventListener("click", e => { if (!e.target.closest("#contrib, #contrib-info")) toggleContrib(false); });
+  document.addEventListener("keydown", e => { if (e.key === "Escape") toggleContrib(false); });
 
   // ---- search: every district and the major cities (places.json), type-ahead; Enter also searches OpenStreetMap for any town
   const qi = document.getElementById("q"), sug = document.getElementById("sug"), stateSel = document.getElementById("state");
@@ -113,8 +119,7 @@ const GM_ICON = '<svg viewBox="0 0 24 24" width="16" height="16" style="vertical
   sug.addEventListener("mousedown", e => { const li = e.target.closest("li[data-i]"); if (li) { e.preventDefault(); choosePlace(shown[+li.dataset.i]); } });
   document.addEventListener("click", e => { if (!e.target.closest(".combo")) hide(); });
   stateSel.addEventListener("change", () => { qi.value = ""; refresh().then(() => qi.focus({ preventScroll: true })); });
-  setTimeout(loadPlaces, 1500);   // warm the list so the first search is instant
-  document.getElementById("locate").onclick = () => map.locate({ setView: true, maxZoom: 14 });
+    document.getElementById("locate").onclick = () => map.locate({ setView: true, maxZoom: 14 });
 
   const q = new URLSearchParams(location.search);
   if (q.get("embed")) { document.body.classList.add("embed"); setTimeout(() => map.invalidateSize(), 0); }
@@ -155,25 +160,36 @@ const GM_ICON = '<svg viewBox="0 0 24 24" width="16" height="16" style="vertical
   const floorTo = (v, s) => Math.floor(v / s + 1e-9) * s;
   const ceilTo = (v, s) => Math.ceil(v / s - 1e-9) * s;
   function viewUrl(b, z) {
-    const since = showOld ? "" : `&since=${Math.floor((Date.now() - MONTH) / 3600000) * 3600000}`;
-    if (z < 11) return { url: `${API}/v1/potholes?bbox=${INDIA_BBOX}&zoom=5${since}`, ttl: 60000 };
+    const flt = (showOld ? "" : `&since=${Math.floor((Date.now() - MONTH) / 3600000) * 3600000}`) + (photosOnly ? "&photos=1" : "");
+    if (z < 11) return { url: `${API}/v1/potholes?bbox=${INDIA_BBOX}&zoom=5${flt}`, ttl: 300000 };
     const step = z >= 15 ? 0.05 : z >= 13 ? 0.1 : 0.4, zb = z >= 15 ? 15 : z >= 13 ? 13 : 11;
     const bbox = [floorTo(b.getSouth(), step), floorTo(b.getWest(), step), ceilTo(b.getNorth(), step), ceilTo(b.getEast(), step)]
       .map(v => v.toFixed(2)).join(",");
-    return { url: `${API}/v1/potholes?bbox=${bbox}&zoom=${zb}${since}`, ttl: 30000 };
+    return { url: `${API}/v1/potholes?bbox=${bbox}&zoom=${zb}${flt}`, ttl: 30000 };
   }
   let items = [], sortBy = "last", reqId = 0, timer;
-  const load = () => {
+  const load = (wait = 250) => {
     clearTimeout(timer);
     timer = setTimeout(async () => {
       const { url, ttl } = viewUrl(map.getBounds(), map.getZoom()), id = ++reqId;
+      const slow = setTimeout(() => { if (id === reqId) say("Loading potholes…"); }, 400);
       try {
         const d = await cachedJson(url, ttl);
-        if (id !== reqId) return;
-        render(d);
-      } catch (e) { console.warn(e); }
-    }, 250);
+        if (id === reqId) render(d);
+      } catch (e) {
+        console.warn(e);
+        if (id === reqId) say("Could not load potholes.", true);
+      } finally { clearTimeout(slow); }
+    }, wait);
   };
+  const msg = document.getElementById("mapmsg");
+  function say(text, retry) {
+    msg.hidden = !text; msg.textContent = text || "";
+    if (!retry) return;
+    const b = document.createElement("button");
+    b.type = "button"; b.textContent = "Try again"; b.onclick = () => load(0);
+    msg.append(b);
+  }
 
   // Spots not reported for a month are assumed fixed and hidden unless the visitor asks for them.
   const MONTH = 30 * 86400000;
@@ -181,87 +197,136 @@ const GM_ICON = '<svg viewBox="0 0 24 24" width="16" height="16" style="vertical
   const isOld = it => Date.now() - Math.max(it.lastSeen, it.status === "confirmed" ? it.lastVerified || 0 : 0) > MONTH;
   const colorOf = it => (isOld(it) ? "#9aa0a6" : STATUS_COL[it.status]) || SEV_COL[it.maxSeverity] || "#d93025";
 
-  const OldCtl = L.Control.extend({
-    onAdd() {
-      const b = L.DomUtil.create("button", "oldbtn");
-      b.type = "button";
-      L.DomEvent.disableClickPropagation(b);
-      L.DomEvent.on(b, "click", () => { showOld = !showOld; load(); });
-      this.b = b;
-      return b;
-    }
-  });
-  const oldCtl = new OldCtl({ position: "bottomleft" }).addTo(map);
-
-  // Only spots that have at least one photo (applies to individual potholes, not zoomed-out clusters).
+  // Filters are applied by the server, so they work the same zoomed out (areas) and zoomed in (single potholes).
   let photosOnly = new URLSearchParams(location.search).get("photos") === "1";
-  const hasPhoto = it => it.status === undefined || !!it.photos?.length;
-  const PhotoCtl = L.Control.extend({
-    onAdd() {
-      const b = L.DomUtil.create("button", "oldbtn photobtn");
-      b.type = "button";
-      L.DomEvent.disableClickPropagation(b);
-      L.DomEvent.on(b, "click", () => { photosOnly = !photosOnly; render(lastData); });
-      this.b = b;
-      return b;
-    }
-  });
-  const photoCtl = new PhotoCtl({ position: "bottomleft" }).addTo(map);
-  let lastData = { items: [] };
+  const oldBtn = document.getElementById("f-old"), photoBtn = document.getElementById("f-photos");
+  const showFilters = () => { oldBtn.setAttribute("aria-pressed", String(showOld)); photoBtn.setAttribute("aria-pressed", String(photosOnly)); };
+  oldBtn.onclick = () => { showOld = !showOld; showFilters(); load(0); };
+  photoBtn.onclick = () => { photosOnly = !photosOnly; showFilters(); load(0); };
+  showFilters();
+
   const justReported = [];   // this visitor's own reports, shown at once while the shared data catches up
+  const ownLayer = L.layerGroup().addTo(map);
 
   function drawOwn() {
     const cutoff = Date.now() - 90000;
     while (justReported.length && justReported[0].t < cutoff) justReported.shift();
+    ownLayer.clearLayers();
     if (map.getZoom() < 11) return;
     for (const m of justReported) {
       L.circleMarker([m.lat, m.lon], { radius: 8, color: "#fff", weight: 2, fillColor: SEV_COL[m.sev] || "#d93025", fillOpacity: 0.9 })
-        .bindTooltip("Your report: it shows up for everyone in a moment").addTo(layer);
+        .bindTooltip("Your report: it shows up for everyone in a moment").addTo(ownLayer);
     }
   }
 
+  // Zoomed out, the server sends one entry per ~39 x 20 km area. Areas closer than NEAR pixels are merged, so the map
+  // draws tens of markers instead of thousands and none of them cover each other.
+  const NEAR = 54;
+  let grouped = { data: null, zoom: -1, groups: [] };
+  function groupAreas(d, zoom) {
+    if (grouped.data === d && grouped.zoom === zoom) return grouped.groups;
+    const groups = [];
+    for (const a of d.items.slice().sort((x, y) => y.cells - x.cells)) {
+      const pt = map.project([a.lat, a.lon], zoom);
+      let best = null, dist = NEAR;
+      for (const g of groups) { const k = Math.hypot(g.pt.x - pt.x, g.pt.y - pt.y); if (k < dist) { dist = k; best = g; } }
+      if (!best) groups.push(best = { pt, lat: a.lat, lon: a.lon, cells: 0, count: 0, photos: 0, sev: [0, 0, 0], areas: [] });
+      best.cells += a.cells; best.count += a.count; best.photos += a.photoCells || 0;
+      a.sev.forEach((n, i) => { best.sev[i] += n; });
+      best.areas.push(a);
+    }
+    grouped = { data: d, zoom, groups };
+    return groups;
+  }
+  const short = n => n < 1000 ? String(n) : (n < 10000 ? (n / 1000).toFixed(1).replace(".0", "") : Math.round(n / 1000)) + "k";
+  const plural = (n, w) => `${fmt(n)} ${w}${n === 1 ? "" : "s"}`;
+  function ring([minor, major, severe]) {
+    const all = minor + major + severe || 1, a = severe / all * 100, b = a + major / all * 100;
+    return `conic-gradient(${SEV_COL.SEVERE} 0 ${a}%,${SEV_COL.MAJOR} ${a}% ${b}%,${SEV_COL.MINOR} ${b}% 100%)`;
+  }
+  function openArea(areas) {
+    const z = map.getZoom(), one = areas.length === 1;
+    const b = L.latLngBounds(areas.map(a => [a.lat, a.lon]));
+    map.setView(b.getCenter(), one ? 11 : Math.min(11, Math.max(z + 2, map.getBoundsZoom(b))));
+  }
+
+  const sevName = p => p.maxSeverity[0] + p.maxSeverity.slice(1).toLowerCase();
+  let drawn = null, drawnSmall = false;
   function render(d) {
-    lastData = d;
-    layer.clearLayers();
-    const all = d.items || [];
-    const view = map.getBounds().pad(0.3);
-    const inView = i => view.contains([i.lat, i.lon]);
-    items = showOld ? all : all.filter(i => !isOld(i));
-    const hidden = all.length - items.length;
-    if (photosOnly) items = items.filter(hasPhoto);
-    items = items.filter(inView);
-    photoCtl.b.textContent = photosOnly ? "📷 Showing only potholes with photos" : "📷 Only potholes with photos";
-    photoCtl.b.classList.toggle("on", photosOnly);
-    oldCtl.b.textContent = showOld ? "Hide spots older than 1 month" : `Show older than 1 month${hidden ? ` (${hidden} hidden)` : ""}`;
-    oldCtl.b.classList.toggle("on", showOld);
+    items = d.items || [];
+    say(!items.length && photosOnly ? "No potholes with photos here. Zoom out to find some." : d.truncated ? `Showing the ${fmt(items.length)} most recent. Zoom in to see all.` : "");
     if (d.clusters) {
-      for (const c of items) {
-        const size = Math.min(64, 22 + Math.sqrt(c.count) * 4);
+      drawn = null;
+      layer.clearLayers();
+      const view = map.getBounds().pad(0.2);
+      for (const g of groupAreas(d, map.getZoom())) {
+        if (!view.contains([g.lat, g.lon])) continue;
+        const size = Math.round(Math.min(58, 28 + Math.log10(g.cells) * 9));
         const icon = L.divIcon({ className: "", iconSize: [size, size],
-          html: `<div class="cl" style="width:${size}px;height:${size}px;background:${isOld(c) ? "#9aa0a6" : SEV_COL[c.maxSeverity]}cc">${c.count > 999 ? Math.round(c.count / 1000) + "k" : c.count}</div>` });
-        L.marker([c.lat, c.lon], { icon, title: `${c.count} jolts · ${c.cells} potholes` })
-          .on("click", () => map.setView([c.lat, c.lon], Math.max(map.getZoom() + 3, 12))).addTo(layer);
+          html: `<div class="cl" style="width:${size}px;height:${size}px;background:${ring(g.sev)}"><span>${short(g.cells)}</span></div>` });
+        L.marker([g.lat, g.lon], { icon, alt: plural(g.cells, "pothole") })
+          .bindTooltip(`${plural(g.cells, "pothole")}${photosOnly ? " with photos" : ""} · reported ${fmt(g.count)}×${!photosOnly && g.photos ? ` · ${fmt(g.photos)} with photos` : ""}`)
+          .on("click", () => openArea(g.areas)).addTo(layer);
       }
-    } else {
+    } else if (drawn !== d || drawnSmall !== map.getZoom() < 13) {   // panning inside already loaded tiles needs no redraw
+      drawn = d; drawnSmall = map.getZoom() < 13;   // smaller dots while a whole city is in view
+      layer.clearLayers();
       for (const p of items) {
-        const r = Math.min(18, 5 + Math.sqrt(p.count) * 2.2);
+        const r = Math.min(18, 5 + Math.sqrt(p.count) * 2.2) * (drawnSmall ? 0.6 : 1);
         L.circleMarker([p.lat, p.lon], {
-          radius: r, color: "#fff", weight: 2, fillColor: colorOf(p), fillOpacity: p.status === "stale" ? 0.55 : 0.9,
+          radius: r, color: "#fff", weight: drawnSmall ? 1 : 2, fillColor: colorOf(p), fillOpacity: p.status === "stale" ? 0.55 : 0.9,
           dashArray: p.status === "stale" ? "3 3" : null
-        }).bindTooltip(`${p.maxSeverity.toLowerCase()} · reported ${p.count}× · ${ago(p.lastSeen)}${p.photos?.length ? " · 📷" : ""}`)
+        }).bindTooltip(() => `${sevName(p)} · reported ${p.count}× · ${ago(p.lastSeen)}${p.photos?.length ? " · 📷" : ""}`)
           .on("click", () => show(p)).addTo(layer);
       }
     }
     drawOwn();
-    list();
+    document.getElementById("hint").textContent = d.clusters
+      ? "Numbers are potholes in that area; the ring shows how severe they are. Tap one to zoom in." + (showOld ? "" : " Spots with no report for a month are assumed fixed and hidden.")
+      : "A bigger circle was reported more often." + (d.hidden ? ` ${plural(d.hidden, "spot")} with no report for a month ${d.hidden === 1 ? "is" : "are"} assumed fixed and hidden.` : "");
+    document.querySelector(".tabs").hidden = !!d.clusters;
+    const title = document.getElementById("list-title");
+    title.hidden = !d.clusters; title.textContent = photosOnly ? "Areas with most photos" : "Areas with most potholes";
+    d.clusters ? listAreas() : list();
+  }
+
+  const areaPlace = new Map();   // area id -> nearest known city or district
+  function nearestPlace(a) {
+    let p = areaPlace.get(a.id);
+    if (p) return p;
+    let best = Infinity;
+    const k = Math.cos(a.lat * Math.PI / 180);
+    for (const x of PLACES) { const m = (x.la - a.lat) ** 2 + ((x.lo - a.lon) * k) ** 2; if (m < best) { best = m; p = x; } }
+    areaPlace.set(a.id, p);
+    return p;
+  }
+  async function listAreas() {
+    const ol = document.getElementById("items"), data = items;
+    if (!items.length) { ol.innerHTML = `<li class="empty">Nothing to show with these filters.</li>`; return; }
+    await loadPlaces();
+    if (data !== items || !PLACES) return;
+    const here = map.getBounds(), by = new Map();
+    for (const a of items) {
+      if (!here.contains([a.lat, a.lon])) continue;
+      const p = nearestPlace(a), e = by.get(p) || { p, cells: 0, last: 0, areas: [] };
+      e.cells += a.cells; e.last = Math.max(e.last, a.lastSeen); e.areas.push(a);
+      by.set(p, e);
+    }
+    const top = [...by.values()].sort((a, b) => b.cells - a.cells).slice(0, 25);
+    ol.innerHTML = top.map((e, i) => `<li data-i="${i}" tabindex="0"><span class="n">${i + 1}</span><span>${esc(e.p.n)}<br><small>${esc(e.p.s)} · latest ${ago(e.last)}</small></span><span class="c">${fmt(e.cells)}</span></li>`).join("")
+      || `<li class="empty">No potholes in this view.</li>`;
+    ol.querySelectorAll("li[data-i]").forEach(li => {
+      li.onclick = () => openArea([top[+li.dataset.i].areas.reduce((m, a) => a.cells > m.cells ? a : m)]);
+      li.onkeydown = ev => { if (ev.key === "Enter") li.onclick(); };
+    });
   }
 
   function list() {
     const ol = document.getElementById("items");
     const here = map.getBounds();
-    const pts = items.filter(i => i.status !== undefined && here.contains([i.lat, i.lon]));
+    const pts = items.filter(i => here.contains([i.lat, i.lon]));
     if (!pts.length) {
-      ol.innerHTML = `<li class="empty">${items.length ? "Zoom in further to list individual potholes." : photosOnly ? "No potholes with photos in this view. Zoom out or turn off the photo filter." : (showOld ? "No potholes reported here yet. Ride here with the app and be the first change maker." : "No potholes reported here in the last month. Tap “Show older than 1 month” to see older ones.")}</li>`;
+      ol.innerHTML = `<li class="empty">${photosOnly ? "No potholes with photos in this view. Zoom out or turn off the photo filter." : (showOld ? "No potholes reported here yet. Ride here with the app and be the first change maker." : "No potholes reported here in the last month. Turn on “Include older spots” to see earlier ones.")}</li>`;
       return;
     }
     let arr = pts.slice();
@@ -270,7 +335,7 @@ const GM_ICON = '<svg viewBox="0 0 24 24" width="16" height="16" style="vertical
     if (sortBy === "stale") arr = arr.filter(p => p.status === "stale").sort((a, b) => a.lastSeen - b.lastSeen);
     if (!arr.length) { ol.innerHTML = `<li class="empty">Nothing to verify here. 🎉</li>`; return; }
     ol.innerHTML = arr.slice(0, 60).map((p, i) =>
-      `<li data-i="${pts.indexOf(p)}"><i class="dot" style="background:${colorOf(p)}"></i><span>${esc(p.road || p.maxSeverity.toLowerCase() + " pothole")}<br><small style="color:#888">${ago(p.lastSeen)} · ${p.devices} rider${p.devices === 1 ? "" : "s"}</small></span><span class="c">${p.count}×</span></li>`).join("");
+      `<li data-i="${pts.indexOf(p)}"><i class="dot" style="background:${colorOf(p)}"></i><span>${esc(p.road || sevName(p) + " pothole")}<br><small>${ago(p.lastSeen)} · ${plural(p.devices, "contributor")}</small></span><span class="c">${p.count}×</span></li>`).join("");
     ol.querySelectorAll("li[data-i]").forEach(li => li.onclick = () => { const p = pts[+li.dataset.i]; map.setView([p.lat, p.lon], Math.max(map.getZoom(), 16)); show(p); });
   }
   document.querySelectorAll(".tabs button").forEach(b => b.onclick = () => {
@@ -291,7 +356,7 @@ const GM_ICON = '<svg viewBox="0 0 24 24" width="16" height="16" style="vertical
       <h3 id="rp-title">${esc(p.road || "Pothole")} ${badge}</h3>
       <div class="meta">${statusText}</div>
       ${p.photos?.length ? `<a class="hero-photo" href="${esc(p.photos[p.photos.length - 1])}" target="_blank" rel="noopener"><img src="${esc(big(p.photos[p.photos.length - 1]))}" alt="Pothole photo"></a>` : ""}
-      <div class="grid"><div><b>${p.count}×</b>reported</div><div><b>${p.devices}</b>riders</div><div><b style="color:${SEV_COL[p.maxSeverity]}">${p.maxSeverity[0] + p.maxSeverity.slice(1).toLowerCase()}</b>worst</div></div>
+      <div class="grid"><div><b>${p.count}×</b>reported</div><div><b>${p.devices}</b>${p.devices === 1 ? "contributor" : "contributors"}</div><div><b style="color:${SEV_COL[p.maxSeverity]}">${p.maxSeverity[0] + p.maxSeverity.slice(1).toLowerCase()}</b>worst</div></div>
       <div class="meta">Latest report ${ago(p.lastSeen)} · first seen ${new Date(p.firstSeen).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })} · avg intensity ${p.avgScore}/100${p.marks ? ` · ${p.marks} manual mark${p.marks > 1 ? "s" : ""}` : ""}</div>
       ${p.photos?.length > 1 ? `<div class="photos">${p.photos.slice(0, -1).reverse().map(u => `<a href="${esc(u)}" target="_blank" rel="noopener"><img src="${esc(thumb(u))}" alt="Pothole photo" loading="lazy"></a>`).join("")}</div>` : ""}
       ${cm && !isOld(p) ? `<div class="meta">Includes community reports from <a href="https://blr-potholes.pages.dev" target="_blank" rel="noopener">Bengaluru Live Pothole Map</a></div>` : ""}
@@ -348,7 +413,7 @@ const GM_ICON = '<svg viewBox="0 0 24 24" width="16" height="16" style="vertical
       return b;
     }
   });
-  new ReportCtl({ position: "topleft" }).addTo(map);
+  new ReportCtl({ position: "bottomleft" }).addTo(map);
 
   // Report UI lives in a modal dialog; picking on the map temporarily hides it behind a banner.
   const modal = document.createElement("div");
@@ -511,6 +576,6 @@ const GM_ICON = '<svg viewBox="0 0 24 24" width="16" height="16" style="vertical
   if (q.get("report")) startReport();
   window.addEventListener("message", ev => { if (ev.origin === location.origin && ev.data === "dg-report") startReport(); });
 
-  map.on("moveend", load);
-  load();
+  map.on("moveend", () => load());
+  load(0);
 })();
