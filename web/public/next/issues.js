@@ -1,0 +1,613 @@
+import { html } from "/next/ui.js?v=1";
+import { get, post, del, scope, mediaUrl } from "/next/api.js?v=1";
+import { esc, empty, skeleton, ago, toast, sheet, closeSheet, source, follow, syncFollows } from "/next/ui.js?v=1";
+import { icon } from "/next/icons.js?v=1";
+import { json, unit as findUnit, districtOf, unitType } from "/next/data.js?v=1";
+import { user } from "/next/auth.js?v=1";
+import { showGeo } from "/next/map.js?v=1";
+
+let active;
+let myHandle;
+let commentsData = [];
+let currentUnit;
+let currentPath;
+let currentRoot;
+let category = "";
+let allTopics = false;
+let withFilters = false;
+let subtopic = "";
+let sort = "new";
+let status = "all";
+let cursor = null;
+let nextCursor = null;
+
+let topics = {};
+let departments = {};
+async function taxonomy() {
+  const data = await json("taxonomy.json").catch(() => ({ categories: [] }));
+  topics = Object.fromEntries((data.categories || []).map((item) => [item.id, item]));
+  for (const item of data.categories || [])
+    if (item.dept)
+      departments[
+        item.dept
+          .toLowerCase()
+          .replace(/[^a-z0-9]+/g, "-")
+          .replace(/^-|-$/g, "")
+      ] = item.dept;
+  return data;
+}
+taxonomy();
+
+export function categoryName(id) {
+  return topics[id]?.name || id || "Other";
+}
+
+export function issueCard(item) {
+  const category = item.customCategory || categoryName(item.cat);
+  return html`<article class="issue-card" data-issue-card="${esc(item.id)}">
+    <div class="vote">
+      <button
+        data-action="vote"
+        data-id="${esc(item.id)}"
+        data-v="1"
+        aria-label="Upvote issue"
+        aria-pressed="${item.my?.vote === 1}"
+      >
+        ${icon("up", 18)}
+      </button>
+      <strong>${esc(item.score ?? item.up ?? 0)}</strong>
+      <button
+        data-action="vote"
+        data-id="${esc(item.id)}"
+        data-v="-1"
+        aria-label="Downvote issue"
+        aria-pressed="${item.my?.vote === -1}"
+      >
+        ${icon("down", 18)}
+      </button>
+    </div>
+    <div>
+      <div class="issue-meta">
+        <button
+          class="tag-follow"
+          data-action="follow"
+          data-tag="c:${esc(item.cat || "other")}"
+          data-label="${esc(category)}"
+          aria-label="Follow
+  ${esc(category)}"
+        >
+          ${esc(category)} ${icon("plus", 11)}
+        </button>
+        <i> </i>
+        <span>${esc(item.status || "open")}</span>
+      </div>
+      <button class="issue-title" data-action="issue" data-id="${esc(item.id)}">${esc(item.title)}</button>
+      <p>${esc(item.place || item.unitName || "India")}</p>
+      <div class="issue-bottom">
+        <span>${icon("user", 13)} ${esc(item.author?.name || "Citizen")}</span>
+        <button data-action="issue" data-id="${esc(item.id)}">${icon("issue", 14)} ${esc(item.comments || 0)}</button>
+        <button data-action="share" data-id="${esc(item.id)}" aria-label="Share issue">${icon("share", 14)}</button>
+        <small>${esc(ago(item.at))}</small>
+      </div>
+    </div>
+  </article>`;
+}
+
+export async function categoryGrid(root, place, limit = 0) {
+  if (!root) return;
+  const data = await taxonomy();
+  const stats = await get(scope("/v2/stats?unit=" + encodeURIComponent(place.id), place.id, place)).catch(() => ({}));
+  const level = unitType(place.id);
+  const categories = (data.categories || []).filter((item) => item.levels?.includes(level));
+  const sorted = categories.sort((a, b) => (stats.byCat?.[b.id]?.open || 0) - (stats.byCat?.[a.id]?.open || 0));
+  // Six topics first; the rest on request. A chosen topic stands alone so that its issues are right below.
+  const chosen = !limit && category ? sorted.filter((item) => item.id === category) : null;
+  const shown = chosen || (limit || !allTopics ? sorted.slice(0, 6) : sorted);
+  root.innerHTML = html`<div class="category-grid">
+    ${shown
+      .map(
+        (item) =>
+          html` <button
+            data-action="category"
+            data-cat="${esc(item.id)}"
+            class="${category === item.id ? "active" : ""}"
+          >
+            ${icon(item.icon || "issue", 20)}<span>${esc(item.name)}</span>
+            <b>${stats.byCat?.[item.id]?.open || 0}</b>
+          </button>`,
+      )
+      .join("")}
+    </div>
+    ${limit
+      ? ""
+      : html`<button class="text-button" data-action="topics">
+          ${chosen ? "Change topic" : allTopics ? "Fewer topics" : "All " + sorted.length + " topics"}
+        </button>`}`;
+}
+
+export async function toggleTopics() {
+  if (category) {
+    allTopics = true;
+    return selectCategory("");
+  }
+  allTopics = !allTopics;
+  await categoryGrid(currentRoot.querySelector("#issue-categories"), { id: currentUnit, path: currentPath });
+}
+
+async function renderFilters(root) {
+  const data = await taxonomy();
+  const selected = (data.categories || []).find((item) => item.id === category);
+  const filters = root.querySelector("#issue-filters");
+  if (!filters) return;
+  filters.innerHTML = html`<div class="issue-sort">
+      <select id="issue-sort" aria-label="Sort issues">
+        <option value="new" ${sort === "new" ? "selected" : ""}>Newest</option>
+        <option value="top" ${sort === "top" ? "selected" : ""}>Most supported</option>
+        <option value="discussed" ${sort === "discussed" ? "selected" : ""}>Most discussed</option>
+      </select>
+      <select id="issue-status" aria-label="Issue status">
+        <option value="all" ${status === "all" ? "selected" : ""}>All</option>
+        <option value="open" ${status === "open" ? "selected" : ""}>Open</option>
+        <option value="closed" ${status === "closed" ? "selected" : ""}>Closed</option>
+      </select>
+    </div>
+    ${selected
+      ? html`<div class="subtopics">
+            ${(selected.subs || [])
+              .filter((item) => !item.levels || item.levels.includes(unitType(currentUnit)))
+              .map(
+                (item) =>
+                  html`<button
+                    data-action="subtopic"
+                    data-sub="${esc(item.id)}"
+                    class="${subtopic === item.id ? "active" : ""}"
+                  >
+                    ${esc(item.name)}
+                  </button>`,
+              )
+              .join("")}
+          </div>
+          <div class="ministry">
+            <a
+              href="${esc(selected.ministryUrl?.startsWith("https:") ? selected.ministryUrl : "#")}"
+              target="_blank"
+              rel="noopener"
+              >${esc(selected.ministry || "Ministry")}</a
+            >${follow("c:" + selected.id, selected.name)}<button
+              data-action="compose-category"
+              data-cat="${esc(selected.id)}"
+            >
+              Report in this category
+            </button>
+          </div>`
+      : ""}`;
+  filters.querySelector("#issue-sort").onchange = (event) => {
+    sort = event.target.value;
+    loadIssues(true);
+  };
+  filters.querySelector("#issue-status").onchange = (event) => {
+    status = event.target.value;
+    loadIssues(true);
+  };
+}
+
+export async function issueCards(root, { unit = "IN", path = [], limit = 20, filters = false } = {}) {
+  if (!root) return;
+  if (!filters || !currentRoot?.isConnected || !withFilters || unit !== currentUnit) {
+    category = subtopic = "";
+    status = "all";
+    sort = filters ? "new" : "top";
+  }
+  withFilters = filters;
+  currentUnit = unit;
+  currentPath = path;
+  currentRoot = root;
+  if (filters) {
+    root.innerHTML = html`<div id="issue-categories"></div>
+      <div id="issue-filters"></div>
+      <div id="issue-list"></div>
+      <button id="issue-more" class="text-button" hidden>Load more</button>`;
+    await categoryGrid(root.querySelector("#issue-categories"), { id: unit, path });
+    await renderFilters(root);
+    root.querySelector("#issue-more").onclick = () => loadIssues(false);
+  } else root.innerHTML = skeleton();
+  await loadIssues(true, limit);
+}
+
+async function loadIssues(reset, limit = 20) {
+  const root = currentRoot?.querySelector("#issue-list") || currentRoot;
+  if (!root) return;
+  if (reset) {
+    cursor = null;
+    root.innerHTML = skeleton();
+  }
+  const params = new URLSearchParams({ unit: currentUnit, sort, limit: String(limit) });
+  if (status !== "all") params.set("status", status);
+  if (category) params.set("cat", category);
+  if (category && subtopic) params.set("tag", "s:" + category + "/" + subtopic);
+  if (cursor) params.set("cursor", cursor);
+  try {
+    let data = await get(scope("/v2/issues?" + params, currentUnit, { path: currentPath }));
+    const seen = new Set();
+    while (!data.items?.length && data.next && !seen.has(data.next)) {
+      seen.add(data.next);
+      params.set("cursor", data.next);
+      data = await get(scope("/v2/issues?" + params, currentUnit, { path: currentPath }));
+    }
+    if (reset) root.innerHTML = "";
+    root.insertAdjacentHTML("beforeend", (data.items || []).map(issueCard).join(""));
+    if (!root.innerHTML)
+      root.innerHTML = empty("No issues here yet", "Be the first to tell the public what needs fixing.");
+    nextCursor = data.next || null;
+    cursor = nextCursor;
+    const more = currentRoot.querySelector("#issue-more");
+    if (more) more.hidden = !nextCursor;
+  } catch {
+    root.innerHTML = empty("Issues are not available yet", "Try again when the service is available.");
+  }
+}
+
+export async function selectCategory(value) {
+  category = value;
+  subtopic = "";
+  if (currentRoot) {
+    await categoryGrid(currentRoot.querySelector("#issue-categories"), { id: currentUnit, path: currentPath });
+    await renderFilters(currentRoot);
+    await loadIssues(true);
+  }
+}
+
+export async function selectSubtopic(value) {
+  subtopic = value;
+  await renderFilters(currentRoot);
+  await loadIssues(true);
+}
+
+async function placeNames(item) {
+  const path = item.path || [];
+  const district = districtOf(item.unit, path);
+  const names = await Promise.all(path.map((id) => findUnit(id, { path, district }).catch(() => null)));
+  return Object.fromEntries(names.filter(Boolean).map((place) => [place.id, place.name]));
+}
+
+function tagLabel(tag, item, places) {
+  const value = tag.slice(2);
+  if (tag.startsWith("u:")) return places[value] || (value === item.unit ? item.unitName : "");
+  if (tag.startsWith("c:")) return categoryName(value);
+  if (tag.startsWith("s:")) {
+    const [cat, sub] = value.split("/");
+    return topics[cat]?.subs?.find((entry) => entry.id === sub)?.name || "";
+  }
+  if (tag.startsWith("d:")) return departments[value] || value.replaceAll("-", " ");
+  if (tag.startsWith("t:")) return value[0].toUpperCase() + value.slice(1);
+  return value.replaceAll("-", " ");
+}
+
+function tagButtons(item, places) {
+  const seen = new Set();
+  return (item.tags || [])
+    .map((tag) => {
+      const label = tagLabel(tag, item, places);
+      if (!label || seen.has(label)) return "";
+      seen.add(label);
+      return follow(tag, label);
+    })
+    .join("");
+}
+
+function media(item) {
+  return (item.media || [])
+    .map((value) => {
+      const url = mediaUrl(value.url);
+      if (!url) return "";
+      const alt = esc(item.title || "Issue media");
+      return value.kind === "photo"
+        ? html`<a href="${esc(url)}" target="_blank" rel="noopener">
+            <img class="issue-media" loading="lazy" src="${esc(url)}" alt="${alt}" />
+          </a>`
+        : html`<video class="issue-media" controls preload="none" src="${esc(url)}" aria-label="${alt}"></video>`;
+    })
+    .join("");
+}
+
+export async function openIssue(id) {
+  try {
+    const item = await get("/v2/issues/" + encodeURIComponent(id));
+    active = item;
+    const places = await placeNames(item);
+    if (user()) {
+      try {
+        const profile = await get("/v2/me", { auth: true });
+        myHandle = profile?.handle;
+        syncFollows(profile?.subs || [], profile?.subLabels || {});
+      } catch {}
+    }
+    sheet(
+      html`<div class="sheet-head">
+          <span class="eyebrow">COMMUNITY REPORT / ${esc(item.status || "open").toUpperCase()}</span>
+          <h2 id="sheet-title">${esc(item.title)}</h2>
+          <p>${esc(item.place || item.unitName || "India")}</p>
+        </div>
+        <div class="issue-actions">
+          <button
+            data-action="vote"
+            data-id="${esc(item.id)}"
+            data-v="1"
+            aria-label="Upvote"
+            aria-pressed="${item.my?.vote === 1}"
+          >
+            ${icon("up", 17)} ${esc(item.up || 0)}
+          </button>
+          <button
+            data-action="vote"
+            data-id="${esc(item.id)}"
+            data-v="-1"
+            aria-label="Downvote"
+            aria-pressed="${item.my?.vote === -1}"
+          >
+            ${icon("down", 17)} ${esc(item.down || 0)}
+          </button>
+          <button data-action="share" data-id="${esc(item.id)}">${icon("share", 17)} Share</button>${follow(
+            "u:" + item.unit,
+            "Follow place",
+          )}
+        </div>
+        <div class="sheet-body">
+          <p>${esc(item.text)}</p>
+          ${item.geo?.address ? html`<p class="address">${icon("pin", 18)} ${esc(item.geo.address)}</p>` : ""}${media(
+            item,
+          )}
+          <div class="responsible">
+            <span>${icon("people", 22)}</span>
+            <div>
+              <strong>${esc(item.responsible?.org?.name || "No open data yet")}</strong
+              ><small
+                >${esc(
+                  [item.responsible?.person?.name, item.responsible?.person?.role].filter(Boolean).join(", ") ||
+                    "Responsible organisation",
+                )}</small
+              >${source({
+                name: item.responsible?.basis,
+                url: item.responsible?.url,
+              })}
+            </div>
+          </div>
+          <div class="issue-tags">${tagButtons(item, places)}</div>
+          <h3>Discussion</h3>
+          <p class="muted">People who live closest to this place appear first.</p>
+          <div id="comments">${skeleton()}</div>
+          <form id="comment-form">
+            <div id="reply-label"></div>
+            <label for="comment-text">Add to the discussion</label
+            ><textarea id="comment-text" required placeholder="Share something useful. Be kind."></textarea
+            ><button class="primary" type="submit">Post comment ${icon("send", 17)}</button>
+          </form>
+          <div class="issue-moderation">
+            <button data-action="close-issue" data-id="${esc(item.id)}">
+              ${item.status === "closed" ? "Vote to reopen" : "Vote to close"}</button
+            ><button data-action="report" data-id="${esc(item.id)}">${icon("flag", 17)} Report</button> ${item.author
+              ?.handle === myHandle
+              ? html`<button class="danger" data-action="delete-issue" data-id="${esc(item.id)}">
+                  ${icon("trash", 17)} Delete
+                </button>`
+              : ""}
+          </div>
+          <p class="muted">
+            ${item.closeVotes || 0} close votes · ${item.reopenVotes || 0} reopen votes. Three different people must
+            agree and outnumber opposing votes. The author can close immediately.
+          </p>
+          <div id="issue-inline"></div>
+        </div>`,
+    );
+    if (user())
+      get("/v2/me", { auth: true })
+        .then((profile) => syncFollows(profile.subs || [], profile.subLabels || {}))
+        .catch(() => {});
+    showGeo(item.geo);
+    await comments(item);
+    document.querySelector("#comment-form").onsubmit = async (event) => {
+      event.preventDefault();
+      const input = document.querySelector("#comment-text");
+      try {
+        await post(
+          "/v2/issues/" + id + "/comments",
+          { text: input.value, parent: input.dataset.parent || undefined },
+          { auth: true },
+        );
+        input.value = "";
+        delete input.dataset.parent;
+        document.querySelector("#reply-label").innerHTML = "";
+        await comments(item);
+      } catch (error) {
+        toast(error.message);
+      }
+    };
+  } catch (error) {
+    toast(error.message);
+  }
+}
+
+async function comments(item) {
+  const root = document.querySelector("#comments");
+  if (!root) return;
+  try {
+    const data = await get("/v2/issues/" + item.id + "/comments");
+    commentsData = data.items || [];
+    root.innerHTML =
+      commentsData
+        .map(
+          (comment) =>
+            html`<article class="comment ${comment.parent ? "reply" : ""}">
+              <div class="avatar small">${icon("user", 18)}</div>
+              <div>
+                <strong>${esc(comment.author?.name || "Citizen")}</strong> ${comment.localLabel
+                  ? html`<span class="local">${esc(comment.localLabel)}</span>`
+                  : ""}
+                <p>${esc(comment.text)}</p>
+                <button data-action="reply" data-id="${esc(comment.id)}">Reply</button
+                ><button data-action="comment-vote" data-id="${esc(comment.id)}" data-issue="${esc(item.id)}">
+                  ${icon("up", 13)} ${esc(comment.up || 0)}
+                </button>
+                ${comment.author?.handle === myHandle
+                  ? html`<button data-action="delete-comment" data-id="${esc(comment.id)}" data-issue="${esc(item.id)}">
+                      Delete
+                    </button>`
+                  : ""}
+              </div>
+            </article>`,
+        )
+        .join("") || empty("No discussion yet", "Share something useful.");
+  } catch {
+    root.innerHTML = empty("Discussion is not available yet", "Please try again.");
+  }
+}
+
+function updateIssue(item) {
+  active = item;
+  document.querySelectorAll(`[data-issue-card="${CSS.escape(item.id)}"]`).forEach((card) => {
+    card.querySelector(".vote strong").textContent = item.score ?? item.up ?? 0;
+    const status = card.querySelector(".issue-meta span");
+    if (status) status.textContent = item.status || "open";
+    card
+      .querySelectorAll("[data-action=vote]")
+      .forEach((button) => button.setAttribute("aria-pressed", String(Number(button.dataset.v) === item.my?.vote)));
+  });
+  document.querySelectorAll(`.issue-actions [data-action=vote][data-id="${CSS.escape(item.id)}"]`).forEach((button) => {
+    button.setAttribute("aria-pressed", String(Number(button.dataset.v) === item.my?.vote));
+    button.innerHTML =
+      icon(Number(button.dataset.v) === 1 ? "up" : "down", 17) +
+      " " +
+      (Number(button.dataset.v) === 1 ? item.up || 0 : item.down || 0);
+  });
+}
+
+export async function vote(id, value) {
+  const button = document.querySelector(`[data-action=vote][data-id="${CSS.escape(id)}"][data-v="${value}"]`);
+  const old = button?.getAttribute("aria-pressed") === "true" ? value : 0;
+  if (old === value) value = 0;
+  try {
+    const item = await post("/v2/issues/" + id + "/vote", { v: value }, { auth: true });
+    updateIssue(item);
+    toast("Vote recorded.");
+  } catch (error) {
+    toast(error.message);
+  }
+}
+
+function inlineForm(title, label, action, id) {
+  const root = document.querySelector("#issue-inline");
+  if (!root) return;
+  root.innerHTML = html`<form id="inline-form">
+    <h3>${esc(title)}</h3>
+    <label>${esc(label)}<textarea name="note" ${action === "report" ? "required" : ""}></textarea></label
+    ><button class="primary" type="submit">Submit</button
+    ><button type="button" data-action="cancel-inline">Cancel</button>
+  </form>`;
+  root.querySelector("form").onsubmit = async (event) => {
+    event.preventDefault();
+    const note = new FormData(event.target).get("note");
+    try {
+      if (action === "close") {
+        const direction = active?.status === "closed" ? "reopen" : "close";
+        const item = await post(
+          "/v2/issues/" + id + "/close",
+          { vote: direction === "reopen" ? "open" : "close", note },
+          { auth: true },
+        );
+        updateIssue(item);
+        const votes = direction === "close" ? item.closeVotes || 0 : item.reopenVotes || 0;
+        const done = item.status === (direction === "close" ? "closed" : "open");
+        toast(
+          done
+            ? direction === "close"
+              ? "This issue is now closed."
+              : "This issue is open again."
+            : `Your vote to ${direction} was recorded (${votes} of 3).`,
+        );
+        await openIssue(id);
+      } else if (action === "report") {
+        await post("/v2/issues/" + id + "/report", { reason: note }, { auth: true });
+        toast("Report sent.");
+        root.innerHTML = "";
+      }
+    } catch (error) {
+      toast(error.message);
+    }
+  };
+}
+
+export function closeIssue(id) {
+  inlineForm("Close or reopen", "Why? (optional)", "close", id);
+}
+export function report(id) {
+  inlineForm("Report this issue", "Why are you reporting it?", "report", id);
+}
+export function cancelInline() {
+  const root = document.querySelector("#issue-inline");
+  if (root) root.innerHTML = "";
+}
+
+export async function remove(id) {
+  const root = document.querySelector("#issue-inline");
+  if (!root) return;
+  root.innerHTML = html`<h3>Delete this issue?</h3>
+    <button class="danger" data-action="delete-issue-confirm" data-id="${esc(id)}">Delete</button
+    ><button data-action="cancel-inline">Cancel</button>`;
+}
+
+export async function removeConfirmed(id) {
+  try {
+    await del("/v2/issues/" + id, { auth: true });
+    toast("Issue deleted.");
+    closeSheet();
+  } catch (error) {
+    toast(error.message);
+  }
+}
+
+export async function share(id) {
+  const url = location.origin + "/next#/i/" + id;
+  try {
+    await navigator.clipboard.writeText(url);
+    toast("Link copied.");
+  } catch {
+    toast(url);
+  }
+}
+
+export function reply(id) {
+  const comment = commentsData.find((item) => item.id === id);
+  const parent = comment?.parent || id;
+  const root = commentsData.find((item) => item.id === parent);
+  const input = document.querySelector("#comment-text");
+  if (!input) return;
+  input.dataset.parent = parent;
+  document.querySelector("#reply-label").innerHTML =
+    `Replying to ${esc(comment?.author?.name || root?.author?.name || "Citizen")} <button type="button" data-action="cancel-reply">Cancel</button>`;
+  input.focus();
+}
+
+export function cancelReply() {
+  const input = document.querySelector("#comment-text");
+  if (input) delete input.dataset.parent;
+  const label = document.querySelector("#reply-label");
+  if (label) label.innerHTML = "";
+}
+
+export async function commentVote(id, issue) {
+  try {
+    await post("/v2/issues/" + issue + "/comments/" + id + "/vote", { v: 1 }, { auth: true });
+    await comments(active);
+  } catch (error) {
+    toast(error.message);
+  }
+}
+
+export async function deleteComment(id, issue) {
+  try {
+    await del("/v2/issues/" + issue + "/comments/" + id, { auth: true });
+    await comments(active);
+  } catch (error) {
+    toast(error.message);
+  }
+}
