@@ -2,19 +2,6 @@
   const API = window.DG.API;
   const SEV_COL = { MINOR: "#e8710a", MAJOR: "#d93025", SEVERE: "#8e24aa" };
   const STATUS_COL = { stale: "#9aa0a6", fixed: "#1e8e3e" };
-  const CITIES = [
-    ["Bengaluru", 12.9716, 77.5946], ["Mumbai", 19.076, 72.8777], ["Delhi", 28.6139, 77.209], ["Chennai", 13.0827, 80.2707],
-    ["Hyderabad", 17.385, 78.4867], ["Kolkata", 22.5726, 88.3639], ["Pune", 18.5204, 73.8567], ["Ahmedabad", 23.0225, 72.5714],
-    ["Jaipur", 26.9124, 75.7873], ["Lucknow", 26.8467, 80.9462], ["Kanpur", 26.4499, 80.3319], ["Nagpur", 21.1458, 79.0882],
-    ["Indore", 22.7196, 75.8577], ["Bhopal", 23.2599, 77.4126], ["Surat", 21.1702, 72.8311], ["Patna", 25.5941, 85.1376],
-    ["Gurugram", 28.4595, 77.0266], ["Noida", 28.5355, 77.391], ["Ghaziabad", 28.6692, 77.4538], ["Thane", 19.2183, 72.9781],
-    ["Navi Mumbai", 19.033, 73.0297], ["Visakhapatnam", 17.6868, 83.2185], ["Kochi", 9.9312, 76.2673],
-    ["Thiruvananthapuram", 8.5241, 76.9366], ["Coimbatore", 11.0168, 76.9558], ["Mysuru", 12.2958, 76.6394],
-    ["Mangaluru", 12.9141, 74.856], ["Chandigarh", 30.7333, 76.7794], ["Bhubaneswar", 20.2961, 85.8245],
-    ["Guwahati", 26.1445, 91.7362], ["Vadodara", 22.3072, 73.1812], ["Ludhiana", 30.901, 75.8573], ["Agra", 27.1767, 78.0081],
-    ["Varanasi", 25.3176, 82.9739], ["Raipur", 21.2514, 81.6296], ["Ranchi", 23.3441, 85.3096], ["Dehradun", 30.3165, 78.0322],
-    ["Panaji", 15.4909, 73.8278]
-  ];
 
 const GM_ICON = '<svg viewBox="0 0 24 24" width="16" height="16" style="vertical-align:-3px;margin-right:5px"><defs><clipPath id="gmp"><path d="M12 1.5C7.86 1.5 4.5 4.86 4.5 9c0 5.6 7.5 13.5 7.5 13.5s7.5-7.9 7.5-13.5c0-4.14-3.36-7.5-7.5-7.5z"/></clipPath></defs><g clip-path="url(#gmp)"><rect width="12" height="9.5" fill="#4285F4"/><rect x="12" width="12" height="9.5" fill="#EA4335"/><rect y="9.5" width="24" height="4.5" fill="#FBBC04"/><rect y="14" width="24" height="10" fill="#34A853"/></g><circle cx="12" cy="9" r="2.7" fill="#fff"/></svg>';
   const fmt = n => Number(n || 0).toLocaleString("en-IN");
@@ -60,16 +47,82 @@ const GM_ICON = '<svg viewBox="0 0 24 24" width="16" height="16" style="vertical
     for (const k of ["potholes", "jolts", "devices", "photos"]) document.getElementById("k-" + k).textContent = fmt(s[k]);
   }).catch(() => {});
 
-  // ---- city jump
-  const sel = document.getElementById("city");
-  for (const [n, la, lo] of CITIES) sel.add(new Option(n, la + "," + lo));
-  sel.onchange = () => { if (sel.value) { const [la, lo] = sel.value.split(",").map(Number); map.setView([la, lo], 12); } };
+  // ---- search: every district and the major cities (places.json), type-ahead; Enter also searches OpenStreetMap for any town
+  const qi = document.getElementById("q"), sug = document.getElementById("sug"), stateSel = document.getElementById("state");
+  const TOP = ["Bengaluru", "Mumbai", "Delhi", "Chennai", "Hyderabad", "Kolkata", "Pune", "Ahmedabad", "Jaipur", "Lucknow", "Kochi", "Chandigarh"];
+  const norm = s => String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, " ").trim();
+  let PLACES = null, placesLoad = null, shown = [], active = -1;
+  const loadPlaces = () => placesLoad || (placesLoad = fetch("/places.json").then(r => { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); }).then(j => {
+    PLACES = j.p.map(([n, s, la, lo, k, a]) => ({ n, s, la, lo, k, key: norm(n), alt: norm(a), st: norm(s) }));
+    for (const s of [...new Set(PLACES.map(p => p.s))].sort()) stateSel.add(new Option(s + " (" + PLACES.filter(p => p.s === s).length + ")", s));
+    return PLACES;
+  }).catch(() => { placesLoad = null; return []; }));
+  const rank = (p, t) => p.key === t ? 0 : p.key.startsWith(t) ? 1 : p.alt && (p.alt === t || p.alt.split(" ").some(w => w.startsWith(t))) ? 2 : 3;
+  function findPlaces(query, state) {
+    const list = state ? PLACES.filter(p => p.s === state) : PLACES, t = norm(query);
+    if (!t) return state ? list.slice().sort((a, b) => a.n.localeCompare(b.n)) : TOP.map(n => PLACES.find(p => p.n === n && p.k === "c")).filter(Boolean);
+    const toks = t.split(" "), out = [];
+    for (const p of list) {
+      const words = (p.key + " " + p.alt + " " + p.st).split(" ");
+      if (toks.every(k => words.some(w => w.startsWith(k)))) out.push([rank(p, t) + (p.k === "c" ? -0.5 : 0), p]);
+      else if (p.key.includes(t)) out.push([4, p]);
+    }
+    return out.sort((a, b) => a[0] - b[0] || a[1].n.localeCompare(b[1].n)).map(x => x[1]).slice(0, state ? 200 : 30);
+  }
+  function renderSug(items, note) {
+    shown = items; active = items.length ? 0 : -1;
+    sug.innerHTML = items.map((p, i) => `<li role="option" data-i="${i}" class="${p.k === "o" || p.k === "s" ? "osm " : ""}${i === active ? "on" : ""}"><span>${esc(p.n)}</span><small>${esc(p.k === "o" || p.k === "s" ? p.s : p.s + " · " + (p.k === "c" ? "city" : "district"))}</small></li>`).join("")
+      + (note ? `<li class="note">${esc(note)}</li>` : "");
+    sug.hidden = !sug.innerHTML; qi.setAttribute("aria-expanded", String(!sug.hidden));
+  }
+  const mark = i => { active = i; [...sug.querySelectorAll("li[data-i]")].forEach((li, k) => li.classList.toggle("on", k === i)); const el = sug.querySelector("li.on"); if (el) el.scrollIntoView({ block: "nearest" }); };
+  const hide = () => { sug.hidden = true; qi.setAttribute("aria-expanded", "false"); };
+  function choosePlace(p) {
+    if (!p) return;
+    if (p.k === "s") { osmSearch(p.q); return; }
+    hide(); qi.value = p.k === "o" ? p.n : p.n + ", " + p.s;
+    if (p.bb) map.fitBounds([[p.bb[0], p.bb[2]], [p.bb[1], p.bb[3]]], { maxZoom: 14 }); else map.setView([p.la, p.lo], p.k === "c" ? 12 : 11);
+  }
+  async function osmSearch(query) {
+    renderSug([], "Searching the map…");
+    try {
+      const r = await fetch("https://nominatim.openstreetmap.org/search?format=jsonv2&countrycodes=in&limit=6&accept-language=en&q=" + encodeURIComponent(query));
+      const j = await r.json();
+      const items = j.map(x => ({ n: x.name || x.display_name.split(",")[0], s: x.display_name.split(",").slice(1, 4).join(",").trim() || "India", la: +x.lat, lo: +x.lon, k: "o", bb: x.boundingbox && x.boundingbox.map(Number) }));
+      renderSug(items, items.length ? "" : "No place found in India. Try a different spelling.");
+    } catch { renderSug([], "Place search is unavailable right now."); }
+  }
+  async function refresh() {
+    await loadPlaces(); if (!PLACES.length) { renderSug([], "Could not load the place list. Reload the page."); return; }
+    const res = findPlaces(qi.value, stateSel.value);
+    if (norm(qi.value).length > 2) res.push({ k: "s", n: "Search the whole map for \u201c" + qi.value.trim() + "\u201d", s: "OpenStreetMap", q: qi.value.trim() });
+    renderSug(res, !norm(qi.value) && !stateSel.value ? "Type a city, district or town" : "");
+  }
+  qi.addEventListener("focus", refresh);
+  qi.addEventListener("input", refresh);
+  qi.addEventListener("keydown", async e => {
+    if (e.key === "ArrowDown") { e.preventDefault(); if (sug.hidden) await refresh(); else mark(Math.min(shown.length - 1, active + 1)); }
+    else if (e.key === "ArrowUp") { e.preventDefault(); mark(Math.max(0, active - 1)); }
+    else if (e.key === "Escape") hide();
+    else if (e.key === "Enter") {
+      e.preventDefault();
+      if (shown.length && active >= 0) choosePlace(shown[active]);
+      else if (norm(qi.value).length > 1) osmSearch(qi.value);
+    }
+  });
+  sug.addEventListener("mousedown", e => { const li = e.target.closest("li[data-i]"); if (li) { e.preventDefault(); choosePlace(shown[+li.dataset.i]); } });
+  document.addEventListener("click", e => { if (!e.target.closest(".combo")) hide(); });
+  stateSel.addEventListener("change", () => { qi.value = ""; refresh().then(() => qi.focus({ preventScroll: true })); });
+  setTimeout(loadPlaces, 1500);   // warm the list so the first search is instant
   document.getElementById("locate").onclick = () => map.locate({ setView: true, maxZoom: 14 });
 
   const q = new URLSearchParams(location.search);
   if (q.get("embed")) { document.body.classList.add("embed"); setTimeout(() => map.invalidateSize(), 0); }
   if (q.get("lat") && q.get("lon")) map.setView([+q.get("lat"), +q.get("lon")], +q.get("z") || 15);
-  else if (q.get("city")) { const c = CITIES.find(c => c[0].toLowerCase() === q.get("city").toLowerCase()); if (c) map.setView([c[1], c[2]], 12); }
+  else if (q.get("city") || q.get("district")) {
+    const want = norm(q.get("city") || q.get("district"));
+    loadPlaces().then(ps => { const p = ps.find(p => p.key === want) || ps.find(p => p.alt.split(" ").includes(want)); if (p) choosePlace(p); });
+  }
 
   // ---- data
   // Reads are tile-aligned and bucketed so many visitors/viewports ask for identical URLs: the browser (and any shared

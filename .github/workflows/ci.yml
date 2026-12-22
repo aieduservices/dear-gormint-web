@@ -14,6 +14,10 @@ jobs:
         with: { python-version: "3.11" }
       - name: Validate authority directory
         run: python scripts/validate_directory.py
+      - name: Map places list is up to date
+        run: |
+          python scripts/build_places.py
+          git diff --exit-code web/public/places.json
       - name: Website sanity checks
         run: |
           for f in web/public/*.html; do grep -q "</html>" "$f" || { echo "broken $f"; exit 1; }; done

@@ -33,9 +33,13 @@
 
   <aside class="panel" id="panel">
     <div class="search">
-      <select id="city" aria-label="Jump to city"><option value="">Jump to a city…</option></select>
+      <div class="combo">
+        <input id="q" type="search" placeholder="Search any city or district…" autocomplete="off" autocapitalize="off" spellcheck="false" role="combobox" aria-expanded="false" aria-controls="sug" aria-autocomplete="list" aria-label="Search a city or district">
+        <ul id="sug" role="listbox" hidden></ul>
+      </div>
       <button id="locate" title="My location">◎</button>
     </div>
+    <div class="search"><select id="state" aria-label="Browse every district by state"><option value="">Browse all districts by state…</option></select></div>
 
     <div class="legend">
       <div><i class="dot sev2"></i>Severe</div><div><i class="dot sev1"></i>Major</div><div><i class="dot sev0"></i>Minor</div>
