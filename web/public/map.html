@@ -11,8 +11,9 @@
 <meta property="og:description" content="Every jhatka our riders feel, on one map of India. Drive like a change maker.">
 <meta property="og:url" content="https://deargormint.com/map">
 <link rel="icon" href="data:image/svg+xml,<svg viewBox='0 0 100 100' width='64' height='64'><rect width='100' height='100' rx='22' fill='%23111'/><path d='M14 54h24l7-14 9 30 8-26 4 10h20' fill='none' stroke='%23fff' stroke-width='7' stroke-linecap='round' stroke-linejoin='round'/></svg>">
+<link rel="preconnect" href="https://server.arcgisonline.com">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
-<link rel="stylesheet" href="/map.css">
+<link rel="stylesheet" href="/map.css?v=3">
 </head>
 <body>
 <header class="top">
@@ -21,15 +22,28 @@
   <div class="kpis" id="kpis">
     <div><b id="k-potholes">–</b>potholes</div>
     <div><b id="k-jolts">–</b>jolts</div>
-    <div><b id="k-devices">–</b>riders</div>
+    <button type="button" id="contrib" aria-expanded="false" aria-controls="contrib-info"><b id="k-devices">–</b><span>contributors</span></button>
     <div><b id="k-photos">–</b>photos</div>
+  </div>
+  <div class="pop" id="contrib-info" role="note" hidden>
+    <h2>How contributors are counted</h2>
+    <p id="contrib-split"></p>
+    <p>Each app install, and each browser that reports here, creates its own random ID. We count an ID once, when its first report arrives.</p>
+    <p>There are no accounts and we never see a phone number or hardware ID, so this is not an exact head count: reinstalling creates a new ID, and using both apps on one phone counts twice.</p>
   </div>
   <button type="button" class="cta rep" id="hdr-report">+ Report pothole</button>
   <a class="cta" href="https://play.google.com/store/apps/details?id=com.app.deargovernment" target="_blank" rel="noopener">Get the app</a>
 </header>
 
 <main class="layout">
-  <div id="map" aria-label="Map of reported potholes in India"></div>
+  <div class="mapwrap">
+    <div id="map" aria-label="Map of reported potholes in India"></div>
+    <div class="filters" role="group" aria-label="Filter potholes">
+      <button type="button" id="f-photos" aria-pressed="false">With photos</button>
+      <button type="button" id="f-old" aria-pressed="false" title="Also show spots with no report for a month">Include older spots</button>
+    </div>
+    <div class="mapmsg" id="mapmsg" role="status" hidden></div>
+  </div>
 
   <aside class="panel" id="panel">
     <div class="search">
@@ -39,19 +53,20 @@
       </div>
       <button id="locate" title="My location">◎</button>
     </div>
-    <div class="search"><select id="state" aria-label="Browse every district by state"><option value="">Browse all districts by state…</option></select></div>
+    <div class="search browse"><select id="state" aria-label="Browse every district by state"><option value="">Browse all districts by state…</option></select></div>
 
     <div class="legend">
       <div><i class="dot sev2"></i>Severe</div><div><i class="dot sev1"></i>Major</div><div><i class="dot sev0"></i>Minor</div>
-      <div><i class="dot stale"></i>Not reported 7+ days · verify?</div><div><i class="dot fixed"></i>Fixed</div><div><i class="dot stale"></i>No report for 1+ month: assumed fixed (hidden)</div>
-      <p class="hint">Bigger circle = reported more often. Zoom in to see individual potholes.</p>
+      <div><i class="dot stale"></i>Not reported for 7+ days</div><div><i class="dot fixed"></i>Fixed</div>
+      <p class="hint" id="hint"></p>
     </div>
 
     <section id="detail" class="detail" hidden></section>
 
     <section class="list">
-      <div class="tabs"><button data-sort="last" class="on">Latest reported</button><button data-sort="count">Most reported</button><button data-sort="stale">Verify these</button></div>
-      <ol id="items"><li class="empty">Zoom into a city to see potholes.</li></ol>
+      <h2 id="list-title">Most reported areas</h2>
+      <div class="tabs" hidden><button data-sort="last" class="on">Latest reported</button><button data-sort="count">Most reported</button><button data-sort="stale">Verify these</button></div>
+      <ol id="items"><li class="empty">Loading…</li></ol>
     </section>
 
     <footer class="mini">
@@ -63,6 +78,6 @@
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
 <script src="/config.js"></script>
-<script src="/map.js"></script>
+<script src="/map.js?v=3"></script>
 </body>
 </html>
