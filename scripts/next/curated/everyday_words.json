@@ -1,0 +1,121 @@
+{
+ "roads/other": [
+  "road",
+  "roads",
+  "sadak",
+  "सड़क",
+  "rasta"
+ ],
+ "water/other": [
+  "water",
+  "jal"
+ ],
+ "sewage/other": [
+  "drain",
+  "sewer",
+  "naali"
+ ],
+ "waste/other": [
+  "waste"
+ ],
+ "electricity/other": [
+  "electricity",
+  "power",
+  "bijli",
+  "बिजली",
+  "current"
+ ],
+ "transport/other": [
+  "transport",
+  "यातायात"
+ ],
+ "railways/other": [
+  "railway",
+  "rail"
+ ],
+ "health/other": [
+  "health"
+ ],
+ "education/other": [
+  "teacher",
+  "education"
+ ],
+ "jobs/other": [
+  "jobs",
+  "unemployment"
+ ],
+ "environment/other": [
+  "pollution",
+  "trees",
+  "pradushan",
+  "प्रदूषण"
+ ],
+ "agriculture/other": [
+  "crop",
+  "farmer"
+ ],
+ "land/other": [
+  "land",
+  "construction",
+  "zameen",
+  "जमीन"
+ ],
+ "police/other": [
+  "theft",
+  "chori",
+  "चोरी"
+ ],
+ "women/other": [
+  "women",
+  "child",
+  "महिला"
+ ],
+ "corruption/other": [
+  "corruption",
+  "asking money",
+  "भ्रष्टाचार"
+ ],
+ "welfare/other": [],
+ "digital/other": [
+  "mobile network",
+  "online"
+ ],
+ "courts/other": [
+  "case pending",
+  "justice"
+ ],
+ "economy/other": [
+  "price",
+  "prices"
+ ],
+ "disaster/other": [
+  "flood",
+  "disaster",
+  "baadh",
+  "बाढ़"
+ ],
+ "heritage/other": [],
+ "animals/other": [
+  "dogs",
+  "cow",
+  "animal",
+  "जानवर"
+ ],
+ "roads/pothole": [
+  "road broken",
+  "road is broken",
+  "broken road",
+  "bad road",
+  "road damaged",
+  "sadak kharab",
+  "sadak tooti",
+  "सड़क टूटी",
+  "सड़क खराब"
+ ],
+ "jobs/employment": [
+  "no jobs"
+ ],
+ "police/crime": [
+  "snatching"
+ ]
+}
