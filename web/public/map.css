@@ -15,7 +15,16 @@ a{color:#ffb020}
 .panel{overflow:auto;border-left:1px solid #2a2a2c;padding:12px 14px;display:flex;flex-direction:column;gap:12px}
 @media(max-width:860px){.layout{grid-template-columns:1fr;height:auto}#map{height:62vh}.panel{border-left:0}.kpis{order:3;width:100%;justify-content:space-around}}
 .search{display:flex;gap:8px}
-.search select{flex:1;padding:9px;border-radius:10px;background:#18181a;color:#eaeaea;border:1px solid #2a2a2c}
+.search select,.search input{flex:1;width:100%;box-sizing:border-box;padding:9px;border-radius:10px;background:#18181a;color:#eaeaea;border:1px solid #2a2a2c;font:inherit}
+.search input:focus,.search select:focus{outline:2px solid #ffb02088;outline-offset:0}
+.combo{position:relative;flex:1;min-width:0}
+#sug{position:absolute;z-index:1200;left:0;right:0;top:calc(100% + 4px);margin:0;padding:4px;list-style:none;max-height:min(55vh,360px);overflow:auto;background:#18181a;border:1px solid #3a3a3c;border-radius:10px;box-shadow:0 8px 24px #000a}
+#sug[hidden]{display:none}
+#sug li{padding:8px 10px;border-radius:8px;cursor:pointer;display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+#sug li small{color:#9aa0a6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#sug li.on,#sug li:hover{background:#2a2a2c}
+#sug li.note{cursor:default;color:#9aa0a6;font-size:.85rem}
+#sug li.osm{color:#ffb020}
 .search button{padding:0 12px;border-radius:10px;background:#18181a;color:#ffb020;border:1px solid #2a2a2c;font-size:1.1rem;cursor:pointer}
 .legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:.82rem;color:#ccc}
 .legend .hint{flex-basis:100%;margin:2px 0 0;color:#888}

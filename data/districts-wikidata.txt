@@ -1,0 +1,768 @@
+Karnataka|Tumkur|13.34|77.1
+Karnataka|Shimoga|13.93|75.57
+Karnataka|Raichur|16.21|77.35
+Karnataka|Mysuru|12.21|76.49
+Karnataka|Mandya|12.58|76.67
+Karnataka|Koppal|15.35|76.15
+Karnataka|Kolar|13.13|78.13
+Karnataka|Kodagu|12.42|75.74
+Karnataka|Kalaburgi|17.33|76.83
+Karnataka|Haveri|14.8|75.4
+Karnataka|Hassan|13|76
+Karnataka|Gadag|15.4|75.75
+Karnataka|Dharwad|15.46|75.01
+Karnataka|Davanagere|14.23|75.9
+Karnataka|Dakshina Kannada|13|75.4
+Karnataka|Chitradurga|14|76.5
+Karnataka|Chikmagalur|13.32|75.77
+Karnataka|Chikkaballapura|13.43|77.72
+Karnataka|Chamarajanagar|12|77.3
+Karnataka|Bidar|17.92|77.52
+Karnataka|Bengaluru Urban|12.97|77.56
+Karnataka|Bengaluru South District|12.72|77.28
+Karnataka|Bengaluru North|13.23|77.58
+Karnataka|Belagavi|15.85|74.55
+Karnataka|Ballari|15.15|76.93
+Karnataka|Bagalkot|16.17|75.69
+Jharkhand|West Singhbhum|22.57|85.82
+Jharkhand|Simdega|22.61|84.5
+Jharkhand|Seraikela Kharsawan|22.84|85.9
+Jharkhand|Sahebganj|25.24|87.63
+Jharkhand|Ranchi|23|85
+Jharkhand|Ramgarh|23.63|85.56
+Jharkhand|Palamu|24.03|84.07
+Jharkhand|Pakur|24.57|87.67
+Jharkhand|Lohardaga|23.43|84.68
+Jharkhand|Latehar|23.73|84.47
+Jharkhand|Koderma|24.47|85.59
+Jharkhand|Khunti|23.07|85.28
+Jharkhand|Jamtara|23.96|86.8
+Jharkhand|Hazaribagh|24|85.25
+Jharkhand|Gumla|23|84.5
+Jharkhand|Godda|24.82|87.22
+Jharkhand|Giridih|24.18|86.32
+Jharkhand|Garhwa|24.07|83.71
+Jharkhand|East Singhbhum|22.59|86.48
+Jharkhand|Dumka|24.27|87.25
+Jharkhand|Dhanbad|23.79|86.43
+Jharkhand|Deoghar|24.49|86.7
+Jharkhand|Chatra|24.17|84.89
+Jharkhand|Bokaro|23.69|86.11
+Jammu and Kashmir|Udhampur|33|75.17
+Jammu and Kashmir|Srinagar|34.08|74.83
+Jammu and Kashmir|Shopian|33.72|74.83
+Jammu and Kashmir|Samba|32.55|75.12
+Jammu and Kashmir|Reasi|33.21|74.82
+Jammu and Kashmir|Ramban|33.24|75.24
+Jammu and Kashmir|Rajouri|33.25|74.25
+Jammu and Kashmir|Pulwama|33.87|74.9
+Jammu and Kashmir|Poonch|33.77|74.1
+Jammu and Kashmir|Kupwara|34.52|74.25
+Jammu and Kashmir|Kulgam|33.64|75.02
+Jammu and Kashmir|Kishtwar|33.31|75.77
+Jammu and Kashmir|Kathua|32.58|75.5
+Jammu and Kashmir|Jammu|32.75|74.83
+Jammu and Kashmir|Ganderbal|34.23|74.78
+Jammu and Kashmir|Doda|33.1|75.65
+Jammu and Kashmir|Budgam|33.89|74.66
+Jammu and Kashmir|Baramulla|34.2|74.36
+Jammu and Kashmir|Bandipore|34.42|74.65
+Jammu and Kashmir|Anantnag|33.83|75.17
+Himachal Pradesh|Una|31.58|76.19
+Himachal Pradesh|Solan|30.91|77.09
+Himachal Pradesh|Sirmaur|30.56|77.29
+Himachal Pradesh|Shimla District|31.1|77.17
+Himachal Pradesh|Mandi|31.71|76.93
+Himachal Pradesh|Lahaul and Spiti|32.5|77.6
+Himachal Pradesh|Kullu|31.96|77.11
+Himachal Pradesh|Kinnaur|31.58|78.42
+Himachal Pradesh|Kangra|32.22|76.32
+Himachal Pradesh|Hamirpur|31.69|76.52
+Himachal Pradesh|Chamba|32.55|76.12
+Himachal Pradesh|Bilaspur|31.33|76.75
+Haryana|Yamunanagar|30.12|77.28
+Haryana|Sonipat|28.98|77.02
+Haryana|Sirsa District|29.54|75.03
+Haryana|Rohtak|28.89|76.58
+Haryana|Rewari|28.2|76.62
+Haryana|Panipat|29.33|76.93
+Haryana|Panchkula|30.69|76.86
+Haryana|Palwal|28.05|77.32
+Haryana|Nuh|28.1|77
+Haryana|Mahendragarh|28.25|76.17
+Haryana|Kurukshetra|30|76.75
+Haryana|Karnal|29.67|76.83
+Haryana|Kaithal|29.8|76.39
+Haryana|Jind|29.31|76.32
+Haryana|Jhajjar|28.61|76.66
+Haryana|Hisar|29.17|75.75
+Haryana|Gurugram|28.25|77.17
+Haryana|Fatehabad|29.31|75.27
+Haryana|Faridabad|28.46|77.37
+Haryana|Bhiwani|28.78|76.13
+Haryana|Ambala|30.33|76.95
+Gujarat|Vav-Tharad|24.4|71.63
+Gujarat|Valsad|20.61|72.93
+Gujarat|Vadodara|22.29|73.19
+Gujarat|Tapi|21.12|73.4
+Gujarat|Surendranagar|22.75|71.67
+Gujarat|Surat|20.92|73.05
+Gujarat|Sabarkantha|23.6|72.95
+Gujarat|Rajkot|22.3|70.78
+Gujarat|Porbandar|21.63|69.6
+Gujarat|Patan|23.83|72.12
+Gujarat|Panchmahal|22.75|73.6
+Gujarat|Navsari|20.95|72.92
+Gujarat|Narmada|21.87|73.5
+Gujarat|Morbi|22.82|70.94
+Gujarat|Mehsana|23.67|72.5
+Gujarat|Mahisagar|23.13|73.62
+Gujarat|Kutch|23.13|69.8
+Gujarat|Kheda|22.75|72.68
+Gujarat|Junagadh|21.52|70.45
+Gujarat|Jamnagar|22.25|70
+Gujarat|Gir Somnath|20.9|70.61
+Gujarat|Gandhinagar|23.21|72.65
+Gujarat|Devbhumi Dwarka|22.2|69.65
+Gujarat|Dang|20.76|73.69
+Gujarat|Dahod|22.83|74.26
+Gujarat|Chhota Udaipur|22.32|74.01
+Gujarat|Botad|22.17|71.67
+Gujarat|Bhavnagar|21.67|71.83
+Gujarat|Bharuch|21.75|73
+Gujarat|Banaskantha|24.17|72.43
+Gujarat|Aravalli|23.45|73.29
+Gujarat|Anand|22.57|72.93
+Gujarat|Amreli|20.87|70.75
+Gujarat|Ahmedabad|23.03|72.58
+Goa|South Goa District|15.27|73.96
+Goa|North Goa|15.49|73.82
+Goa|Kushavati|15.14|74.15
+Dadra and Nagar Haveli and Daman and Diu|Diu|20.71|70.98
+Dadra and Nagar Haveli and Daman and Diu|Daman|20.42|72.83
+Dadra and Nagar Haveli and Daman and Diu|Dadra and Nagar Haveli|20.27|73.02
+Chhattisgarh|Surguja|23.12|83.2
+Chhattisgarh|Surajpur|23.22|82.85
+Chhattisgarh|Sukma|18.4|81.67
+Chhattisgarh|Sarangarh-Bilaigarh|23.02|82.96
+Chhattisgarh|Sakti|23.02|82.96
+Chhattisgarh|Rajnandgaon|21.1|81.03
+Chhattisgarh|Raipur|20.92|82
+Chhattisgarh|Raigarh|21.9|83.4
+Chhattisgarh|Narayanpur|19.72|81.25
+Chhattisgarh|Mungeli|22.07|81.67
+Chhattisgarh|Mohla-Manpur-Ambagarh Chowki|20.58|80.75
+Chhattisgarh|Manendragarh-Chirmiri-Bharatpur|23.22|82.2
+Chhattisgarh|Mahasamund|21.1|82.1
+Chhattisgarh|Koriya|23.48|82.15
+Chhattisgarh|Korba|22.5|82.6
+Chhattisgarh|Kondagaon|19.6|81.67
+Chhattisgarh|Khairagarh-Chhuikhadan-Gandai|21.42|80.97
+Chhattisgarh|Kanker|20.27|81.49
+Chhattisgarh|Kabirdham|22.02|81.25
+Chhattisgarh|Jashpur|22.78|83.85
+Chhattisgarh|Janjgir–Champa|22.02|82.57
+Chhattisgarh|Gariaband|20.63|82.07
+Chhattisgarh|Durg|21.18|81.28
+Chhattisgarh|Dhamtari|20.71|81.55
+Chhattisgarh|Dantewada|18.5|81.38
+Chhattisgarh|Bilaspur|22.38|82.13
+Chhattisgarh|Bijapur District|18.75|80.68
+Chhattisgarh|Bemetara|21.7|81.53
+Chhattisgarh|Bastar|19.07|82.03
+Chhattisgarh|Balrampur–Ramanujganj|23.76|83.69
+Chhattisgarh|Balod|20.73|81.2
+Chhattisgarh|Baloda Bazar|21.67|82.17
+Chandigarh|Chandigarh|30.76|76.75
+Bihar|West Champaran|26.8|84.5
+Bihar|Vaishali|25.99|85.13
+Bihar|Supaul|26.13|86.6
+Bihar|Siwan|26.2|84.4
+Bihar|Sitamarhi|26.6|85.48
+Bihar|Sheohar|26.52|85.3
+Bihar|Sheikhpura|25.13|85.85
+Bihar|Saran District|25.92|84.75
+Bihar|Samastipur|25.86|85.78
+Bihar|Saharsa|25.88|86.6
+Bihar|Rohtas|24.95|84.01
+Bihar|Purnia|25.78|87.47
+Bihar|Patna|25.42|85.17
+Bihar|Nawada|24.75|85
+Bihar|Nalanda|25.2|85.52
+Bihar|Muzaffarpur|26.17|85.42
+Bihar|Munger|25.38|86.47
+Bihar|Madhubani|26.35|86.08
+Bihar|Madhepura|25.91|86.78
+Bihar|Lakhisarai|25.17|86.09
+Bihar|Kishanganj|26.3|88
+Bihar|Khagaria|25.5|86.6
+Bihar|Katihar|25.55|87.57
+Bihar|Kaimur|25.04|83.61
+Bihar|Jehanabad|24.75|85
+Bihar|Jamui|24.92|86.22
+Bihar|Gopalganj|26.47|84.44
+Bihar|Gaya|24.75|85
+Bihar|East Champaran District|26.65|84.92
+Bihar|Darbhanga|26|86
+Bihar|Buxar|25.57|83.98
+Bihar|Bhojpur|25.56|84.67
+Bihar|Bhagalpur|25|86.92
+Bihar|Begusarai|25.42|86.13
+Bihar|Banka|24.88|86.92
+Bihar|Aurangabad|24.75|84.37
+Bihar|Arwal|25.24|84.67
+Bihar|Araria|26.13|87.47
+Assam|West Karbi Anglong|26|93.5
+Assam|Udalguri|26.75|92.1
+Assam|Tinsukia|27.49|95.36
+Assam|Tamulpur|26.64|91.58
+Assam|Sribhumi|24.87|92.35
+Assam|South Salmara-Mankachar District|25.77|89.89
+Assam|Sonitpur|26.63|92.8
+Assam|Sivasagar|26.98|94.63
+Assam|Nalbari|26.45|91.44
+Assam|Morigaon|26.25|92.34
+Assam|Majuli|26.95|94.17
+Assam|Lakhimpur|27.23|94.1
+Assam|Kokrajhar|26.4|90.27
+Assam|Karbi Anglong|26|93.5
+Assam|Kamrup|26.33|91.25
+Assam|Kamrup Metropolitan|26.18|91.73
+Assam|Jorhat|26.75|94.22
+Assam|Hojai|26|92.87
+Assam|Hailakandi|24.68|92.57
+Assam|Golaghat|26.41|93.91
+Assam|Goalpara|26.43|90.37
+Assam|Dima Hasao|25.18|93.03
+Assam|Dibrugarh|27.47|94.92
+Assam|Dhubri|26.07|90.02
+Assam|Dhemaji|27.48|94.55
+Assam|Darrang|26.75|92.5
+Assam|Chirang|26.53|90.49
+Assam|Charaideo|27.07|95.03
+Assam|Cachar|25.08|92.92
+Assam|Bongaigaon|26.47|90.57
+Assam|Bishwanath|26.73|93.15
+Assam|Barpeta|26.53|91
+Assam|Baksa|26.58|91.42
+Arunachal Pradesh|West Siang|28.4|94.55
+Arunachal Pradesh|West Kameng|27.25|92.4
+Arunachal Pradesh|Upper Subansiri|28.3|94
+Arunachal Pradesh|Upper Siang|28.61|95.05
+Arunachal Pradesh|Tirap|26.99|95.5
+Arunachal Pradesh|Tawang|27.58|91.87
+Arunachal Pradesh|Siang|28.21|94.99
+Arunachal Pradesh|Shi Yomi|28.53|94.38
+Arunachal Pradesh|Papum Pare|27.15|93.72
+Arunachal Pradesh|Pakke-Kessang|27.16|93.22
+Arunachal Pradesh|Namsai|27.67|95.87
+Arunachal Pradesh|Lower Subansiri|27.8|93.6
+Arunachal Pradesh|Lower Dibang Valley|28.14|95.84
+Arunachal Pradesh|Longding|26.86|95.34
+Arunachal Pradesh|Lohit|28|96.5
+Arunachal Pradesh|Kurung Kumey|27.9|93.35
+Arunachal Pradesh|Kra Daadi|28.07|95.33
+Arunachal Pradesh|Kamle|27.8|94.08
+Arunachal Pradesh|East Siang|28.12|95.16
+Arunachal Pradesh|East Kameng|27.3|93.05
+Arunachal Pradesh|Dibang Valley|28.7|95.7
+Arunachal Pradesh|Changlang|27.13|95.74
+Arunachal Pradesh|Anjaw|28.07|96.83
+Andhra Pradesh|YSR  Kadapa|14.48|78.81
+Andhra Pradesh|West Godavari|16.12|81.02
+Andhra Pradesh|Vizianagaram|18.12|83.42
+Andhra Pradesh|Visakhapatnam|17.69|83.22
+Andhra Pradesh|Tirupati|13.6|79.4
+Andhra Pradesh|Srikakulam|18.3|83.9
+Andhra Pradesh|Sri Sathya Sai|14.16|77.79
+Andhra Pradesh|Sri Potti Sri Ramulu Nellore|14.43|79.97
+Andhra Pradesh|Prakasam|15.5|80.05
+Andhra Pradesh|Polavaram|17.44|81.78
+Andhra Pradesh|Parvathipuram Manyam|18.8|83.4
+Andhra Pradesh|Palnadu|16.2|80
+Andhra Pradesh|Nandyal|15.5|78.5
+Andhra Pradesh|Markapuram|15.74|79.27
+Andhra Pradesh|Kurnool|15.83|78.05
+Andhra Pradesh|Krishna|16.19|81.15
+Andhra Pradesh|Kakinada|16.97|82.26
+Andhra Pradesh|Guntur|16.3|80.45
+Andhra Pradesh|Eluru|16.72|81.12
+Andhra Pradesh|East Godavari|17|81.8
+Andhra Pradesh|Dr. B.R. Ambedkar Konaseema|16.6|82
+Andhra Pradesh|Chittoor|13.22|79.1
+Andhra Pradesh|Bapatla|15.91|80.47
+Andhra Pradesh|Annamayya|14.05|78.75
+Andhra Pradesh|Anantapuramu|14.68|77.6
+Andhra Pradesh|Anakapalli|17.69|83
+Andhra Pradesh|Alluri Sitharama Raju|18.08|82.67
+Andaman and Nicobar Islands|South Andaman|11.67|92.74
+Andaman and Nicobar Islands|North and Middle Andaman|12.84|92.87
+Andaman and Nicobar Islands|Nicobar|9.16|92.76
+Odisha|Nuapada|20.65|82.83
+Odisha|Nayagarh|20.13|85.1
+Odisha|Nabarangpur|19.23|82.55
+Odisha|Mayurbhanj|21.93|86.73
+Odisha|Malkangiri|18.25|82.13
+Odisha|Koraput|18.81|82.71
+Odisha|Khordha|20.17|85.67
+Odisha|Kendujhar|21.63|85.6
+Odisha|Kendrapara|20.53|86.48
+Odisha|Kandhamal|20.47|84.23
+Odisha|Kalahandi|20.08|83.2
+Odisha|Jharsuguda|21.85|84.02
+Odisha|Jajpur|20.84|86.31
+Odisha|Jagatsinghpur|20.2|86.3
+Odisha|Ganjam|19.38|85.05
+Odisha|Gajapati|18.88|84.2
+Odisha|Dhenkanal|20.65|85.6
+Odisha|Debagarh|21.53|84.73
+Odisha|Cuttack|20.47|85.83
+Odisha|Boudh|20.83|84.33
+Odisha|Bhadrak|21|86.6
+Odisha|Bargarh|21.33|83.62
+Odisha|Balasore|21.5|86.9
+Odisha|Balangir|20.7|83.5
+Odisha|Angul|20.83|85.1
+Nagaland|Zunheboto|26.02|94.52
+Nagaland|Wokha|26.1|94.27
+Nagaland|Tuensang|26.23|94.82
+Nagaland|Tseminyü|25.92|94.21
+Nagaland|Shamator|26.1|94.9
+Nagaland|Phek|25.67|94.47
+Nagaland|Peren|25.52|93.73
+Nagaland|Noklak|26.22|94.99
+Nagaland|Niuland|25.91|93.99
+Nagaland|Mon|26.72|95.03
+Nagaland|Mokokchung|26.32|94.52
+Nagaland|Meluri|25.68|94.63
+Nagaland|Longleng|26.52|94.93
+Nagaland|Kohima|25.75|94.17
+Nagaland|Kiphire|25.9|94.78
+Nagaland|Dimapur|25.8|93.78
+Nagaland|Chümoukedima|25.79|93.78
+Mizoram|Serchhip|23.31|92.85
+Mizoram|Saitual|23.69|92.96
+Mizoram|Saiha|22.38|93.01
+Mizoram|Mamit|23.93|92.49
+Mizoram|Lunglei|22.91|92.76
+Mizoram|Lawngtlai|22.53|92.9
+Mizoram|Kolasib|24.23|92.68
+Mizoram|Khawzawl|23.24|92.85
+Mizoram|Hnahthial|22.91|92.76
+Mizoram|Champhai|23.47|93.33
+Mizoram|Aizawl|23.73|92.72
+Meghalaya|West Khasi Hills|25.52|91.27
+Meghalaya|West Jaintia Hills|25.45|92.2
+Meghalaya|West Garo Hills|25.52|90.22
+Meghalaya|South West Khasi Hills|25.32|91.29
+Meghalaya|South West Garo Hills|25.47|89.93
+Meghalaya|South Garo Hills|25.3|90.59
+Meghalaya|Ri-Bhoi|25.9|91.88
+Meghalaya|North Garo Hills|25.89|90.6
+Meghalaya|Eastern West Khasi Hills|25.56|91.62
+Meghalaya|East Khasi Hills|25.57|91.88
+Meghalaya|East Jaintia Hills|25.36|92.37
+Meghalaya|East Garo Hills|25.5|90.62
+Manipur|Ukhrul|25.12|94.37
+Manipur|Thoubal|24.65|93.98
+Manipur|Tengnoupal|24.33|93.99
+Manipur|Tamenglong|24.98|93.52
+Manipur|Senapati|25.27|94.02
+Manipur|Pherzawl District|24.25|93.18
+Manipur|Noney|24.8|93.6
+Manipur|Kangpokpi District|25.15|93.97
+Manipur|Kamjong|24.86|94.5
+Manipur|Kakching|24.48|93.98
+Manipur|Jiribam|24.75|93.15
+Manipur|Imphal West|24.82|93.9
+Manipur|Imphal East|24.8|93.95
+Manipur|Churachandpur|24.33|93.68
+Manipur|Chandel|24.32|93.98
+Manipur|Bishnupur|24.63|93.77
+Maharashtra|Yavatmal|20.1|78.2
+Maharashtra|Washim|20.1|77.14
+Maharashtra|Wardha|20.83|78.6
+Maharashtra|Thane|19.2|72.97
+Maharashtra|Solapur|17.35|75.16
+Maharashtra|Sindhudurg|16.11|73.69
+Maharashtra|Satara|17.7|74
+Maharashtra|Sangli|16.86|74.57
+Maharashtra|Ratnagiri|17|73.5
+Maharashtra|Raigad|18.65|72.88
+Maharashtra|Pune|18.53|73.84
+Maharashtra|Parbhani|19.5|76.75
+Maharashtra|Palghar|19.7|72.77
+Maharashtra|Nashik|20.25|74
+Maharashtra|Nandurbar|21.23|74.14
+Maharashtra|Nanded|19.16|77.32
+Maharashtra|Nagpur|21.15|79.09
+Maharashtra|Mumbai Suburban|19.05|72.83
+Maharashtra|Mumbai City|18.96|72.82
+Maharashtra|Malegaon District|20.55|74.55
+Maharashtra|Latur|18.4|76.58
+Maharashtra|Kolhapur|16.7|74.23
+Maharashtra|Jalna|19.83|75.88
+Maharashtra|Jalgaon|18.65|75.1
+Maharashtra|Hingoli|19.72|77.15
+Maharashtra|Gondia|21.46|80.19
+Maharashtra|Gadchiroli|20.19|80.01
+Maharashtra|Dhule|20.9|74.77
+Maharashtra|Dharashiv|17.35|75.16
+Maharashtra|Chandrapur|19.95|79.3
+Maharashtra|Buldhana|20.53|76.18
+Maharashtra|Bhandara|21.18|80
+Maharashtra|Beed|18.83|75.75
+Maharashtra|Aurangabad|19.89|75.34
+Maharashtra|Amravati|21.13|77.67
+Maharashtra|Akola|20.5|77.17
+Maharashtra|Ahilyanagar|19.4|74.65
+Madhya Pradesh|Vidisha|23.52|77.81
+Madhya Pradesh|Umaria|23.53|80.84
+Madhya Pradesh|Ujjain|23.42|75.5
+Madhya Pradesh|Tikamgarh|24.75|78.83
+Madhya Pradesh|Singrauli|24.22|82.42
+Madhya Pradesh|Sidhi|24.25|82
+Madhya Pradesh|Shivpuri|25.42|77.66
+Madhya Pradesh|Sheopur|25.67|76.7
+Madhya Pradesh|Shajapur|23.5|76.25
+Madhya Pradesh|Shahdol|23.3|81.35
+Madhya Pradesh|Seoni|22.09|79.55
+Madhya Pradesh|Sehore|22.99|77.13
+Madhya Pradesh|Satna|24.34|80.55
+Madhya Pradesh|Sagar|23.8|78.67
+Madhya Pradesh|Rewa District|24.53|81.29
+Madhya Pradesh|Ratlam|23.58|75.17
+Madhya Pradesh|Rajgarh|22.68|74.94
+Madhya Pradesh|Raisen|23.32|77.78
+Madhya Pradesh|Panna|24.72|80.18
+Madhya Pradesh|Pandhurna|21.98|78.87
+Madhya Pradesh|Niwari|25.31|78.67
+Madhya Pradesh|Neemuch|24.47|74.87
+Madhya Pradesh|Narsinghpur|22.92|79.17
+Madhya Pradesh|Narmadapuram|22.67|77.83
+Madhya Pradesh|Morena|26.17|77.5
+Madhya Pradesh|Mauganj|24.68|81.88
+Madhya Pradesh|Mandsaur|24.07|75.07
+Madhya Pradesh|Mandla|22.7|81
+Madhya Pradesh|Maihar|24.27|80.76
+Madhya Pradesh|Khargone|21.82|75.61
+Madhya Pradesh|Khandwa|21.83|76.34
+Madhya Pradesh|Katni|23.84|80.39
+Madhya Pradesh|Jhabua|22.77|74.6
+Madhya Pradesh|Jabalpur|23.16|79.94
+Madhya Pradesh|Indore|22.67|75.75
+Madhya Pradesh|Harda|22.34|77.09
+Madhya Pradesh|Gwalior|26.22|78.18
+Madhya Pradesh|Guna|24.55|77.2
+Madhya Pradesh|Dindori|22.95|81.08
+Madhya Pradesh|Dhar|22.6|75.3
+Madhya Pradesh|Dewas|22.96|76.05
+Madhya Pradesh|Datia|25.75|78.5
+Madhya Pradesh|Damoh|21.9|80.8
+Madhya Pradesh|Chhindwara|22.12|78.8
+Madhya Pradesh|Chhatarpur|24.92|79.58
+Madhya Pradesh|Burhanpur|21.31|76.23
+Madhya Pradesh|Bhopal|23.5|77.42
+Madhya Pradesh|Bhind|26.5|78.75
+Madhya Pradesh|Betul|21.83|77.83
+Madhya Pradesh|Barwani|22.02|74.92
+Madhya Pradesh|Balaghat|21.97|80.33
+Madhya Pradesh|Ashoknagar|24.58|77.73
+Madhya Pradesh|Anuppur|23.12|81.7
+Madhya Pradesh|Alirajpur|22.31|74.36
+Madhya Pradesh|Agar Malwa|23.72|76.01
+Lakshadweep|Lakshadweep|11.27|74.05
+Ladakh|Zanskar|33.47|76.88
+Ladakh|Sham|34.32|76.88
+Ladakh|Sankoo|34.29|75.96
+Ladakh|Nubra|34.57|77.55
+Ladakh|Leh|34.17|77.58
+Ladakh|Kargil|34.02|76.4
+Ladakh|Drass|34.43|75.77
+Ladakh|Changthang|33.22|78.62
+Kerala|Wayanad|11.63|76.09
+Kerala|Thrissur|10.52|76.22
+Kerala|Thiruvananthapuram|8.48|76.94
+Kerala|Pathanamthitta|9.28|76.87
+Kerala|Palakkad|10.78|76.65
+Kerala|Malappuram|11.03|76.05
+Kerala|Kozhikode|11.25|75.77
+Kerala|Kottayam|9.6|76.53
+Kerala|Kollam|8.96|76.85
+Kerala|Kasaragod|12.51|75
+Kerala|Kannur|11.87|75.36
+Kerala|Idukki|9.85|76.94
+Kerala|Ernakulam|10|76.5
+Kerala|Alappuzha|9.49|76.33
+Karnataka|Yadgir|16.77|77.13
+Karnataka|Vijaypura District|16.82|75.72
+Karnataka|Uttara Kannada District|14.68|74.58
+Karnataka|Udupi|13.35|74.75
+Tamil Nadu|Tiruchirappalli|10.97|78.65
+Tamil Nadu|Thoothukudi|8.8|78.14
+Tamil Nadu|Theni|10.07|77.75
+Tamil Nadu|Thanjavur|10.64|79.22
+Tamil Nadu|Sivaganga|9.72|78.82
+Tamil Nadu|Salem|11.66|78.15
+Tamil Nadu|Ranipet|12.93|79.34
+Tamil Nadu|Ramanathapuram|9.28|77.43
+Tamil Nadu|Pudukkottai|10.35|78.9
+Tamil Nadu|Perambalur|11.23|78.88
+Tamil Nadu|Nilgiris|11.4|76.7
+Tamil Nadu|Namakkal|11.22|78.17
+Tamil Nadu|Nagapattinam|10.77|79.83
+Tamil Nadu|Mayiladuthurai|11.1|79.68
+Tamil Nadu|Madurai|9.83|77.83
+Tamil Nadu|Krishnagiri|12.52|78.21
+Tamil Nadu|Karur|10.88|78.19
+Tamil Nadu|Kanniyakumari|8.32|77.34
+Tamil Nadu|Kanchipuram|12.67|79.99
+Tamil Nadu|Kallakurichi|11.74|78.96
+Tamil Nadu|Erode|11.25|77.32
+Tamil Nadu|Dindigul|10.4|77.8
+Tamil Nadu|Dharmapuri|12.13|78.15
+Tamil Nadu|Cuddalore|11.75|79.75
+Tamil Nadu|Coimbatore|11.01|76.97
+Tamil Nadu|Chennai|13.08|80.27
+Tamil Nadu|Ariyalur|11.14|79.08
+Sikkim|Soreng|27.17|88.2
+Sikkim|Pakyong|27.24|88.6
+Sikkim|Namchi|27.17|88.37
+Sikkim|Mangan|27.52|88.53
+Sikkim|Gyalshing|27.28|88.25
+Sikkim|Gangtok|27.33|88.61
+Rajasthan|Udaipur|24.56|73.71
+Rajasthan|Tonk|26.16|75.79
+Rajasthan|Sri Ganganagar|29.92|73.88
+Rajasthan|Sirohi|24.89|72.86
+Rajasthan|Sikar|27.58|75.17
+Rajasthan|Sawai Madhopur|26.01|76.35
+Rajasthan|Rajsamand|25.07|73.87
+Rajasthan|Pratapgarh|24.03|74.78
+Rajasthan|Phalodi|27.14|72.44
+Rajasthan|Pali|25.77|73.32
+Rajasthan|Nagaur|27.2|73.73
+Rajasthan|Kotputli-Behror|27.89|76.29
+Rajasthan|Kota|25.17|75.82
+Rajasthan|Khairthal-Tijara|27.83|76.64
+Rajasthan|Karauli|26.5|77.02
+Rajasthan|Jodhpur|26.28|73.02
+Rajasthan|Jhunjhunu|28|75.5
+Rajasthan|Jhalawar|24.42|76.25
+Rajasthan|Jalore|25.35|72.62
+Rajasthan|Jaisalmer|26.91|70.91
+Rajasthan|Jaipur|26.93|75.82
+Rajasthan|Hanumangarh|29.11|74.6
+Rajasthan|Dungarpur|23.83|73.72
+Rajasthan|Dholpur|26.7|77.9
+Rajasthan|Deeg|27.47|77.33
+Rajasthan|Dausa|26.9|76.33
+Rajasthan|Churu|28.29|74.96
+Rajasthan|Chittorgarh|24.88|74.62
+Rajasthan|Bundi|25.44|75.64
+Rajasthan|Bikaner|28.02|73.3
+Rajasthan|Bhilwara|25.35|74.63
+Rajasthan|Bharatpur|27.22|77.5
+Rajasthan|Barmer|25.75|71.39
+Rajasthan|Baran|25.1|76.51
+Rajasthan|Banswara|27.2|74
+Rajasthan|Alwar|27.57|76.6
+Rajasthan|Ajmer|26.45|74.63
+Punjab|Tarn Taran|31.46|74.93
+Punjab|Sri Muktsar Sahib|30.47|74.52
+Punjab|Shaheed Bhagat Singh Nagar|31.8|76.7
+Punjab|Sangrur|30.23|75.83
+Punjab|Sahibzada Ajit Singh Nagar|30.69|76.72
+Punjab|Rupnagar|30.97|76.51
+Punjab|Patiala|30.34|76.4
+Punjab|Pathankot District|32.27|75.64
+Punjab|Moga|30.82|75.17
+Punjab|Mansa|29.98|75.38
+Punjab|Malerkotla|30.53|75.88
+Punjab|Ludhiana|30.88|75.85
+Punjab|Kapurthala|31.38|75.38
+Punjab|Jalandhar District|31.33|75.57
+Punjab|Hoshiarpur District|31.58|75.98
+Punjab|Gurdaspur|31.92|75.25
+Punjab|Firozpur|30.94|74.62
+Punjab|Fazilka|30.4|74.03
+Punjab|Fatehgarh Sahib District|30.38|76.23
+Punjab|Faridkot|30.67|74.76
+Punjab|Bathinda District|30.21|74.94
+Punjab|Barnala|30.38|75.55
+Punjab|Amritsar|31.58|74.98
+Puducherry|Puducherry|11.93|79.83
+Puducherry|Karaikal|11.02|79.87
+Odisha|Sundargarh|22.12|84.02
+Odisha|Subarnapur|20.85|83.9
+Odisha|Sambalpur|21.47|83.98
+Odisha|Rayagada|19.4|83.5
+Odisha|Puri|19.9|85.6
+Uttar Pradesh|Budaun|28.12|78.98
+Uttar Pradesh|Bijnor|29.42|78.52
+Uttar Pradesh|Bhadohi|25.34|82.47
+Uttar Pradesh|Basti|26.83|82.78
+Uttar Pradesh|Bareilly|28.42|79.38
+Uttar Pradesh|Barabanki|26.92|81.2
+Uttar Pradesh|Banda|25.5|80.5
+Uttar Pradesh|Balrampur|27.43|82.18
+Uttar Pradesh|Ballia|25.83|84.19
+Uttar Pradesh|Bahraich|27.75|81.75
+Uttar Pradesh|Bagpat|28.94|77.22
+Uttar Pradesh|Azamgarh|26.06|83.19
+Uttar Pradesh|Ayodhya|26.8|82.2
+Uttar Pradesh|Auraiya|26.47|79.52
+Uttar Pradesh|Amroha|28.9|78.47
+Uttar Pradesh|Amethi|26.17|81.8
+Uttar Pradesh|Ambedkar Nagar|26.43|82.64
+Uttar Pradesh|Aligarh|27.83|78.17
+Uttar Pradesh|Agra|27.08|77.97
+Tripura|West Tripura District|23.92|91.5
+Tripura|Unakoti|24.24|92.02
+Tripura|South Tripura District|23.26|91.48
+Tripura|Sepahijala|23.63|91.32
+Tripura|North Tripura District|24.33|92.02
+Tripura|Khowai|23.99|91.67
+Tripura|Gomati|23.56|91.5
+Tripura|Dhalai|23.93|91.85
+Telangana|Yadadri Bhuvanagiri|17.51|78.89
+Telangana|Warangal|17.95|79.5
+Telangana|Wanaparthy|16.36|78.06
+Telangana|Vikarabad|17.33|77.9
+Telangana|Suryapet|17.14|79.62
+Telangana|Siddipet|18.1|78.85
+Telangana|Sangareddy|17.63|78.09
+Telangana|Ranga Reddy|17.2|78.28
+Telangana|Rajanna Sircilla|18.39|78.81
+Telangana|Peddapalli|18.61|79.38
+Telangana|Nizamabad|18.68|78.1
+Telangana|Nirmal|19.1|78.35
+Telangana|Narayanpet|16.73|77.5
+Telangana|Nalgonda|17.1|79.3
+Telangana|Nagarkurnool|16.48|78.33
+Telangana|Mulugu|18.19|79.94
+Telangana|Medchal-Malkajgiri|17.59|78.58
+Telangana|Medak|18.04|78.26
+Telangana|Mancherial|18.87|79.45
+Telangana|Mahabubnagar|16.46|77.56
+Telangana|Mahabubabad|17.62|80.02
+Telangana|Kumaram Bheem Asifabad|19.36|79.27
+Telangana|Khammam|17.01|81
+Telangana|Karimnagar|18.44|79.13
+Telangana|Kamareddy|18.32|78.33
+Telangana|Jogulamba Gadwal|16.23|77.8
+Telangana|Jayashankar Bhupalpally|18.43|79.86
+Telangana|Jangaon|17.72|79.18
+Telangana|Jagtial|18.79|78.92
+Telangana|Hyderabad|17.4|78.49
+Telangana|Hanamkonda|17.95|79.5
+Telangana|Bhadradri Kothagudem|17.55|80.63
+Telangana|Adilabad|19.67|78.54
+Tamil Nadu|Virudhunagar|9.58|77.96
+Tamil Nadu|Viluppuram|11.95|79.53
+Tamil Nadu|Vellore|12.91|79.14
+Tamil Nadu|Tiruvarur|10.66|79.55
+Tamil Nadu|Tiruvannamalai|12.51|79.09
+Tamil Nadu|Tiruvallur|13.14|79.91
+Tamil Nadu|Tiruppur|10.84|77.41
+Tamil Nadu|Tirunelveli|8.65|77.38
+West Bengal|Uttar Dinajpur|25.62|88.12
+West Bengal|Sundarbans|22.18|88.42
+West Bengal|South 24 Parganas|22.53|88.33
+West Bengal|Purulia|23.33|86.37
+West Bengal|Purba Medinipur|22.3|87.92
+West Bengal|Purba Bardhaman|23.24|87.86
+West Bengal|Paschim Medinipur|22.42|87.32
+West Bengal|Paschim Bardhaman|23.68|86.99
+West Bengal|North 24 Parganas|22.72|88.48
+West Bengal|Nadia|23.4|88.5
+West Bengal|Nadia Dakshin|23.17|88.56
+West Bengal|Murshidabad|24.2|88.27
+West Bengal|Malda|25|88.15
+West Bengal|Kolkata|22.57|88.36
+West Bengal|Kalimpong|27.06|88.47
+West Bengal|Jhargram|22.45|86.98
+West Bengal|Jangipur|24.46|88.11
+West Bengal|Jalpaiguri|26.52|88.73
+West Bengal|Ichamati|23.04|88.83
+West Bengal|Howrah|22.57|88.33
+West Bengal|Hooghly|22.9|88.39
+West Bengal|Darjeeling|27.04|88.26
+West Bengal|Dakshin Dinajpur|25.22|88.76
+West Bengal|Cooch Behar|26.32|89.45
+West Bengal|Bishnupur|23.07|87.32
+West Bengal|Birbhum|23.91|87.53
+West Bengal|Berhampore|24.1|88.25
+West Bengal|Basirhat|22.66|88.87
+West Bengal|Bankura|23.24|87.07
+West Bengal|Alipurduar|26.49|89.53
+Uttarakhand|Uttarkashi|30.73|78.45
+Uttarakhand|Udham Singh Nagar|28.98|79.4
+Uttarakhand|Tehri Garhwal|30.38|78.48
+Uttarakhand|Rudraprayag|30.28|78.98
+Uttarakhand|Pithoragarh|30|80.25
+Uttarakhand|Pauri Garhwal|29.8|78.74
+Uttarakhand|Nainital|29.2|79.42
+Uttarakhand|Haridwar|29.96|78.16
+Uttarakhand|Dehradun|30.33|78.06
+Uttarakhand|Champawat|29.33|80.1
+Uttarakhand|Chamoli|30.42|79.33
+Uttarakhand|Bageshwar|29.85|79.77
+Uttarakhand|Almora|29.6|79.66
+Uttar Pradesh|Varanasi|25.33|83
+Uttar Pradesh|Unnao|26.55|80.48
+Uttar Pradesh|Sultanpur|26.25|82
+Uttar Pradesh|Sonbhadra|24.69|83.07
+Uttar Pradesh|Sitapur|27.5|80.92
+Uttar Pradesh|Siddharthnagar|27.3|83.09
+Uttar Pradesh|Shravasti|27.7|81.93
+Uttar Pradesh|Shamli|29.45|77.32
+Uttar Pradesh|Shahjahanpur|28|79.83
+Uttar Pradesh|Sant Kabir Nagar|26.78|83.06
+Uttar Pradesh|Sambhal|28.58|78.55
+Uttar Pradesh|Saharanpur|29.9|77.68
+Uttar Pradesh|Rampur|29|79
+Uttar Pradesh|Raebareli|26.23|81.24
+Uttar Pradesh|Prayagraj|25.45|81.85
+Uttar Pradesh|Pratapgarh|25.75|81.75
+Uttar Pradesh|Pilibhit|28.55|80.1
+Uttar Pradesh|Muzaffarnagar|29.47|77.7
+Uttar Pradesh|Moradabad|28.84|78.76
+Uttar Pradesh|Mirzapur|25.15|82.56
+Uttar Pradesh|Midnapore|30.25|79.33
+Uttar Pradesh|Meerut|28.99|77.7
+Uttar Pradesh|Mau|25.93|83.57
+Uttar Pradesh|Mathura|27.49|77.67
+Uttar Pradesh|Mainpuri|27.17|79
+Uttar Pradesh|Mahoba|25.29|79.87
+Uttar Pradesh|Maharajganj|27.13|83.57
+Uttar Pradesh|Lucknow|26.75|81
+Uttar Pradesh|Lalitpur|24.69|78.42
+Uttar Pradesh|Lakhimpur Kheri|27.95|80.77
+Uttar Pradesh|Kushinagar|26.9|83.98
+Uttar Pradesh|Kaushambi|25.53|81.38
+Uttar Pradesh|Kasganj|27.82|78.65
+Uttar Pradesh|Kanpur Nagar District|26.46|80.33
+Uttar Pradesh|Kanpur Dehat|26.34|79.97
+Uttar Pradesh|Kannauj|27.07|79.92
+Uttar Pradesh|Jhansi|25.5|78.5
+Uttar Pradesh|Jaunpur|25.75|82.75
+Uttar Pradesh|Jalaun|26|79.5
+Uttar Pradesh|Hathras|27.6|78.05
+Uttar Pradesh|Hardoi|27.4|80.13
+Uttar Pradesh|Hapur|28.73|77.78
+Uttar Pradesh|Hamirpur|25.75|80
+Uttar Pradesh|Gorakhpur|26.76|83.37
+Uttar Pradesh|Gonda|27.25|82
+Uttar Pradesh|Ghazipur|25.58|83.58
+Uttar Pradesh|Ghaziabad|28.67|77.43
+Uttar Pradesh|Gautam Buddh Nagar|28.53|77.39
+Uttar Pradesh|Firozabad|27.15|78.4
+Uttar Pradesh|Fatehpur|25.93|80.8
+Uttar Pradesh|Farrukhabad|27.5|79.5
+Uttar Pradesh|Etawah|26.79|79.02
+Uttar Pradesh|Etah|27.5|78.75
+Uttar Pradesh|Deoria|26.51|83.78
+Uttar Pradesh|Chitrakoot|25.21|80.92
+Uttar Pradesh|Chandauli|25.26|83.26
+Uttar Pradesh|Bulandshahr|28.42|77.83

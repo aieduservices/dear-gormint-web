@@ -34,6 +34,7 @@ API contract: [API.md](API.md). Email template used by the apps: [docs/email-tem
 - Pothole status: `active` (reported in the last 7 days), `stale` (no report for 7+ days → map asks riders to verify), `confirmed` (verified still there), `fixed` (2 "fixed" votes, or more fixed than confirmations). A new report re-opens a fixed pothole.
 - Who maintains the road (`/v1/authority`): OpenStreetMap Nominatim reverse geocode (free, cached per cell, ≤1 req/s) → road ref (NH/SH/MDR) and OSM highway class → urban (city corporation / ward via CivicAtlas `data/ulb_wards.json`) or rural; contacts and legal basis from `data/authorities.json`. MoRTH is always copied.
 - Costs: no paid APIs. Map basemap is Esri (free, keyless) with Google Maps embeds/links per pothole (keyless).
+- Map search: `web/public/places.json` lists every Indian district plus major cities (about 820 places, 36 states/UTs) with old-name aliases (Bangalore, Gurgaon, Allahabad...). Source: Wikidata (CC0) in `data/districts-wikidata.txt`, cleaned and patched by `python scripts/build_places.py`. The search box filters it as you type, the state menu lists every district of a state, and "Search the whole map" asks OpenStreetMap Nominatim (on click or Enter only, one request) for any other town or village.
 
 ## Releases
 Releases are built and published privately by the maintainers; no credentials, hosting details or deployment
