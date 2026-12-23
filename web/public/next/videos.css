@@ -17,6 +17,7 @@
     var(--bg);
 }
 .video-mode .dossier #dossier-content { padding: 18px 14px 110px; }
+.video-mode #dossier-content > :not(.vx) { max-width: 640px; margin-left: auto; margin-right: auto; }
 
 .vx {
   --pink: #ff4d8d;
