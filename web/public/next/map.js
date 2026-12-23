@@ -996,7 +996,7 @@ export async function placeAt(lat, lon) {
 export function position() {
   return new Promise((resolve, reject) => {
     if (!navigator.geolocation) return reject(Error("Location is not available in this browser."));
-    navigator.geolocation.getCurrentPosition(resolve, () => reject(Error("Location permission was not given.")), {
+    navigator.geolocation.getCurrentPosition(resolve, (e) => reject(Error(e?.code === 1 ? "Location permission was not given." : "Could not get your location right now. Try again, or pick the place below.")), {
       enableHighAccuracy: true,
       timeout: 20000,
       maximumAge: 60000,
