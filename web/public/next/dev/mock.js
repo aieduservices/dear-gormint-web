@@ -104,14 +104,14 @@ export async function request(path, { method = "GET", body = {} } = {}) {
         down: 0,
         score: 0,
         comments: 0,
-        author: { handle: me.handle, name: me.name },
+        author: body.asMe ? { handle: me.handle, name: me.name } : { handle: "", name: "Anonymous citizen" },
         media: (body.media || []).map((id) => ({ id, kind: kinds.get(id), url: "/v2/media/" + id })),
       };
       saved.set(value.id, value);
-      return normalize(value);
+      return { ...normalize(value), ...(body.asMe ? {} : { deleteKey: "mock-key-" + value.id }) };
     }
     let list = [...saved.values(), ...issues];
-    if (route === "/v2/videos") list = list.filter(item => item.youtube || item.media?.some(m => m.kind === "video"));
+    if (route === "/v2/videos") list = list.filter(item => item.post || item.youtube || item.media?.some(m => m.kind === "video"));
     if (params.get("unit") && params.get("unit") !== "IN") {
       const id = params.get("unit");
       if (new URLSearchParams(location.search).get("real") === "1") {
@@ -140,20 +140,26 @@ export async function request(path, { method = "GET", body = {} } = {}) {
     if (match[2] === "comments") {
       if (method === "POST") {
         const parent = comments.find((item) => item.id === body.parent);
-        comments.push({
+        const created = {
           id: "C" + Date.now(),
           parent: body.parent,
           depth: parent ? (parent.depth || 0) + 1 : 0,
           text: body.text,
-          author: { handle: me.handle, name: me.name },
+          author: body.asMe ? { handle: me.handle, name: me.name } : { handle: "", name: "Anonymous citizen" },
           at: Date.now(),
           local: 0,
           up: 0,
           my: 0,
-        });
+        };
+        comments.push(created);
         value.comments++;
+        return body.asMe ? created : { ...created, deleteKey: "mock-key-" + created.id };
       }
-      if (method === "DELETE") return {};
+      if (method === "DELETE") {
+        const at = comments.findIndex((item) => item.id === match[3]);
+        if (at >= 0) comments.splice(at, 1);
+        return {};
+      }
       if (match[3] && method === "POST") return {};
       return {
         items: comments.map((item) => ({ ...item, at: typeof item.at === "number" ? item.at : Date.parse(item.at) })),
