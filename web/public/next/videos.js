@@ -487,7 +487,12 @@ function recorder(pane, setFile) {
       toast(error.name === "NotAllowedError" ? "Camera permission was denied." : "Camera is not available here.");
     }
   }
-  pane.querySelector(".vx-start").onclick = () => (navigator.mediaDevices?.getUserMedia ? open() : (fallback.hidden = false));
+  pane.querySelector(".vx-start").onclick = () => {
+    // The Android app grants no in-page camera; its WebView opens the phone's camera app for capture inputs.
+    if (/DearGormintApp/.test(navigator.userAgent)) fallback.querySelector("input").click();
+    else if (navigator.mediaDevices?.getUserMedia) open();
+    else fallback.hidden = false;
+  };
   pane.querySelector(".vx-close").onclick = stop;
   pane.querySelector(".vx-flip").onclick = () => {
     if (rec?.state === "recording") return;
