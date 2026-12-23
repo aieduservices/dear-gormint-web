@@ -1,9 +1,10 @@
-import { get, put, post, mediaUrl, deleteKeys } from "/next/api.js?v=6";
+import { get, put, post, mediaUrl, deleteKeys } from "/next/api.js?v=10";
 import { user, ensure } from "/next/auth.js?v=1";
 import { children, json, districtOf } from "/next/data.js?v=1";
 import { esc, html, toast } from "/next/ui.js?v=1";
-import { uploadMedia } from "/next/compose.js?v=6";
-import { openIssue } from "/next/issues.js?v=6";
+import { uploadMedia } from "/next/compose.js?v=10";
+import { openIssue } from "/next/issues.js?v=10";
+import { guestTag } from "/next/anon.js?v=1";
 
 const MAX_BYTES = 30 * 1024 * 1024;
 const MAX_SECONDS = 180;
@@ -163,7 +164,7 @@ function card(item, categories) {
   node.innerHTML = html`<header class="vx-head">
       <span class="vx-avatar ${anonymous ? "anon" : ""}" style="--h:${hue(author)}">${anonymous ? "🕶️" : esc(initials(author))}</span>
       <div>
-        <b>${esc(author)}</b>
+        <b>${esc(author)} ${guestTag(item)}</b>
         <small>📍 ${esc(item.place || item.unitName || "India")} · ${esc(ago(item.at))}</small>
       </div>
       <span class="vx-badge">${emoji} ${esc(category?.name || item.customCategory || "Community")}</span>
@@ -638,16 +639,19 @@ function reportPage(panel, categories) {
         <label class="vx-sub" hidden>Be more specific<select name="sub"></select></label>
       </section>
       <div class="vx-submit">
-        <label class="vx-asme">
-          <input type="checkbox" name="asMe" />
-          <span><b>Post as me</b><small>Off: anonymous, nothing links this post to you. On: your profile name is shown.</small></span>
-        </label>
+        ${user()
+          ? html`<label class="vx-asme">
+              <input type="checkbox" name="asMe" />
+              <span><b>Post as me</b><small>Off: anonymous, nothing links this post to you. On: your profile name is shown.</small></span>
+            </label>`
+          : html`<p class="vx-guest-note">🕶️ No sign-in needed: you’ll post anonymously as a guest.
+              <button type="button" class="vx-link" data-action="auth">Sign in</button> to post under your name.</p>`}
         <div class="vx-progress" hidden><i></i></div>
         <p class="vx-error" role="status"></p>
-        <button class="vx-cta vx-publish">${user() ? "Publish" : "Sign in & publish"}</button>
+        <button class="vx-cta vx-publish">Publish</button>
       </div>
       <small class="vx-legal">Public post. Only share what you have the right to publish; blur faces and number plates
-        where you can. Not an emergency service: call 112. Sign-in only stops spam.
+        where you can. Not an emergency service: call 112.
         <a href="/privacy" target="_blank" rel="noopener">Privacy</a> ·
         <a href="/terms" target="_blank" rel="noopener">Terms</a></small>
     </form>
@@ -660,6 +664,15 @@ function reportPage(panel, categories) {
   const thumbs = form.querySelector(".vx-thumbs");
   const recordBox = form.querySelector(".vx-record");
   const current = placePicker(form.querySelector(".vx-place"));
+  // Signing in from the guest note swaps in the "Post as me" switch without losing what was typed.
+  const signedIn = () => {
+    const note = form.querySelector(".vx-guest-note");
+    if (!note || !user()) return;
+    note.outerHTML = html`<label class="vx-asme"><input type="checkbox" name="asMe" />
+      <span><b>Post as me</b><small>Off: anonymous, nothing links this post to you. On: your profile name is shown.</small></span></label>`;
+  };
+  window.addEventListener("nx-auth", signedIn);
+  onLeave(() => window.removeEventListener("nx-auth", signedIn));
   let source = "text";
   let file = null;
   let uploaded = null;
@@ -824,7 +837,6 @@ function reportPage(panel, categories) {
     const progress = form.querySelector(".vx-progress");
     const bar = progress.querySelector("i");
     try {
-      await ensure();
       const place = current();
       const payload = {
         title: text.split("\n")[0].slice(0, 90),
@@ -837,7 +849,7 @@ function reportPage(panel, categories) {
         geo: {},
         tags: [],
         post: true,
-        asMe: form.elements.asMe.checked,
+        asMe: !!form.elements.asMe?.checked,
       };
       const district = districtOf(place.id, place.path || []);
       if (district) payload.district = district;
@@ -861,7 +873,7 @@ function reportPage(panel, categories) {
         payload.media = photos.map((p) => p.id);
       }
       bar.style.width = "100%";
-      const item = await post("/v2/issues", payload, { auth: true });
+      const item = await post("/v2/issues", payload);
       deleteKeys.set(item.id, item.deleteKey);
       celebrate(payload.asMe);
       location.hash = "#/videos";
@@ -872,7 +884,7 @@ function reportPage(panel, categories) {
       form.inert = false;
       progress.hidden = true;
       bar.style.width = "0";
-      button.textContent = user() ? "Publish" : "Sign in & publish";
+      button.textContent = "Publish";
     }
   };
 }

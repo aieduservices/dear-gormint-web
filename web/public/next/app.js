@@ -2,7 +2,7 @@ import { html } from "/next/ui.js?v=1";
 import { hydrate, icon } from "/next/icons.js?v=1";
 import { index, unit, children, search, unitType, levelName, districtOf, mock, pathUnit } from "/next/data.js?v=1";
 import { toast, closeSheet, trap, esc, syncFollows } from "/next/ui.js?v=1";
-import { get } from "/next/api.js?v=6";
+import { get } from "/next/api.js?v=10";
 import { render, breadcrumb, list, setTab } from "/next/dossier.js?v=1";
 import {
   auth,
@@ -32,10 +32,10 @@ import {
   selectCategory,
   selectSubtopic,
   toggleTopics,
-} from "/next/issues.js?v=6";
-import { compose, next, back, category, setPoint } from "/next/compose.js?v=6";
+} from "/next/issues.js?v=10";
+import { compose, next, back, category, setPoint } from "/next/compose.js?v=10";
 import { toggle, manage } from "/next/feed.js?v=1";
-import { videos } from "/next/videos.js?v=9";
+import { videos } from "/next/videos.js?v=10";
 import { ask } from "/next/ask.js?v=1";
 let selected = { id: "IN", name: "India", path: ["IN"] },
   idx,
@@ -332,7 +332,7 @@ const actions = {
   follow: (e) => toggle(e.dataset.tag),
   "manage-tags": manage,
   "set-home": async (e) => {
-    const { put } = await import("/next/api.js?v=6");
+    const { put } = await import("/next/api.js?v=10");
     const place = e?.dataset.id
       ? await unit(e.dataset.id, { district: districtOf(selected.id, selected.path), path: selected.path })
       : selected;

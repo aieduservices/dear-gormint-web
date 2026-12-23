@@ -659,3 +659,22 @@ button.vx-story { cursor: pointer; }
 .vx-card.vx-k-photo .vx-media:hover img { transform: none; }
 .vx-text.vx-full { white-space: pre-line; -webkit-line-clamp: 4; }
 .vx-text.vx-full b { display: block; margin-bottom: 4px; }
+
+/* Guests (no sign-in) */
+.guest-tag {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 1px 7px;
+  border-radius: 99px;
+  border: 1px solid #ffffff2e;
+  color: #a9b4b6;
+  font: 600 10px/1.6 var(--font);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  vertical-align: middle;
+}
+.vx-guest-note,
+.guest-note { margin: 0 0 12px; color: #c4cdce; font-size: 13px; line-height: 1.5; }
+.guest-note { display: block !important; }
+.vx-link,
+.guest-note .text-button { background: none; border: 0; padding: 0; color: var(--amber, #ffb020); font: 700 13px var(--font); cursor: pointer; text-decoration: underline; }

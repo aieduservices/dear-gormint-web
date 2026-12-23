@@ -1,9 +1,9 @@
 import { html } from "/next/ui.js?v=1";
 import { index, unit, children, levelName, synonyms, json, districtOf, unitType } from "/next/data.js?v=1";
-import { get, scope } from "/next/api.js?v=6";
+import { get, scope } from "/next/api.js?v=10";
 import { esc, fmt, money, empty, skeleton, source, follow, btn, date } from "/next/ui.js?v=1";
 import { icon } from "/next/icons.js?v=1";
-import { issueCards, categoryGrid } from "/next/issues.js?v=6";
+import { issueCards, categoryGrid } from "/next/issues.js?v=10";
 let idx,
   selected,
   tab = "overview",
