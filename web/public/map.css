@@ -147,3 +147,5 @@ body:not(.embed) .reportbtn{display:block}
 .dg-dialog{padding:16px}
 }
 @media(max-width:380px){.filters{gap:4px}.filters button,.maptoggle{font-size:11.5px;padding:8px 9px}}
+
+.in-app .cta{display:none}
