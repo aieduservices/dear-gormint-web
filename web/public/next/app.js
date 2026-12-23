@@ -57,14 +57,14 @@ function route() {
   }
   closeSheet();
   const videoMode = h === "/videos" || h === "/report-video";
-  document.body.classList.toggle("video-mode", videoMode);
+  // Feeds are full pages: the map stays hidden until the reader goes back to Explore.
+  document.body.classList.toggle("video-mode", videoMode || h === "/feed");
   if (videoMode) {
     setNav("feed");
     videos(h === "/report-video");
     return;
   }
   if (h === "/feed") {
-    if (innerWidth <= 760) document.querySelector(".dossier").classList.add("snap");
     feed();
     setNav("feed");
     return;
