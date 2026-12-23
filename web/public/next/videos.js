@@ -1,5 +1,5 @@
 import { get, put, post, mediaUrl, deleteKeys } from "/next/api.js?v=11";
-import { user, ensure } from "/next/auth.js?v=1";
+import { user, ensure } from "/next/auth.js?v=2";
 import { children, json, districtOf } from "/next/data.js?v=1";
 import { esc, html, toast } from "/next/ui.js?v=1";
 import { uploadMedia } from "/next/compose.js?v=11";

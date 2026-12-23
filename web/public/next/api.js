@@ -1,5 +1,5 @@
 import { configured, mock, districtOf } from "/next/data.js?v=1";
-import { token, user, ensure, verificationPanel } from "/next/auth.js?v=1";
+import { token, user, ensure, verificationPanel } from "/next/auth.js?v=2";
 
 const overrides = {};
 const PASS = "nx-human-pass";
