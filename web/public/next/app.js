@@ -35,7 +35,7 @@ import {
 } from "/next/issues.js?v=1";
 import { compose, next, back, category, setPoint } from "/next/compose.js?v=1";
 import { toggle, manage } from "/next/feed.js?v=1";
-import { videos } from "/next/videos.js?v=1";
+import { videos } from "/next/videos.js?v=2";
 import { ask } from "/next/ask.js?v=1";
 let selected = { id: "IN", name: "India", path: ["IN"] },
   idx,
