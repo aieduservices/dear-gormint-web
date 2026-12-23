@@ -31,7 +31,22 @@ function normalize(item) {
   return normalized;
 }
 
-export async function request(path, { method = "GET", body = {} } = {}) {
+// Set sessionStorage "nx-mock-human" to "1" to simulate a spike: guest writes then need the human check.
+async function humanChallenge() {
+  const salt = Math.random().toString(16).slice(2) + "?expires=" + (Math.floor(Date.now() / 1000) + 600);
+  const number = Math.floor(Math.random() * 2000);
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(salt + number));
+  const challenge = [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, "0")).join("");
+  return { algorithm: "SHA-256", salt, challenge, maxnumber: 2000, signature: "mock" };
+}
+
+export async function request(path, { method = "GET", body = {}, headers = {} } = {}) {
+  if (method !== "GET" && sessionStorage.getItem("nx-mock-human") === "1" && !headers["X-Human"] && !headers["X-Human-Pass"] && !signedIn()) {
+    const error = Error("please confirm you are human");
+    error.status = 428;
+    error.human = await humanChallenge();
+    throw error;
+  }
   const [route, query] = path.split("?");
   const params = new URLSearchParams(query);
   if (sessionStorage.getItem("nx-unverified") === "1" && method !== "GET" && route.startsWith("/v2/")) {

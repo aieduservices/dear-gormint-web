@@ -2,24 +2,63 @@ import { configured, mock, districtOf } from "/next/data.js?v=1";
 import { token, user, ensure, verificationPanel } from "/next/auth.js?v=1";
 
 const overrides = {};
+const PASS = "nx-human-pass";
 
 export function setMock(value) {
   Object.assign(overrides, value);
 }
 
-export async function api(path, { method = "GET", body, auth = false, headers: extra = {} } = {}) {
+/** A random id for this browser so a guest holds one vote per item; it is not linked to the person. */
+export function voterId() {
+  let id = localStorage.getItem("nx-voter");
+  if (!id) {
+    const bytes = crypto.getRandomValues(new Uint8Array(18));
+    id = btoa(String.fromCharCode(...bytes)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+    localStorage.setItem("nx-voter", id);
+  }
+  return id;
+}
+
+function guestHeaders(path, method) {
+  if (user() || method === "GET") return {};
+  const headers = {};
+  const pass = sessionStorage.getItem(PASS);
+  if (pass) headers["X-Human-Pass"] = pass;
+  if (/\/vote$/.test(path.split("?")[0])) headers["X-Voter"] = voterId();
+  return headers;
+}
+
+export async function api(path, options = {}) {
+  try {
+    return await request(path, options);
+  } catch (error) {
+    if (error.status !== 428 || !error.human) throw error;
+    // The server saw unusual guest activity: ask for a tick, then send the same request once more.
+    const { verify } = await import("/next/human.js?v=1");
+    const answer = await verify(error.human);
+    if (answer.signIn) {
+      await ensure();
+      return request(path, options);
+    }
+    sessionStorage.removeItem(PASS);
+    return request(path, { ...options, headers: { ...(options.headers || {}), "X-Human": answer.proof } });
+  }
+}
+
+async function request(path, { method = "GET", body, auth = false, headers: extra = {} } = {}) {
   if (mock()) {
     if (auth) await ensure();
     const override = overrides[path.split("?")[0]] || overrides["*"];
     if (override) return override(path, { method, body, auth });
-    const fixture = await import("/next/dev/mock.js?v=1");
+    const fixture = await import("/next/dev/mock.js?v=2");
+    const headers = { ...guestHeaders(path, method), ...extra };
     try {
-      return await fixture.request(path, { method, body, auth });
+      return await fixture.request(path, { method, body, auth, headers });
     } catch (error) {
       if (error.status === 403 && /email verification required/i.test(error.message)) {
         await token(true);
         try {
-          return await fixture.request(path, { method, body, auth });
+          return await fixture.request(path, { method, body, auth, headers });
         } catch (retry) {
           verificationPanel();
           throw retry;
@@ -31,7 +70,7 @@ export async function api(path, { method = "GET", body, auth = false, headers: e
   const base = configured("API");
   if (!base) throw Error("Live data is not available yet");
   if (auth) await ensure();
-  const headers = { Accept: "application/json", ...extra };
+  const headers = { Accept: "application/json", ...guestHeaders(path, method), ...extra };
   if (body && !(body instanceof FormData)) headers["Content-Type"] = "application/json";
   if (user() && path.startsWith("/v2/")) {
     try {
@@ -64,8 +103,11 @@ export async function api(path, { method = "GET", body, auth = false, headers: e
     const error = await response.json().catch(() => ({}));
     const failure = Error(error.error || "The service is not available. Try again.");
     failure.status = response.status;
+    if (error.human) failure.human = error.human;
     throw failure;
   }
+  const pass = response.headers.get("X-Human-Pass");
+  if (pass) sessionStorage.setItem(PASS, pass);
   if (response.status === 204) return {};
   return response.json();
 }

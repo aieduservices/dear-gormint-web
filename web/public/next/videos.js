@@ -1,9 +1,9 @@
-import { get, put, post, mediaUrl, deleteKeys } from "/next/api.js?v=10";
+import { get, put, post, mediaUrl, deleteKeys } from "/next/api.js?v=11";
 import { user, ensure } from "/next/auth.js?v=1";
 import { children, json, districtOf } from "/next/data.js?v=1";
 import { esc, html, toast } from "/next/ui.js?v=1";
-import { uploadMedia } from "/next/compose.js?v=10";
-import { openIssue } from "/next/issues.js?v=10";
+import { uploadMedia } from "/next/compose.js?v=11";
+import { openIssue } from "/next/issues.js?v=11";
 import { guestTag } from "/next/anon.js?v=1";
 
 const MAX_BYTES = 30 * 1024 * 1024;
@@ -201,9 +201,8 @@ function card(item, categories) {
   node.querySelector(".vx-up").onclick = async (event) => {
     const button = event.currentTarget;
     try {
-      await ensure();
       const on = button.getAttribute("aria-pressed") !== "true";
-      const next = await post("/v2/issues/" + item.id + "/vote", { v: on ? 1 : 0 }, { auth: true });
+      const next = await post("/v2/issues/" + item.id + "/vote", { v: on ? 1 : 0 });
       button.setAttribute("aria-pressed", String(next.my?.vote === 1));
       button.querySelector("b").textContent = next.up || 0;
       if (on) {

@@ -1,5 +1,5 @@
 import { html } from "/next/ui.js?v=1";
-import { get, post, del, scope, mediaUrl, deleteKeys, removeItem } from "/next/api.js?v=10";
+import { get, post, del, scope, mediaUrl, deleteKeys, removeItem } from "/next/api.js?v=11";
 import { esc, empty, skeleton, ago, toast, sheet, closeSheet, source, follow, syncFollows } from "/next/ui.js?v=1";
 import { icon } from "/next/icons.js?v=1";
 import { json, unit as findUnit, districtOf, unitType } from "/next/data.js?v=1";
@@ -500,7 +500,7 @@ export async function vote(id, value) {
   const old = button?.getAttribute("aria-pressed") === "true" ? value : 0;
   if (old === value) value = 0;
   try {
-    const item = await post("/v2/issues/" + id + "/vote", { v: value }, { auth: true });
+    const item = await post("/v2/issues/" + id + "/vote", { v: value });
     updateIssue(item);
     toast("Vote recorded.");
   } catch (error) {
@@ -608,7 +608,7 @@ export function cancelReply() {
 
 export async function commentVote(id, issue) {
   try {
-    await post("/v2/issues/" + issue + "/comments/" + id + "/vote", { v: 1 }, { auth: true });
+    await post("/v2/issues/" + issue + "/comments/" + id + "/vote", { v: 1 });
     await comments(active);
   } catch (error) {
     toast(error.message);

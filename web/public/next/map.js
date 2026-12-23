@@ -1,6 +1,6 @@
 import { html } from "/next/ui.js?v=1";
 import { configured, mock, json, index, districtOf } from "/next/data.js?v=1";
-import { get, scope } from "/next/api.js?v=10";
+import { get, scope } from "/next/api.js?v=11";
 import { toast, esc } from "/next/ui.js?v=1";
 let map,
   manifest,
