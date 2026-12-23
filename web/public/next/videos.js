@@ -1,6 +1,7 @@
 import { get, put, post, mediaUrl, deleteKeys } from "/next/api.js?v=11";
 import { user, ensure } from "/next/auth.js?v=2";
-import { children, json, districtOf } from "/next/data.js?v=1";
+import { children, json, districtOf, unit } from "/next/data.js?v=1";
+import { placeAt, position } from "/next/map.js?v=2";
 import { esc, html, toast } from "/next/ui.js?v=1";
 import { uploadMedia } from "/next/compose.js?v=11";
 import { openIssue } from "/next/issues.js?v=11";
@@ -21,6 +22,9 @@ const STYLES = [
 let tab = "";
 let generation = 0;
 let cleanup = [];
+let loading = 0;
+// Feed search and filters stay while switching between For you and All India.
+const filter = { q: "", cat: "", tag: "" };
 
 export function youtubeId(value) {
   const text = String(value || "").trim();
@@ -31,6 +35,90 @@ export function youtubeId(value) {
 function look(id = "") {
   const hit = STYLES.find(([pattern]) => pattern.test(id));
   return { emoji: hit?.[1] || "📣", color: hit?.[2] || "#b48cff" };
+}
+
+// Extra words people use for each topic (English, Hindi and Hinglish), so topic search finds "paani" or "bijli".
+const ALIASES = {
+  roads: "road sadak sarak gaddha gadda pothole footpath highway bridge pul flyover street",
+  water: "paani pani jal nal tap tanker borewell drinking",
+  sewage: "nali naala nala drain gutter sewer toilet shauchalay waterlogging",
+  waste: "kachra kooda kuda garbage trash dustbin safai cleanliness",
+  electricity: "bijli light power current transformer streetlight",
+  transport: "bus metro auto rickshaw traffic parking jam",
+  railways: "train rail railway station platform",
+  health: "hospital aspatal doctor dawai dawa medicine ambulance clinic",
+  education: "school college teacher padhai shiksha exam",
+  jobs: "naukri rozgar job berozgari unemployment mgnrega salary",
+  environment: "pollution pradushan hawa smoke trees ped noise",
+  agriculture: "kheti kisan kisaan farmer fasal crop mandi",
+  land: "zameen jameen ghar makaan housing property",
+  police: "thana crime chori theft safety",
+  women: "mahila aurat bachche children child",
+  corruption: "bhrashtachar rishwat ghoos bribe scam",
+  welfare: "ration pension yojana scheme",
+  digital: "internet mobile network aadhaar online",
+  courts: "court adalat nyay case",
+  economy: "tax mehngai mehangai inflation bank price",
+  disaster: "baadh flood aag fire bhukamp earthquake cyclone",
+  heritage: "mandir temple tourism monument",
+  animals: "kutta dog cow gaay stray janwar",
+};
+
+function normText(value) {
+  return String(value || "")
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-z0-9\u0900-\u0dff]+/g, " ")
+    .trim();
+}
+
+function near(a, b) {
+  const limit = a.length < 7 ? 1 : 2;
+  if (Math.abs(a.length - b.length) > limit) return false;
+  let prev = Array.from({ length: b.length + 1 }, (_, i) => i);
+  for (let i = 1; i <= a.length; i++) {
+    const cur = [i];
+    for (let j = 1; j <= b.length; j++) cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] !== b[j - 1]));
+    if (Math.min(...cur) > limit) return false;
+    prev = cur;
+  }
+  return prev[b.length] <= limit;
+}
+
+/** Every typed word appears in the text, as part of a word or with a small typo ("rod" finds "roads"). */
+function fuzzy(query, text) {
+  const words = normText(text).split(" ");
+  const all = words.join(" ");
+  return normText(query)
+    .split(" ")
+    .filter(Boolean)
+    .every((q) => all.includes(q) || (q.length >= 3 && words.some((w) => near(q, w) || near(q, w.slice(0, q.length)))));
+}
+
+const topicText = (c) => [c.name, c.id, ALIASES[c.id] || "", ...(c.subs || []).map((s) => s.name)].join(" ");
+const tagSlug = (value) => normText(value).replace(/ /g, "-").slice(0, 30).replace(/-+$/, "");
+const tagLabel = (key) => "#" + key.replace(/^x:/, "");
+
+/** A search box that narrows a set of topic chips as you type. */
+function topicSearch(input, chips, categories, onMiss = null, onEnter = null) {
+  input.onkeydown = (event) => {
+    if (event.key !== "Enter") return;
+    event.preventDefault(); // stay in the form; Enter only picks
+    onEnter?.();
+  };
+  const byId = new Map(categories.map((c) => [c.id, c]));
+  input.oninput = () => {
+    const q = input.value.trim();
+    let shown = 0;
+    for (const chip of chips.querySelectorAll(".vx-chip")) {
+      const c = byId.get(chip.querySelector("input")?.value.replace(/^c:/, ""));
+      const hit = !q || fuzzy(q, c ? topicText(c) : chip.textContent);
+      chip.hidden = !hit;
+      shown += hit;
+    }
+    onMiss?.(q, shown);
+  };
 }
 
 function initials(name = "Citizen") {
@@ -71,13 +159,70 @@ function leave() {
 
 function placePicker(container, onChange = () => {}) {
   const path = [{ id: "IN", name: "India", path: ["IN"] }];
-  container.innerHTML = html`<div class="vx-crumb" aria-live="polite"></div>
+  container.innerHTML = html`<button type="button" class="vx-locate">📍 Use my current location</button>
+    <div class="vx-crumb" aria-live="polite"></div>
     <div class="vx-levels"></div>
     <small class="vx-hint"></small>`;
   const crumb = container.querySelector(".vx-crumb");
   const levels = container.querySelector(".vx-levels");
   const hint = container.querySelector(".vx-hint");
+  const locateButton = container.querySelector(".vx-locate");
   let generation = 0;
+  function levelSelect(parent, options, depth) {
+    const select = document.createElement("select");
+    select.setAttribute("aria-label", "Areas in " + parent.name);
+    select.add(new Option("Everywhere in " + parent.name, ""));
+    for (const area of options) select.add(new Option(area.name, area.id));
+    select.onchange = () => {
+      while (select.nextSibling) select.nextSibling.remove();
+      path.length = depth;
+      if (select.value) {
+        path.push(options[select.selectedIndex - 1]);
+        expand();
+      } else {
+        generation++;
+        hint.textContent = "";
+        show();
+      }
+    };
+    return select;
+  }
+  // Opens every level down to the given place, as if the person had picked each one.
+  async function goTo(ids) {
+    const request = ++generation;
+    levels.replaceChildren();
+    path.length = 1;
+    for (const id of ids.slice(1)) {
+      const parent = path.at(-1);
+      const options = await children(parent.id, parent);
+      if (request !== generation) return;
+      const index = options.findIndex((area) => area.id === id);
+      if (index < 0) break;
+      const select = levelSelect(parent, options, path.length);
+      select.value = id;
+      levels.append(select);
+      path.push(options[index]);
+    }
+    await expand();
+  }
+  locateButton.onclick = async () => {
+    locateButton.disabled = true;
+    locateButton.textContent = "📍 Finding where you are…";
+    try {
+      const p = await position();
+      const found = await placeAt(p.coords.latitude, p.coords.longitude);
+      if (!found) throw Error("No boundary data is available for this location.");
+      const place = await unit(found.id, { district: found.district, id: found.id, name: found.name });
+      await goTo(place.path || ["IN"]);
+      const accuracy = p.coords.accuracy > 100 ? " Accuracy is about " + Math.round(p.coords.accuracy) + " metres, so check it." : "";
+      hint.textContent = (found.note || "") + "Set from your location; your exact position is not sent." + accuracy;
+    } catch (error) {
+      hint.textContent = error.message || "Could not find your location.";
+    } finally {
+      locateButton.disabled = false;
+      locateButton.textContent = "📍 Use my current location";
+    }
+  };
   const show = () => {
     crumb.innerHTML = path.map((p) => html`<span>${esc(p.name)}</span>`).join("<i>›</i>");
     onChange(path.at(-1));
@@ -92,24 +237,7 @@ function placePicker(container, onChange = () => {}) {
       if (request !== generation) return;
       hint.textContent = options.length ? "Go as small as a village or ward, or keep the whole area." : "";
       if (!options.length) return;
-      const select = document.createElement("select");
-      select.setAttribute("aria-label", "Areas in " + parent.name);
-      select.add(new Option("Everywhere in " + parent.name, ""));
-      for (const area of options) select.add(new Option(area.name, area.id));
-      levels.append(select);
-      const depth = path.length;
-      select.onchange = () => {
-        while (select.nextSibling) select.nextSibling.remove();
-        path.length = depth;
-        if (select.value) {
-          path.push(options[select.selectedIndex - 1]);
-          expand();
-        } else {
-          generation++;
-          hint.textContent = "";
-          show();
-        }
-      };
+      levels.append(levelSelect(parent, options, path.length));
     } catch (error) {
       if (request === generation) hint.textContent = "Could not load smaller areas: " + error.message;
     }
@@ -177,7 +305,13 @@ function card(item, categories) {
       <button type="button" class="vx-talk"><span>💬</span><b>${esc(item.comments || 0)}</b> Discuss</button>
       <button type="button" class="vx-share" aria-label="Share"><span>↗</span> Share</button>
     </footer>
-    ${kind === "text" ? "" : kind === "photo" ? html`<p class="vx-text vx-full"><b>${esc(item.title)}</b>${esc(caption(item))}</p>` : !caption(item) ? "" : html`<p class="vx-text">${esc(caption(item))}</p>`}`;
+    ${kind === "text" ? "" : kind === "photo" ? html`<p class="vx-text vx-full"><b>${esc(item.title)}</b>${esc(caption(item))}</p>` : !caption(item) ? "" : html`<p class="vx-text">${esc(caption(item))}</p>`}
+    ${(() => {
+      const own = (item.tags || []).filter((t) => t.startsWith("x:"));
+      return own.length
+        ? html`<div class="vx-tags">${own.map((t) => html`<button type="button" data-tag="${esc(t.slice(2))}">${esc(tagLabel(t))}</button>`).join("")}</div>`
+        : "";
+    })()}`;
   const open = async () => {
     node.querySelector("video")?.pause();
     await openIssue(item.id);
@@ -236,13 +370,15 @@ function caption(item) {
 
 function chips(profile) {
   const labels = profile?.subLabels || {};
-  const subs = (profile?.subs || []).filter((t) => /^(u|c):/.test(t));
+  const own = profile?.placeTopics || {};
+  const subs = (profile?.subs || []).filter((t) => /^(u|c|x):/.test(t));
   return subs
     .map((t) => {
       const name = labels[t] || t.slice(2);
-      return t.startsWith("u:")
-        ? html`<span class="vx-story"><i>📍</i>${esc(name)}</span>`
-        : html`<span class="vx-story topic"><i>${look(t.slice(2)).emoji}</i>${esc(name)}</span>`;
+      if (t.startsWith("u:"))
+        return html`<span class="vx-story"><i>📍</i>${esc(t === "u:IN" ? "India-wide" : name)}${own[t]?.length ? html` <small>· ${own[t].length} ${own[t].length === 1 ? "topic" : "topics"}</small>` : ""}</span>`;
+      if (t.startsWith("x:")) return html`<span class="vx-story topic"><i>#</i>${esc(t.slice(2))}</span>`;
+      return html`<span class="vx-story topic"><i>${look(t.slice(2)).emoji}</i>${esc(name)}</span>`;
     })
     .join("");
 }
@@ -254,6 +390,14 @@ function timeline(root, categories, profile) {
           ${chips(profile)}<button type="button" class="vx-story edit">✏️ Edit</button>
         </div>`
       : ""}
+    <div class="vx-filters" role="search">
+      <input type="search" class="vx-search" placeholder="🔎 Search posts, places, #topics" aria-label="Search posts" value="${esc(filter.q)}" />
+      <div class="vx-topic-pick">
+        <input type="search" class="vx-topic-q" placeholder="Topic…" aria-label="Filter by topic" autocomplete="off" />
+        <div class="vx-suggest" role="listbox" hidden></div>
+      </div>
+    </div>
+    <div class="vx-active" aria-live="polite"></div>
     <div class="vx-feed">${skeletons()}</div>
     <p class="vx-status" role="status"></p>
     <button type="button" class="vx-more" hidden>Load more videos</button>`;
@@ -261,6 +405,81 @@ function timeline(root, categories, profile) {
   const feed = root.querySelector(".vx-feed");
   const more = root.querySelector(".vx-more");
   const status = root.querySelector(".vx-status");
+  const active = root.querySelector(".vx-active");
+  const search = root.querySelector(".vx-search");
+  const topicQ = root.querySelector(".vx-topic-q");
+  const suggest = root.querySelector(".vx-suggest");
+  const filtering = () => !!(filter.q || filter.cat || filter.tag);
+  const restart = () => {
+    cursor = "";
+    first = true;
+    feed.innerHTML = skeletons();
+    drawActive();
+    load();
+  };
+  function drawActive() {
+    const parts = [];
+    const c = categories.find((x) => x.id === filter.cat);
+    if (c) parts.push(html`<button type="button" class="vx-story topic" data-clear="cat"><i>${look(c.id).emoji}</i>${esc(c.name)} <s>×</s></button>`);
+    if (filter.tag) parts.push(html`<button type="button" class="vx-story topic" data-clear="tag"><i>#</i>${esc(filter.tag)} <s>×</s></button>`);
+    active.innerHTML = parts.join("");
+    active.hidden = !parts.length;
+  }
+  active.onclick = (event) => {
+    const which = event.target.closest("[data-clear]")?.dataset.clear;
+    if (!which) return;
+    filter[which] = "";
+    restart();
+  };
+  let typing;
+  search.oninput = () => {
+    clearTimeout(typing);
+    typing = setTimeout(() => {
+      if (filter.q === search.value.trim()) return;
+      filter.q = search.value.trim();
+      restart();
+    }, 450);
+  };
+  const pick = (kind, value) => {
+    filter.cat = kind === "cat" ? value : filter.cat;
+    filter.tag = kind === "tag" ? value : filter.tag;
+    topicQ.value = "";
+    suggest.hidden = true;
+    restart();
+  };
+  topicQ.oninput = () => {
+    const q = topicQ.value.trim();
+    if (!q) {
+      suggest.hidden = true;
+      return;
+    }
+    // Closest first: the topic's own name, then its other words, then near misses.
+    const rank = (c) => (normText(c.name).includes(normText(q)) ? 3 : normText(topicText(c)).includes(normText(q)) ? 2 : fuzzy(q, topicText(c)) ? 1 : 0);
+    const hits = categories.map((c) => [c, rank(c)]).filter(([, r]) => r).sort((x, y) => y[1] - x[1]).slice(0, 6).map(([c]) => c);
+    const slugged = tagSlug(q.replace(/^#/, ""));
+    suggest.innerHTML =
+      hits.map((c) => html`<button type="button" role="option" data-cat="${esc(c.id)}">${look(c.id).emoji} ${esc(c.name)}</button>`).join("") +
+      (slugged ? html`<button type="button" role="option" data-tag="${esc(slugged)}"># ${esc(slugged)} <small>custom topic</small></button>` : "");
+    suggest.hidden = false;
+  };
+  topicQ.onkeydown = (event) => {
+    if (event.key === "Enter") {
+      event.preventDefault();
+      suggest.querySelector("button")?.click();
+    } else if (event.key === "Escape") suggest.hidden = true;
+  };
+  suggest.onclick = (event) => {
+    const b = event.target.closest("button");
+    if (b) pick(b.dataset.cat ? "cat" : "tag", b.dataset.cat || b.dataset.tag);
+  };
+  feed.addEventListener("click", (event) => {
+    const t = event.target.closest("[data-tag]");
+    if (!t) return;
+    event.stopPropagation();
+    pick("tag", t.dataset.tag);
+    root.scrollIntoView({ block: "start" });
+  });
+  drawActive();
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
   let cursor = "";
   let first = true;
@@ -284,14 +503,16 @@ function timeline(root, categories, profile) {
     sentinel.disconnect();
   });
   async function load() {
+    const mine = ++loading;
     more.disabled = true;
     status.textContent = "";
     try {
       const scope = personal ? "" : "&scope=all";
-      const result = await get("/v2/videos?limit=6" + scope + (cursor ? "&cursor=" + encodeURIComponent(cursor) : ""), {
+      const params = ["q", "cat", "tag"].map((k) => (filter[k] ? "&" + k + "=" + encodeURIComponent(filter[k]) : "")).join("");
+      const result = await get("/v2/videos?limit=6" + scope + params + (cursor ? "&cursor=" + encodeURIComponent(cursor) : ""), {
         auth: personal,
       });
-      if (!feed.isConnected) return;
+      if (!feed.isConnected || mine !== loading) return;
       if (first) feed.replaceChildren();
       first = false;
       for (const item of result.items || []) {
@@ -303,7 +524,13 @@ function timeline(root, categories, profile) {
       cursor = result.next || "";
       more.hidden = !cursor;
       if (!feed.childElementCount)
-        feed.innerHTML = html`<div class="vx-empty">
+        feed.innerHTML = filtering()
+          ? html`<div class="vx-empty">
+              <span>🔍</span>
+              <h3>No posts match</h3>
+              <p>Try fewer words, another topic, or clear the filters.</p>
+            </div>`
+          : html`<div class="vx-empty">
           <span>🎬</span>
           <h3>${personal ? "Quiet here… for now" : "Nothing here yet"}</h3>
           <p>${personal
@@ -312,6 +539,7 @@ function timeline(root, categories, profile) {
           <a class="vx-cta" href="#/report-video">➕ Share the first post</a>
         </div>`;
     } catch (error) {
+      if (mine !== loading) return;
       if (first) feed.replaceChildren();
       status.textContent = "Couldn’t load posts: " + error.message;
       more.hidden = false;
@@ -325,30 +553,44 @@ function timeline(root, categories, profile) {
 }
 
 function preferences(root, profile, categories, firstTime = false) {
-  const original = (profile.subs || []).filter((t) => /^(u|c):/.test(t));
-  const areas = new Map(original.filter((t) => t.startsWith("u:")).map((t) => [t, profile.subLabels?.[t] || t.slice(2)]));
+  const original = (profile.subs || []).filter((t) => /^(u|c|x):/.test(t));
+  const labels = profile.subLabels || {};
+  const areas = new Map(original.filter((t) => t.startsWith("u:")).map((t) => [t, labels[t] || t.slice(2)]));
+  const custom = new Set(original.filter((t) => t.startsWith("x:")));
+  // Optional topics for single places; a place without its own set uses the main topics.
+  const own = new Map(Object.entries(profile.placeTopics || {}).map(([k, v]) => [k, new Set(v)]));
+  let editing = "";
+  const chip = (value, name, checked, emoji = "#", color = "#b48cff") =>
+    html`<label class="vx-chip" style="--accent:${color}">
+      <input type="checkbox" value="${esc(value)}" ${checked ? "checked" : ""} />
+      <span>${emoji} ${esc(name)}</span>
+    </label>`;
   root.innerHTML = html`<form class="vx-panel vx-prefs">
     <h3>${firstTime ? "Make this feed yours ✨" : "Your feed"}</h3>
-    <p>Follow any place, from all of India to a single village. A state includes every district, town and village in it.</p>
+    <p>
+      Follow a state, district, town or village: each includes everything inside it. “India” adds only India-wide
+      posts; the All India tab shows everything.
+    </p>
     <fieldset>
       <legend><span>1</span> Places you care about</legend>
       <div class="vx-place"></div>
-      <button type="button" class="vx-add">＋ Follow <b>India</b></button>
+      <button type="button" class="vx-add">＋ Follow <b>India-wide posts</b></button>
       <div class="vx-chosen" aria-live="polite"></div>
     </fieldset>
     <fieldset>
       <legend><span>2</span> What you care about</legend>
-      <div class="vx-topics">
+      <input type="search" class="vx-find" placeholder="🔎 Find a topic: pothole, paani, bijli…" aria-label="Find a topic" autocomplete="off" />
+      <div class="vx-topics vx-main">
         ${categories
           .map((c) => {
             const { emoji, color } = look(c.id);
-            return html`<label class="vx-chip" style="--accent:${color}">
-              <input type="checkbox" value="${esc(c.id)}" ${original.includes("c:" + c.id) ? "checked" : ""} />
-              <span>${emoji} ${esc(c.name)}</span>
-            </label>`;
+            return chip("c:" + c.id, c.name, original.includes("c:" + c.id), emoji, color);
           })
           .join("")}
+        <span class="vx-custom-chips"></span>
       </div>
+      <button type="button" class="vx-own-add" hidden></button>
+      <small class="vx-hint">These topics apply to every place. Tap “All my topics” on a place to pick different ones there.</small>
     </fieldset>
     <p class="vx-error" role="alert"></p>
     <div class="vx-row">
@@ -358,24 +600,97 @@ function preferences(root, profile, categories, firstTime = false) {
   </form>`;
   const add = root.querySelector(".vx-add");
   const current = placePicker(root.querySelector(".vx-place"), (place) => {
-    add.querySelector("b").textContent = place.name;
+    add.querySelector("b").textContent = place.id === "IN" ? "India-wide posts" : place.name;
   });
   const chosen = root.querySelector(".vx-chosen");
+  const main = root.querySelector(".vx-main");
+  const customChips = root.querySelector(".vx-custom-chips");
+  const find = root.querySelector(".vx-find");
+  const ownAdd = root.querySelector(".vx-own-add");
+  const mainTopics = () => [...main.querySelectorAll("input:checked")].map((i) => i.value);
+  const allTopics = () => [...categories.map((c) => ["c:" + c.id, c.name, look(c.id)]), ...[...custom].map((t) => [t, t.slice(2), { emoji: "#", color: "#b48cff" }])];
+
+  function drawCustom() {
+    customChips.innerHTML = [...custom].map((t) => chip(t, t.slice(2), true)).join("");
+  }
+  // Unticking a custom topic forgets it.
+  customChips.onchange = (event) => {
+    if (!event.target.checked) {
+      custom.delete(event.target.value);
+      for (const set of own.values()) set.delete(event.target.value);
+      drawCustom();
+      draw();
+    }
+  };
+  topicSearch(find, main, categories, (q, shown) => {
+    const slug = tagSlug(q.replace(/^#/, ""));
+    const exact = categories.some((c) => normText(c.name) === normText(q));
+    ownAdd.hidden = !slug || exact || custom.has("x:" + slug);
+    ownAdd.innerHTML = html`＋ Follow <b>#${esc(slug)}</b> as your own topic${shown ? "" : html` <small>(no topic matches)</small>`}`;
+    ownAdd.dataset.slug = slug;
+  }, () => {
+    if (!ownAdd.hidden) ownAdd.click();
+  });
+  ownAdd.onclick = () => {
+    custom.add("x:" + ownAdd.dataset.slug);
+    find.value = "";
+    find.oninput();
+    drawCustom();
+    draw();
+  };
+
   function draw() {
     chosen.replaceChildren();
     for (const [key, name] of areas) {
-      const chip = document.createElement("button");
-      chip.type = "button";
-      chip.className = "vx-story";
-      chip.innerHTML = html`<i>📍</i>${esc(name)} <s aria-hidden="true">×</s>`;
-      chip.setAttribute("aria-label", "Unfollow " + name);
-      chip.onclick = () => {
-        areas.delete(key);
+      const set = own.get(key);
+      const row = document.createElement("div");
+      row.className = "vx-placerow";
+      row.innerHTML = html`<span class="vx-story"><i>📍</i>${esc(key === "u:IN" ? "India-wide posts" : name)}</span>
+        <button type="button" class="vx-pt" aria-expanded="${editing === key}">
+          ${set?.size ? esc(set.size + (set.size === 1 ? " topic here" : " topics here")) : "All my topics"} ▾
+        </button>
+        <button type="button" class="vx-x" aria-label="Unfollow ${esc(name)}">×</button>`;
+      row.querySelector(".vx-pt").onclick = () => {
+        editing = editing === key ? "" : key;
         draw();
       };
-      chosen.append(chip);
+      row.querySelector(".vx-x").onclick = () => {
+        areas.delete(key);
+        own.delete(key);
+        if (editing === key) editing = "";
+        draw();
+      };
+      chosen.append(row);
+      if (editing !== key) continue;
+      const panel = document.createElement("div");
+      panel.className = "vx-ptopics";
+      panel.innerHTML = html`<p>Topics for <b>${esc(name)}</b>. Leave all unticked to use your main topics.</p>
+        <input type="search" class="vx-find" placeholder="🔎 Find a topic" aria-label="Find a topic for ${esc(name)}" autocomplete="off" />
+        <div class="vx-topics">${allTopics()
+          .map(([value, label, look]) => chip(value, label, set?.has(value), look.emoji, look.color))
+          .join("")}</div>
+        <div class="vx-row"><button type="button" class="vx-ghost vx-reset">Use all my topics</button><button type="button" class="vx-ghost vx-done">Done</button></div>`;
+      topicSearch(panel.querySelector(".vx-find"), panel.querySelector(".vx-topics"), categories);
+      panel.querySelector(".vx-topics").onchange = () => {
+        const picked = [...panel.querySelectorAll(".vx-topics input:checked")].map((i) => i.value);
+        if (picked.length) own.set(key, new Set(picked));
+        else own.delete(key);
+        const label = row.querySelector(".vx-pt");
+        label.textContent = (picked.length ? picked.length + (picked.length === 1 ? " topic here" : " topics here") : "All my topics") + " ▾";
+      };
+      panel.querySelector(".vx-reset").onclick = () => {
+        own.delete(key);
+        editing = "";
+        draw();
+      };
+      panel.querySelector(".vx-done").onclick = () => {
+        editing = "";
+        draw();
+      };
+      chosen.append(panel);
     }
   }
+  drawCustom();
   draw();
   add.onclick = () => {
     const place = current();
@@ -385,19 +700,30 @@ function preferences(root, profile, categories, firstTime = false) {
   root.querySelector(".vx-ghost")?.addEventListener("click", () => timeline(root, categories, profile));
   root.querySelector("form").onsubmit = async (event) => {
     event.preventDefault();
-    const topics = categories.filter((c) => root.querySelector(`.vx-topics input[value="${CSS.escape(c.id)}"]`).checked);
+    const topics = mainTopics();
     const alert = root.querySelector(".vx-error");
-    if (!areas.size || !topics.length) {
-      alert.textContent = !areas.size ? "Follow at least one place." : "Pick at least one interest.";
+    const covered = [...areas.keys()].every((k) => topics.length || own.get(k)?.size);
+    if (!areas.size || !covered) {
+      alert.textContent = !areas.size ? "Follow at least one place." : "Pick at least one topic.";
       return;
     }
-    const labels = Object.fromEntries([...areas, ...topics.map((c) => ["c:" + c.id, c.name])]);
-    const keep = Object.keys(labels);
+    const names = Object.fromEntries([
+      ...areas,
+      ...categories.map((c) => ["c:" + c.id, c.name]).filter(([k]) => topics.includes(k)),
+      ...[...custom].map((t) => [t, "#" + t.slice(2)]),
+    ]);
+    const keep = [...areas.keys(), ...topics];
+    const placeTopics = Object.fromEntries([...own].filter(([k, v]) => areas.has(k) && v.size).map(([k, v]) => [k, [...v]]));
     event.submitter.disabled = true;
     try {
-      const next = await put("/v2/me/subs", { add: keep, labels, remove: original.filter((t) => !keep.includes(t)) }, { auth: true });
+      const next = await put(
+        "/v2/me/subs",
+        { add: keep, labels: names, remove: original.filter((t) => !keep.includes(t)), placeTopics },
+        { auth: true },
+      );
       tab = "foryou";
-      if (root.isConnected) timeline(root, categories, { ...profile, ...next, subs: next.subs || keep, subLabels: next.subLabels || labels });
+      if (root.isConnected)
+        timeline(root, categories, { ...profile, ...next, subs: next.subs || keep, subLabels: next.subLabels || names, placeTopics: next.placeTopics || placeTopics });
     } catch (error) {
       alert.textContent = error.message;
       event.submitter.disabled = false;
@@ -408,7 +734,11 @@ function preferences(root, profile, categories, firstTime = false) {
 async function feedPage(panel, categories, current) {
   const profile = user() ? await get("/v2/me", { auth: true }).catch(() => null) : null;
   if (!current()) return;
-  const ready = !!profile && ["u:", "c:"].every((prefix) => (profile.subs || []).some((t) => t.startsWith(prefix)));
+  const subs = profile?.subs || [];
+  const ready =
+    !!profile &&
+    subs.some((t) => t.startsWith("u:")) &&
+    (subs.some((t) => /^[cx]:/.test(t)) || Object.values(profile.placeTopics || {}).some((v) => v.length));
   if (!tab) tab = ready ? "foryou" : "all";
   panel.innerHTML = html`<div class="vx">
     ${hero(
@@ -624,6 +954,7 @@ function reportPage(panel, categories) {
         <textarea name="caption" maxlength="4000" rows="4" aria-label="What happened"
           placeholder="What happened, when, and who should fix it?"></textarea>
         <small class="vx-count">0 / 4000</small>
+        <input type="search" class="vx-find" placeholder="🔎 Find a topic: pothole, paani, bijli…" aria-label="Find a topic" autocomplete="off" />
         <div class="vx-topics" role="radiogroup" aria-label="Topic">
           ${categories
             .map((c) => {
@@ -636,6 +967,9 @@ function reportPage(panel, categories) {
             .join("")}
         </div>
         <label class="vx-sub" hidden>Be more specific<select name="sub"></select></label>
+        <label class="vx-tagbox">Your own topics <small>(optional, up to 5)</small>
+          <span class="vx-tagline"><span class="vx-taglist"></span><input name="tagInput" type="text" placeholder="#flyover, #school-bus…" autocomplete="off" /></span>
+        </label>
       </section>
       <div class="vx-submit">
         ${user()
@@ -807,6 +1141,38 @@ function reportPage(panel, categories) {
   form.elements.caption.oninput = () => {
     form.querySelector(".vx-count").textContent = form.elements.caption.value.length + " / 4000";
   };
+  topicSearch(form.querySelector(".vx-find"), form.querySelector(".vx-topics"), categories);
+  const ownTags = [];
+  const tagList = form.querySelector(".vx-taglist");
+  const tagInput = form.elements.tagInput;
+  const drawTags = () => {
+    tagList.innerHTML = ownTags.map((t, i) => html`<button type="button" data-i="${i}" aria-label="Remove #${esc(t)}">#${esc(t)} ×</button>`).join("");
+    tagInput.hidden = ownTags.length >= 5;
+  };
+  const commitTags = () => {
+    for (const part of tagInput.value.split(/[,#]+/)) {
+      const slug = tagSlug(part);
+      if (slug && !ownTags.includes(slug) && ownTags.length < 5) ownTags.push(slug);
+    }
+    tagInput.value = "";
+    drawTags();
+  };
+  tagList.onclick = (event) => {
+    const b = event.target.closest("[data-i]");
+    if (!b) return;
+    ownTags.splice(Number(b.dataset.i), 1);
+    drawTags();
+  };
+  tagInput.onkeydown = (event) => {
+    if (event.key === "Enter" || event.key === ",") {
+      event.preventDefault();
+      commitTags();
+    } else if (event.key === "Backspace" && !tagInput.value && ownTags.length) {
+      ownTags.pop();
+      drawTags();
+    }
+  };
+  tagInput.onblur = commitTags;
 
   form.onsubmit = async (event) => {
     event.preventDefault();
@@ -846,7 +1212,7 @@ function reportPage(panel, categories) {
         type: "news",
         severity: 2,
         geo: {},
-        tags: [],
+        tags: (commitTags(), [...ownTags]),
         post: true,
         asMe: !!form.elements.asMe?.checked,
       };

@@ -406,6 +406,8 @@ button.vx-story { cursor: pointer; }
 .vx-crumb span:last-child { background: var(--glow); color: #fff; }
 .vx-crumb i { font-style: normal; color: #7f8b8d; }
 .vx-levels select { margin-top: 10px; }
+.vx-locate { width: 100%; min-height: 44px; margin-bottom: 12px; border-radius: 14px; border: 1px solid #ffb02066; background: #ffb02014; color: #ffd27a; font: 700 14px var(--font); cursor: pointer; }
+.vx-locate:disabled { opacity: 0.7; cursor: progress; }
 .vx-hint { display: block; color: #8c9799; margin-top: 8px; }
 .vx-add { margin-top: 12px; width: 100%; min-height: 44px; border-radius: 14px; border: 1px dashed #ff4d8d88; background: #ff4d8d12; color: #ffd0e0; font: 700 14px var(--font); cursor: pointer; }
 .vx-topics { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -678,3 +680,40 @@ button.vx-story { cursor: pointer; }
 .guest-note { display: block !important; }
 .vx-link,
 .guest-note .text-button { background: none; border: 0; padding: 0; color: var(--amber, #ffb020); font: 700 13px var(--font); cursor: pointer; text-decoration: underline; }
+
+/* Search, filters and topics */
+.vx input[type="search"].vx-search,
+.vx input[type="search"].vx-topic-q,
+.vx input[type="search"].vx-find,
+.vx .vx-tagline {
+  display: block; width: 100%; padding: 11px 14px; border-radius: 14px; border: 1px solid #ffffff20;
+  background: #0f1214; color: var(--white); font: 15px var(--font);
+}
+.vx input[type="search"]:focus, .vx .vx-tagline:focus-within { outline: none; border-color: var(--pink); box-shadow: 0 0 0 4px #ff4d8d2a; }
+.vx-filters { display: grid; grid-template-columns: 1fr minmax(120px, 34%); gap: 8px; margin: 4px 0 10px; }
+.vx-topic-pick { position: relative; }
+.vx-suggest { position: absolute; z-index: 5; top: calc(100% + 6px); right: 0; min-width: 100%; width: max-content; max-width: 280px;
+  background: #15191c; border: 1px solid #ffffff26; border-radius: 14px; padding: 6px; box-shadow: 0 12px 30px #0008; }
+.vx-suggest button { display: block; width: 100%; text-align: left; padding: 9px 10px; border: 0; border-radius: 10px; background: none; color: var(--white); font: 14px var(--font); cursor: pointer; }
+.vx-suggest button:hover, .vx-suggest button:focus { background: #ffffff12; outline: none; }
+.vx-suggest small { color: #8c9799; }
+.vx-active { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+.vx-active[hidden] { display: none; }
+.vx-tags { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 16px 14px; }
+.vx-tags button, .vx-taglist button { border: 0; border-radius: 999px; padding: 4px 10px; background: #8b5cf622; color: #d9c8ff; font: 600 13px var(--font); cursor: pointer; }
+.vx .vx-find { margin: 10px 0; }
+.vx-own-add { margin-top: 10px; width: 100%; min-height: 42px; border-radius: 14px; border: 1px dashed #8b5cf688; background: #8b5cf614; color: #e2d6ff; font: 600 14px var(--font); cursor: pointer; }
+.vx-custom-chips { display: contents; }
+.vx-placerow { display: flex; align-items: center; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
+.vx-pt { border: 1px solid #ffffff26; background: #ffffff0c; color: #cfd6d8; border-radius: 999px; padding: 6px 12px; font: 600 13px var(--font); cursor: pointer; }
+.vx-pt[aria-expanded="true"] { border-color: var(--pink); color: #fff; }
+.vx-x { margin-left: auto; width: 32px; height: 32px; border-radius: 50%; border: 0; background: #ffffff10; color: #cfd6d8; font-size: 18px; cursor: pointer; }
+.vx-ptopics { margin: 8px 0 4px; padding: 12px; border-radius: 16px; background: #ffffff08; border: 1px solid #ffffff18; }
+.vx-ptopics p { margin: 0 0 4px; color: #b9c2c4; }
+.vx-tagbox { display: block; margin-top: 14px; }
+.vx-tagbox small { color: #8c9799; font-weight: 400; }
+.vx .vx-tagline { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 8px; padding: 8px 10px; }
+.vx .vx-tagline input { flex: 1; min-width: 120px; border: 0; background: none; color: var(--white); font: 15px var(--font); outline: none; padding: 4px; }
+.vx-chip[hidden] { display: none; }
+.vx-chosen:has(.vx-placerow) { display: block; }
+.vx-placerow, .vx-ptopics { width: 100%; box-sizing: border-box; }

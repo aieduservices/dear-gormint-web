@@ -64,6 +64,7 @@ export async function request(path, { method = "GET", body = {}, headers = {} } 
       .filter((tag) => !(body.remove || []).includes(tag))
       .slice(0, 60);
     Object.assign(me.subLabels, body.labels || {});
+    if (body.placeTopics) me.placeTopics = body.placeTopics;
     return me;
   }
   if (route === "/v2/ai/brief")

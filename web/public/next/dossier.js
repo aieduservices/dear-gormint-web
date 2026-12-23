@@ -390,7 +390,7 @@ async function people(u, root) {
         let acs = data.acs || [];
         if (u.lat && u.lon && ["G", "V", "W"].includes(u.id[0])) {
           try {
-            const { constituencyAt } = await import("/next/map.js?v=1");
+            const { constituencyAt } = await import("/next/map.js?v=2");
             const q = await constituencyAt(u.lat, u.lon);
             if (q.ac) acs = acs.filter((x) => x[0] === q.ac);
             if (q.pc && !acs.some((x) => x[2] === q.pc)) acs.push([q.ac || "", "", q.pc]);

@@ -5,7 +5,7 @@ import { ensure, user } from "/next/auth.js?v=2";
 import { asMeSwitch } from "/next/anon.js?v=1";
 import { sheet, closeSheet, esc, toast, empty } from "/next/ui.js?v=1";
 import { icon } from "/next/icons.js?v=1";
-import { picking, subscribe } from "/next/map.js?v=1";
+import { picking, subscribe } from "/next/map.js?v=2";
 let step = 1,
   form = { text: "", title: "", cat: "", sub: "", type: "problem", severity: 2, geo: {}, media: [] },
   place,
