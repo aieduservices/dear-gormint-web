@@ -176,7 +176,7 @@ function card(item, categories) {
       <button type="button" class="vx-talk"><span>💬</span><b>${esc(item.comments || 0)}</b> Discuss</button>
       <button type="button" class="vx-share" aria-label="Share"><span>↗</span> Share</button>
     </footer>
-    ${kind === "text" ? "" : kind === "photo" ? html`<p class="vx-text vx-full"><b>${esc(item.title)}</b>${esc(caption(item) ? "\n" + caption(item) : "")}</p>` : !caption(item) ? "" : html`<p class="vx-text">${esc(caption(item))}</p>`}`;
+    ${kind === "text" ? "" : kind === "photo" ? html`<p class="vx-text vx-full"><b>${esc(item.title)}</b>${esc(caption(item))}</p>` : !caption(item) ? "" : html`<p class="vx-text">${esc(caption(item))}</p>`}`;
   const open = async () => {
     node.querySelector("video")?.pause();
     await openIssue(item.id);
