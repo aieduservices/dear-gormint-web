@@ -647,3 +647,7 @@ button.vx-story { cursor: pointer; }
 .as-me small { color: #9aa6a8; font-weight: 400; font-size: 12px; line-height: 1.35; }
 .as-me { color: #e2e8e2; font-size: 13px; flex-wrap: wrap; }
 .as-me small { flex-basis: 100%; margin-left: 58px; margin-top: -6px; }
+
+/* Android app: its own top bar replaces the site header */
+.in-app body > header.top { display: none; }
+.in-app .workspace { height: 100%; }

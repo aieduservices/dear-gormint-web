@@ -177,7 +177,7 @@ function card(item, categories) {
       <button type="button" class="vx-talk"><span>💬</span><b>${esc(item.comments || 0)}</b> Discuss</button>
       <button type="button" class="vx-share" aria-label="Share"><span>↗</span> Share</button>
     </footer>
-    ${kind === "text" || item.text.trim() === (item.title || "").trim() ? "" : html`<p class="vx-text">${esc(item.text)}</p>`}`;
+    ${kind === "text" || !caption(item) ? "" : html`<p class="vx-text">${esc(caption(item))}</p>`}`;
   const open = async () => {
     node.querySelector("video")?.pause();
     await openIssue(item.id);
@@ -226,6 +226,13 @@ function card(item, categories) {
     } catch {}
   };
   return node;
+}
+
+/** The caption without its first line when that line is already shown as the title. */
+function caption(item) {
+  const text = (item.text || "").trim();
+  const [first, ...rest] = text.split("\n");
+  return first.trim() === (item.title || "").trim() ? rest.join("\n").trim() : text;
 }
 
 function chips(profile) {
