@@ -1,4 +1,6 @@
 (() => {
+  // Inside the Dear Government / Dear Gormint app the page is already in the app, so hide "Get the app".
+  if (/DearGormintApp/.test(navigator.userAgent)) document.documentElement.classList.add("in-app");
   const API = window.DG.API;
   const SEV_COL = { MINOR: "#e8710a", MAJOR: "#d93025", SEVERE: "#8e24aa" };
   const STATUS_COL = { stale: "#9aa0a6", fixed: "#1e8e3e" };
