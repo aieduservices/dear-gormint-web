@@ -35,6 +35,7 @@ import {
 } from "/next/issues.js?v=1";
 import { compose, next, back, category, setPoint } from "/next/compose.js?v=1";
 import { feed, toggle, manage } from "/next/feed.js?v=1";
+import { videos } from "/next/videos.js?v=1";
 import { ask } from "/next/ask.js?v=1";
 let selected = { id: "IN", name: "India", path: ["IN"] },
   idx,
@@ -55,6 +56,13 @@ function route() {
     return;
   }
   closeSheet();
+  const videoMode = h === "/videos" || h === "/report-video";
+  document.body.classList.toggle("video-mode", videoMode);
+  if (videoMode) {
+    setNav("feed");
+    videos(h === "/report-video");
+    return;
+  }
   if (h === "/feed") {
     if (innerWidth <= 760) document.querySelector(".dossier").classList.add("snap");
     feed();
@@ -376,6 +384,7 @@ document.querySelector("#sheet-backdrop").onclick = () => {
 window.addEventListener("hashchange", route);
 window.addEventListener("nx-auth", () => {
   accountLabel();
+  if (location.hash === "#/videos") videos(false);
   if (user())
     get("/v2/me", { auth: true })
       .then((profile) => syncFollows(profile.subs || [], profile.subLabels || {}))

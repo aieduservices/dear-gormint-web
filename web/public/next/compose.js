@@ -439,24 +439,30 @@ async function prepare(list, kind) {
           continue;
         }
       }
-      const m = await post(
-        "/v2/media",
-        { kind, type: kind === "photo" ? "image/jpeg" : f.type, size: out.size },
-        { auth: true },
-      );
-      const r = await fetch(m.put, {
-        method: "PUT",
-        headers: { "x-ms-blob-type": "BlockBlob", "Content-Type": kind === "photo" ? "image/jpeg" : f.type },
-        body: out,
-      });
-      if (!r.ok) throw Error("Could not upload media.");
-      await post("/v2/media/" + m.id + "/done", {}, { auth: true });
-      form.media.push(m.id);
+      form.media.push(await uploadMedia(out, kind));
       files.push(f.name);
       const e = document.querySelector("#file-list");
       if (e) e.textContent = files.join(", ");
     } catch (x) {
       toast(x.message);
     }
+
   }
+}
+
+export async function uploadMedia(file, kind, onProgress) {
+  const type = kind === "photo" ? "image/jpeg" : file.type;
+  const media = await post("/v2/media", { kind, type, size: file.size }, { auth: true });
+  await new Promise((resolve, reject) => {
+    const request = new XMLHttpRequest();
+    request.open("PUT", media.put);
+    request.setRequestHeader("x-ms-blob-type", "BlockBlob");
+    request.setRequestHeader("Content-Type", type);
+    request.upload.onprogress = (event) => event.lengthComputable && onProgress?.(event.loaded / event.total);
+    request.onload = () => (request.status < 300 ? resolve() : reject(Error("Could not upload media.")));
+    request.onerror = () => reject(Error("Could not upload media. Check your connection."));
+    request.send(file);
+  });
+  await post("/v2/media/" + media.id + "/done", {}, { auth: true });
+  return media.id;
 }

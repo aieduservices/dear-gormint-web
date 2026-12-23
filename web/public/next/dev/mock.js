@@ -3,6 +3,7 @@ import { user } from "/next/auth.js?v=1";
 
 let sequence = 1003;
 const saved = new Map();
+const kinds = new Map();
 const me = {
   uid: "sample-user",
   handle: "sample-person",
@@ -89,7 +90,7 @@ export async function request(path, { method = "GET", body = {} } = {}) {
     return { open: 2, closed: 0, byCat: { water: { open: 1, closed: 0 }, electricity: { open: 1, closed: 0 } } };
   if (route === "/v2/map") return { children: {} };
   if (route === "/v1/potholes") return { items: [] };
-  if (route === "/v2/feed" || route === "/v2/issues") {
+  if (route === "/v2/feed" || route === "/v2/issues" || route === "/v2/videos") {
     if (method === "POST") {
       const value = {
         ...issues[0],
@@ -104,12 +105,13 @@ export async function request(path, { method = "GET", body = {} } = {}) {
         score: 0,
         comments: 0,
         author: { handle: me.handle, name: me.name },
-        media: (body.media || []).map((id) => ({ id, kind: "photo", url: "/v2/media/" + id })),
+        media: (body.media || []).map((id) => ({ id, kind: kinds.get(id), url: "/v2/media/" + id })),
       };
       saved.set(value.id, value);
       return normalize(value);
     }
     let list = [...saved.values(), ...issues];
+    if (route === "/v2/videos") list = list.filter(item => item.youtube || item.media?.some(m => m.kind === "video"));
     if (params.get("unit") && params.get("unit") !== "IN") {
       const id = params.get("unit");
       if (new URLSearchParams(location.search).get("real") === "1") {
@@ -140,7 +142,8 @@ export async function request(path, { method = "GET", body = {} } = {}) {
         const parent = comments.find((item) => item.id === body.parent);
         comments.push({
           id: "C" + Date.now(),
-          parent: parent?.parent || body.parent,
+          parent: body.parent,
+          depth: parent ? (parent.depth || 0) + 1 : 0,
           text: body.text,
           author: { handle: me.handle, name: me.name },
           at: Date.now(),
@@ -178,7 +181,11 @@ export async function request(path, { method = "GET", body = {} } = {}) {
     return normalize(value);
   }
   if (route.startsWith("/v2/media/")) return { url: location.origin + "/next/dev/sample.png" };
-  if (route === "/v2/media") return { id: "M" + Date.now(), put: location.origin + "/next/dev/upload" };
+  if (route === "/v2/media") {
+    const id = "M" + Date.now();
+    kinds.set(id, body.kind);
+    return { id, put: location.origin + "/next/dev/upload" };
+  }
   if (route.endsWith("/done")) return {};
   return {};
 }

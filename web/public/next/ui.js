@@ -77,6 +77,7 @@ export function closeSheet() {
   const e = document.querySelector("#sheet"),
     b = document.querySelector("#sheet-backdrop");
   if (e.hidden) return;
+  e.querySelectorAll("video").forEach((video) => video.pause());
   e.hidden = true;
   b.hidden = true;
   document.body.classList.remove("sheet-open");
