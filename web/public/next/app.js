@@ -35,7 +35,7 @@ import {
 } from "/next/issues.js?v=6";
 import { compose, next, back, category, setPoint } from "/next/compose.js?v=6";
 import { toggle, manage } from "/next/feed.js?v=1";
-import { videos } from "/next/videos.js?v=6";
+import { videos } from "/next/videos.js?v=7";
 import { ask } from "/next/ask.js?v=1";
 let selected = { id: "IN", name: "India", path: ["IN"] },
   idx,
@@ -46,6 +46,8 @@ let selected = { id: "IN", name: "India", path: ["IN"] },
   featureNames = {},
   pendingCategory = "";
 const isLocal = () => ["localhost", "127.0.0.1"].includes(location.hostname);
+// Inside the Android app the app's own top bar replaces this header, so the page shows only its content.
+if (/DearGormintApp/.test(navigator.userAgent)) document.documentElement.classList.add("in-app");
 const q = document.querySelector("#search");
 function route() {
   const h = location.hash.slice(1);
