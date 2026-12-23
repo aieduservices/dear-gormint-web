@@ -1,6 +1,6 @@
 import { html } from "/next/ui.js?v=1";
 import { json, unit, levelName, districtOf, unitType } from "/next/data.js?v=1";
-import { post, get, below, scope, deleteKeys } from "/next/api.js?v=10";
+import { post, get, below, scope, deleteKeys } from "/next/api.js?v=11";
 import { ensure, user } from "/next/auth.js?v=1";
 import { asMeSwitch } from "/next/anon.js?v=1";
 import { sheet, closeSheet, esc, toast, empty } from "/next/ui.js?v=1";
