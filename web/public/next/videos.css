@@ -651,3 +651,11 @@ button.vx-story { cursor: pointer; }
 /* Android app: its own top bar replaces the site header */
 .in-app body > header.top { display: none; }
 .in-app .workspace { height: 100%; }
+
+/* Photo posts show the whole picture, with the words below it */
+.vx-card.vx-k-photo .vx-media { aspect-ratio: auto; max-height: 75dvh; }
+.vx-card.vx-k-photo .vx-media::after { display: none; }
+.vx-card.vx-k-photo .vx-media img { height: auto; max-height: 75dvh; object-fit: contain; }
+.vx-card.vx-k-photo .vx-media:hover img { transform: none; }
+.vx-text.vx-full { white-space: pre-line; -webkit-line-clamp: 4; }
+.vx-text.vx-full b { display: block; margin-bottom: 4px; }

@@ -157,8 +157,7 @@ function card(item, categories) {
       <span class="vx-source-tag">● Video</span><span class="vx-play" aria-hidden="true"></span>
       <span class="vx-title">${esc(item.title)}</span>`,
     photo: html`<img src="${esc(mediaUrl(photos[0]?.url))}" alt="${esc(item.title)}" loading="lazy" />
-      ${photos.length > 1 ? html`<span class="vx-source-tag">1 / ${photos.length}</span>` : ""}
-      <span class="vx-title">${esc(item.title)}</span>`,
+      ${photos.length > 1 ? html`<span class="vx-source-tag">1 / ${photos.length}</span>` : ""}`,
     text: html`<span class="vx-quote">${esc(item.text.length > 280 ? item.text.slice(0, 277) + "…" : item.text)}</span>`,
   }[kind];
   node.innerHTML = html`<header class="vx-head">
@@ -177,7 +176,7 @@ function card(item, categories) {
       <button type="button" class="vx-talk"><span>💬</span><b>${esc(item.comments || 0)}</b> Discuss</button>
       <button type="button" class="vx-share" aria-label="Share"><span>↗</span> Share</button>
     </footer>
-    ${kind === "text" || !caption(item) ? "" : html`<p class="vx-text">${esc(caption(item))}</p>`}`;
+    ${kind === "text" ? "" : kind === "photo" ? html`<p class="vx-text vx-full"><b>${esc(item.title)}</b>${esc(caption(item) ? "\n" + caption(item) : "")}</p>` : !caption(item) ? "" : html`<p class="vx-text">${esc(caption(item))}</p>`}`;
   const open = async () => {
     node.querySelector("video")?.pause();
     await openIssue(item.id);
