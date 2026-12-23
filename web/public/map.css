@@ -149,3 +149,6 @@ body:not(.embed) .reportbtn{display:block}
 @media(max-width:380px){.filters{gap:4px}.filters button,.maptoggle{font-size:11.5px;padding:8px 9px}}
 
 .in-app .cta{display:none}
+/* Donations are not offered inside the Android app (Google Play rules). */
+.don{color:#ff6b8b;font-weight:600}
+.in-app .don{display:none}
