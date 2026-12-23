@@ -15,7 +15,7 @@ import {
   user,
   ensure,
 } from "/next/auth.js?v=2";
-import { init, select, subscribe, zoom, reset, setView, setMeasure, locate, potholes } from "/next/map.js?v=1";
+import { init, select, subscribe, zoom, reset, setView, setMeasure, locate, potholes } from "/next/map.js?v=2";
 import {
   openIssue,
   vote,
@@ -35,7 +35,7 @@ import {
 } from "/next/issues.js?v=11";
 import { compose, next, back, category, setPoint } from "/next/compose.js?v=11";
 import { toggle, manage } from "/next/feed.js?v=1";
-import { videos } from "/next/videos.js?v=11";
+import { videos } from "/next/videos.js?v=12";
 import { ask } from "/next/ask.js?v=1";
 let selected = { id: "IN", name: "India", path: ["IN"] },
   idx,

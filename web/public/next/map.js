@@ -958,59 +958,78 @@ export async function constituencyAt(lat, lon) {
     a = await tile("ac", lat, lon).catch(() => null);
   return { pc: p ? featureId("pc", p) : "", ac: a ? featureId("ac", a) : "" };
 }
+/** The smallest local unit (ward, village, panchayat or block) at a point, worked out in the browser. */
+export async function placeAt(lat, lon) {
+  if (!manifest) manifest = await json("tiles.json").catch(() => null);
+  const districtFeature = await tile("districts", lat, lon).catch(() => null);
+  const districtHint = districtFeature?.dist_lgd ? "D" + districtFeature.dist_lgd : "";
+  const data = districtHint ? await json("d/" + districtHint + ".json").catch(() => null) : null;
+  const known = new Map((data?.units || []).map((row) => [row[0], row[1]]));
+  const at = async (layer) => {
+    const f = manifest?.[layer] ? await tile(layer, lat, lon).catch(() => null) : null;
+    const id = f ? featureId(layer, f) : "";
+    // A city can span districts (Mumbai): its wards are listed under one of them.
+    if (f?.did && f.did !== districtHint) {
+      const other = await json("d/" + f.did + ".json").catch(() => null);
+      const row = other?.units.find((unit) => unit[0] === id);
+      if (row) return { id, name: row[1], district: f.did };
+    }
+    return known.has(id) ? { id, name: known.get(id) } : null;
+  };
+  // City: the ward. Countryside: the village inside its panchayat. Old village outlines inside cities are ignored.
+  const panchayat = await at("panchayats");
+  const place =
+    (await at("wards")) || (panchayat && ((await at("villages")) || panchayat)) || (await at("subdistricts"));
+  if (!place && !known.size) return null;
+  const unmapped = (data?.units || []).some((row) => row[5]?.wardsNotMapped);
+  return {
+    district: districtHint,
+    ...(place || { id: districtHint, name: data.name }),
+    note:
+      unmapped && /^[TU]/.test(place?.id || "")
+        ? "Ward boundaries for this city are not in open data yet, so this is the smallest area we can show. "
+        : "",
+  };
+}
+
+/** The phone's or browser's position, as a promise. */
+export function position() {
+  return new Promise((resolve, reject) => {
+    if (!navigator.geolocation) return reject(Error("Location is not available in this browser."));
+    navigator.geolocation.getCurrentPosition(resolve, () => reject(Error("Location permission was not given.")), {
+      enableHighAccuracy: true,
+      timeout: 20000,
+      maximumAge: 60000,
+    });
+  });
+}
+
 export async function locate() {
   if (!navigator.geolocation) {
     toast("Location is not available in this browser.");
     return;
   }
   toast("Finding your smallest local unit…");
-  navigator.geolocation.getCurrentPosition(
-    async (p) => {
-      const lat = p.coords.latitude,
-        lon = p.coords.longitude;
-      if (p.coords.accuracy > 100) toast("Location accuracy is about " + Math.round(p.coords.accuracy) + " metres.");
-      try {
-        const districtFeature = await tile("districts", lat, lon).catch(() => null);
-        const districtHint = districtFeature?.dist_lgd ? "D" + districtFeature.dist_lgd : "";
-        const data = districtHint ? await json("d/" + districtHint + ".json").catch(() => null) : null;
-        const known = new Map((data?.units || []).map((row) => [row[0], row[1]]));
-        const at = async (layer) => {
-          const f = manifest?.[layer] ? await tile(layer, lat, lon).catch(() => null) : null;
-          const id = f ? featureId(layer, f) : "";
-          // A city can span districts (Mumbai): its wards are listed under one of them.
-          if (f?.did && f.did !== districtHint) {
-            const other = await json("d/" + f.did + ".json").catch(() => null);
-            const row = other?.units.find((unit) => unit[0] === id);
-            if (row) return { id, name: row[1], district: f.did };
-          }
-          return known.has(id) ? { id, name: known.get(id) } : null;
-        };
-        // City: the ward. Countryside: the village inside its panchayat. Old village outlines inside cities are ignored.
-        const panchayat = await at("panchayats");
-        const place =
-          (await at("wards")) || (panchayat && ((await at("villages")) || panchayat)) || (await at("subdistricts"));
-        if (place || known.size) {
-          const unmapped = (data?.units || []).some((row) => row[5]?.wardsNotMapped);
-          emit("located", {
-            district: districtHint,
-            ...(place || { id: districtHint, name: data.name }),
-            lat,
-            lon,
-            accuracy: p.coords.accuracy,
-            note:
-              unmapped && /^[TU]/.test(place?.id || "")
-                ? "Ward boundaries for this city are not in open data yet, so this is the smallest area we can show. "
-                : "",
-          });
-          return;
-        }
-        toast("No boundary data is available for this location.");
-      } catch {
-        toast("Could not read boundary data for this location.");
-      }
-    },
-    () => toast("Location permission was not given."),
-  );
+  let p;
+  try {
+    p = await position();
+  } catch (error) {
+    toast(error.message);
+    return;
+  }
+  const lat = p.coords.latitude,
+    lon = p.coords.longitude;
+  if (p.coords.accuracy > 100) toast("Location accuracy is about " + Math.round(p.coords.accuracy) + " metres.");
+  try {
+    const found = await placeAt(lat, lon);
+    if (found) {
+      emit("located", { ...found, lat, lon, accuracy: p.coords.accuracy });
+      return;
+    }
+    toast("No boundary data is available for this location.");
+  } catch {
+    toast("Could not read boundary data for this location.");
+  }
 }
 export async function potholes(on) {
   if (!on) {

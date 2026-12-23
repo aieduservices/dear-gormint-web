@@ -5,7 +5,7 @@ import { icon } from "/next/icons.js?v=1";
 import { json, unit as findUnit, districtOf, unitType } from "/next/data.js?v=1";
 import { user } from "/next/auth.js?v=2";
 import { asMeSwitch, guestTag } from "/next/anon.js?v=1";
-import { showGeo } from "/next/map.js?v=1";
+import { showGeo } from "/next/map.js?v=2";
 
 let active;
 let myHandle;
