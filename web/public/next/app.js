@@ -34,7 +34,7 @@ import {
   toggleTopics,
 } from "/next/issues.js?v=1";
 import { compose, next, back, category, setPoint } from "/next/compose.js?v=1";
-import { feed, toggle, manage } from "/next/feed.js?v=1";
+import { toggle, manage } from "/next/feed.js?v=1";
 import { videos } from "/next/videos.js?v=1";
 import { ask } from "/next/ask.js?v=1";
 let selected = { id: "IN", name: "India", path: ["IN"] },
@@ -56,17 +56,17 @@ function route() {
     return;
   }
   closeSheet();
+  if (h === "/feed") {
+    // My feed is the video feed; keep old links working.
+    location.replace("#/videos");
+    return;
+  }
   const videoMode = h === "/videos" || h === "/report-video";
-  // Feeds are full pages: the map stays hidden until the reader goes back to Explore.
-  document.body.classList.toggle("video-mode", videoMode || h === "/feed");
+  // The video pages are full pages: the map stays hidden until the reader goes back to Explore.
+  document.body.classList.toggle("video-mode", videoMode);
   if (videoMode) {
     setNav("feed");
     videos(h === "/report-video");
-    return;
-  }
-  if (h === "/feed") {
-    feed();
-    setNav("feed");
     return;
   }
   setNav("explore");
@@ -247,7 +247,7 @@ const actions = {
     location.hash = "";
     if (!location.hash) navigate("IN");
   },
-  feed: () => (location.hash = "#/feed"),
+  feed: () => (location.hash = "#/videos"),
   auth: () => auth(),
   "auth-signup": () => auth("signup"),
   "auth-reset": () => auth("reset"),
