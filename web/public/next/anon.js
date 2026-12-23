@@ -1,5 +1,5 @@
 import { html, esc } from "/next/ui.js?v=1";
-import { user } from "/next/auth.js?v=1";
+import { user } from "/next/auth.js?v=2";
 
 /**
  * The "Post as me" / "Comment as me" switch, off by default. Without sign-in there is no name to show,

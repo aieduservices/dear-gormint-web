@@ -44,6 +44,8 @@ function firebaseError(code) {
     CREDENTIAL_TOO_OLD_LOGIN_AGAIN: "Sign in again to confirm this change.",
     USER_DISABLED: "This account is disabled.",
     TOO_MANY_ATTEMPTS_TRY_LATER: "Too many attempts. Try again later.",
+    INVALID_IDP_RESPONSE: "Google sign-in did not complete. Try again.",
+    OPERATION_NOT_ALLOWED: "Google sign-in is not available yet.",
   };
   return errors[code] || "Could not complete this request. Try again.";
 }
@@ -125,6 +127,145 @@ export function ensure() {
 const sendVerification = (idToken) =>
   firebase("sendOobCode", { requestType: "VERIFY_EMAIL", idToken, continueUrl: "https://deargormint.com/next" });
 
+// Google sign-in. The client ID comes from the Firebase project itself, so the button appears as soon as
+// the Google provider is switched on there, with nothing else to deploy.
+const SDK = "https://www.gstatic.com/firebasejs/13.5.1/";
+let googleClient = null;
+let sdk = null;
+
+// Firebase only accepts its own domain here (deargormint.com is served by another Hosting project).
+const authHandler = () => `https://${configured("AUTH_DOMAIN") || location.host}/__/auth/handler`;
+
+export function googleClientId() {
+  if (mock()) return Promise.resolve("mock-client.apps.googleusercontent.com");
+  if (!googleClient) {
+    googleClient = firebase("createAuthUri", { providerId: "google.com", continueUri: authHandler() })
+      .then((data) => new URL(data.authUri).searchParams.get("client_id") || "")
+      .catch(() => "");
+  }
+  return googleClient;
+}
+
+// Inside the Android app, Google refuses sign-in pages in a WebView, so the app signs in natively and hands
+// the page a Google ID token. The bridge exists only on deargormint.com pages.
+function appBridge() {
+  const bridge = window.DearGormintApp;
+  return bridge && typeof bridge.postMessage === "function" ? bridge : null;
+}
+
+const inApp = () => /DearGormintApp/.test(navigator.userAgent);
+
+function appGoogleToken(clientId) {
+  const bridge = appBridge();
+  return new Promise((resolve, reject) => {
+    bridge.onmessage = (event) => {
+      bridge.onmessage = null;
+      let reply = {};
+      try {
+        reply = JSON.parse(event.data);
+      } catch {}
+      if (reply.idToken) resolve(reply.idToken);
+      else reject(Object.assign(Error(reply.error || "Google sign-in was cancelled."), { quiet: reply.cancelled }));
+    };
+    bridge.postMessage(JSON.stringify({ type: "google-sign-in", clientId }));
+  });
+}
+
+function loadSdk() {
+  if (!sdk) {
+    sdk = Promise.all([import(SDK + "firebase-app.js"), import(SDK + "firebase-auth.js")]).then(([app, mod]) => {
+      const instance = app.initializeApp(
+        { apiKey: configured("KEY"), authDomain: configured("AUTH_DOMAIN") },
+        "nx-google",
+      );
+      // Tokens live in our own storage (nx-auth), not in a second copy kept by the SDK.
+      const auth = mod.initializeAuth(instance, {
+        persistence: mod.inMemoryPersistence,
+        popupRedirectResolver: mod.browserPopupRedirectResolver,
+      });
+      return { auth, mod };
+    });
+    sdk.catch(() => (sdk = null));
+  }
+  return sdk;
+}
+
+async function webGoogle() {
+  const { auth, mod } = await loadSdk();
+  const provider = new mod.GoogleAuthProvider();
+  provider.setCustomParameters({ prompt: "select_account" });
+  const { user: account } = await mod.signInWithPopup(auth, provider);
+  const result = await account.getIdTokenResult();
+  const data = {
+    idToken: result.token,
+    refreshToken: account.refreshToken,
+    expiresIn: String(Math.max(60, Math.floor((Date.parse(result.expirationTime) - Date.now()) / 1000))),
+    localId: account.uid,
+    email: account.email,
+    displayName: account.displayName,
+  };
+  await mod.signOut(auth).catch(() => {});
+  return data;
+}
+
+async function google() {
+  if (mock()) return firebase("signInWithIdp", { email: "google@example.test" });
+  const clientId = await googleClientId();
+  if (!clientId) throw Error("Google sign-in is not available yet.");
+  if (!appBridge()) return webGoogle();
+  const idToken = await appGoogleToken(clientId);
+  const data = await firebase("signInWithIdp", {
+    postBody: "id_token=" + encodeURIComponent(idToken) + "&providerId=google.com",
+    requestUri: authHandler(),
+    returnSecureToken: true,
+  });
+  if (data.needConfirmation) throw Error("This email already has a password account. Sign in with your password.");
+  return data;
+}
+
+async function signedIn(data, message) {
+  save({ ...data, expires: Date.now() + Number(data.expiresIn || 3600) * 1000 });
+  toast(message);
+  const waiting = pending.splice(0);
+  closeSheet();
+  if (sessionStorage.getItem("nx-delete-pending") === "1") {
+    await firebase("delete", { idToken: await token() });
+    sessionStorage.removeItem("nx-delete-pending");
+    signout();
+  }
+  if (location.hash.startsWith("#/i/")) window.dispatchEvent(new HashChangeEvent("hashchange"));
+  for (const resolve of waiting) resolve(user());
+}
+
+const GOOGLE_G = `<svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34.1 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34.1 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>`;
+
+function showGoogle() {
+  const slot = document.querySelector("#google-slot");
+  if (!slot) return;
+  // In an older app without the native bridge a popup cannot work, so offer email only.
+  if (inApp() && !appBridge() && !mock()) return;
+  googleClientId().then((clientId) => {
+    if (!clientId || !slot.isConnected) return;
+    if (!appBridge() && !mock()) loadSdk().catch(() => {}); // popups must open straight from the tap, so load the SDK now
+    slot.innerHTML = `<button type="button" class="google-btn" id="google-btn">${GOOGLE_G}<span>Continue with Google</span></button><div class="or"><span>or use email</span></div>`;
+    slot.querySelector("#google-btn").onclick = async (event) => {
+      const button = event.currentTarget;
+      button.disabled = true;
+      try {
+        await signedIn(await google(), "Signed in with Google.");
+      } catch (error) {
+        const code = error.code || "";
+        if (!error.quiet && !/popup-closed|cancelled-popup/.test(code)) {
+          const box = document.querySelector("#auth-error");
+          if (box) box.textContent = /popup-blocked/.test(code) ? "Allow pop-ups for this site, then try again." : error.message;
+        }
+      } finally {
+        button.disabled = false;
+      }
+    };
+  });
+}
+
 async function authenticate(mode, form) {
   const fd = new FormData(form);
   const email = fd.get("email");
@@ -140,20 +281,8 @@ async function authenticate(mode, form) {
     password,
     returnSecureToken: true,
   });
-  save({ ...data, expires: Date.now() + Number(data.expiresIn || 3600) * 1000 });
-  if (mode === "signup") {
-    await sendVerification(data.idToken).catch(() => {});
-    toast("Account created. Check your email to verify it.");
-  } else toast("Signed in.");
-  const waiting = pending.splice(0);
-  closeSheet();
-  if (sessionStorage.getItem("nx-delete-pending") === "1") {
-    await firebase("delete", { idToken: await token() });
-    sessionStorage.removeItem("nx-delete-pending");
-    signout();
-  }
-  if (location.hash.startsWith("#/i/")) window.dispatchEvent(new HashChangeEvent("hashchange"));
-  for (const resolve of waiting) resolve(user());
+  if (mode === "signup") await sendVerification(data.idToken).catch(() => {});
+  await signedIn(data, mode === "signup" ? "Account created. Check your email to verify it." : "Signed in.");
 }
 
 export function auth(mode = "signin") {
@@ -170,6 +299,7 @@ export function auth(mode = "signin") {
             : "Sign in to post, follow and join the discussion."}
         </p>
       </div>
+      ${mode !== "reset" ? html`<div id="google-slot"></div>` : ""}
       <form id="auth-form">
         <label
           >Email<input name="email" type="email" required autocomplete="email" placeholder="you@example.com" />
@@ -199,6 +329,7 @@ export function auth(mode = "signin") {
       </div>`,
     () => (pending = []), // closing the form cancels what was waiting for it
   );
+  showGoogle();
   document.querySelector("#auth-form").onsubmit = async (event) => {
     event.preventDefault();
     const button = event.target.querySelector("[type=submit]");

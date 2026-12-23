@@ -14,7 +14,7 @@ import {
   confirmed,
   user,
   ensure,
-} from "/next/auth.js?v=1";
+} from "/next/auth.js?v=2";
 import { init, select, subscribe, zoom, reset, setView, setMeasure, locate, potholes } from "/next/map.js?v=1";
 import {
   openIssue,
