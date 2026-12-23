@@ -296,7 +296,19 @@ function tagButtons(item, places) {
 }
 
 function media(item) {
-  return (item.media || [])
+  const youtube = /^[A-Za-z0-9_-]{11}$/.test(item.youtube || "")
+    ? html`<div class="yt-frame">
+        <iframe
+          src="https://www.youtube-nocookie.com/embed/${item.youtube}?rel=0&playsinline=1"
+          title="${esc(item.title || "YouTube video")}"
+          allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; web-share"
+          referrerpolicy="strict-origin-when-cross-origin"
+          allowfullscreen
+          loading="lazy"
+        ></iframe>
+      </div>`
+    : "";
+  return youtube + (item.media || [])
     .map((value) => {
       const url = mediaUrl(value.url);
       if (!url) return "";
@@ -305,7 +317,7 @@ function media(item) {
         ? html`<a href="${esc(url)}" target="_blank" rel="noopener">
             <img class="issue-media" loading="lazy" src="${esc(url)}" alt="${alt}" />
           </a>`
-        : html`<video class="issue-media" controls preload="none" src="${esc(url)}" aria-label="${alt}"></video>`;
+        : html`<video class="issue-media" controls playsinline preload="metadata" src="${esc(url)}" aria-label="${alt}"></video>`;
     })
     .join("");
 }
@@ -437,15 +449,15 @@ async function comments(item) {
       commentsData
         .map(
           (comment) =>
-            html`<article class="comment ${comment.parent ? "reply" : ""}">
+            html`<article class="comment ${comment.parent ? "reply" : ""}" data-depth="${esc(comment.depth || 0)}">
               <div class="avatar small">${icon("user", 18)}</div>
               <div>
                 <strong>${esc(comment.author?.name || "Citizen")}</strong> ${comment.localLabel
                   ? html`<span class="local">${esc(comment.localLabel)}</span>`
                   : ""}
                 <p>${esc(comment.text)}</p>
-                <button data-action="reply" data-id="${esc(comment.id)}">Reply</button
-                ><button data-action="comment-vote" data-id="${esc(comment.id)}" data-issue="${esc(item.id)}">
+                ${comment.depth >= 3 ? "" : html`<button data-action="reply" data-id="${esc(comment.id)}">Reply</button>`}
+                <button data-action="comment-vote" data-id="${esc(comment.id)}" data-issue="${esc(item.id)}">
                   ${icon("up", 13)} ${esc(comment.up || 0)}
                 </button>
                 ${comment.author?.handle === myHandle
@@ -577,13 +589,11 @@ export async function share(id) {
 
 export function reply(id) {
   const comment = commentsData.find((item) => item.id === id);
-  const parent = comment?.parent || id;
-  const root = commentsData.find((item) => item.id === parent);
   const input = document.querySelector("#comment-text");
   if (!input) return;
-  input.dataset.parent = parent;
+  input.dataset.parent = id;
   document.querySelector("#reply-label").innerHTML =
-    `Replying to ${esc(comment?.author?.name || root?.author?.name || "Citizen")} <button type="button" data-action="cancel-reply">Cancel</button>`;
+    `Replying to ${esc(comment?.author?.name || "Citizen")} <button type="button" data-action="cancel-reply">Cancel</button>`;
   input.focus();
 }
 
