@@ -3,6 +3,7 @@ import { user } from "/next/auth.js?v=1";
 
 let sequence = 1003;
 const saved = new Map();
+const signedIn = () => !!localStorage.getItem("nx-auth");
 const kinds = new Map();
 const me = {
   uid: "sample-user",
@@ -104,7 +105,8 @@ export async function request(path, { method = "GET", body = {} } = {}) {
         down: 0,
         score: 0,
         comments: 0,
-        author: body.asMe ? { handle: me.handle, name: me.name } : { handle: "", name: "Anonymous citizen" },
+        author: body.asMe && signedIn() ? { handle: me.handle, name: me.name } : { handle: "", name: "Anonymous citizen" },
+        ...(signedIn() ? {} : { guest: true }),
         media: (body.media || []).map((id) => ({ id, kind: kinds.get(id), url: "/v2/media/" + id })),
       };
       saved.set(value.id, value);
@@ -145,7 +147,8 @@ export async function request(path, { method = "GET", body = {} } = {}) {
           parent: body.parent,
           depth: parent ? (parent.depth || 0) + 1 : 0,
           text: body.text,
-          author: body.asMe ? { handle: me.handle, name: me.name } : { handle: "", name: "Anonymous citizen" },
+          author: body.asMe && signedIn() ? { handle: me.handle, name: me.name } : { handle: "", name: "Anonymous citizen" },
+          ...(signedIn() ? {} : { guest: true }),
           at: Date.now(),
           local: 0,
           up: 0,

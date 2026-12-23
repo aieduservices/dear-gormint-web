@@ -290,7 +290,7 @@ export async function account() {
         <button class="danger" data-action="delete-account">Delete account</button>
       </div>`,
   );
-  const api = await import("/next/api.js?v=6");
+  const api = await import("/next/api.js?v=10");
   try {
     const profile = await api.get("/v2/me", { auth: true });
     for (const name of ["name", "handle"]) {
@@ -332,7 +332,7 @@ export async function deleteAccount() {
 }
 
 export async function deleteAccountConfirm() {
-  const api = await import("/next/api.js?v=6");
+  const api = await import("/next/api.js?v=10");
   try {
     await api.del("/v2/me", { auth: true });
     await firebase("delete", { idToken: await token() });

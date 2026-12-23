@@ -1,9 +1,10 @@
 import { html } from "/next/ui.js?v=1";
-import { get, post, del, scope, mediaUrl, deleteKeys, removeItem } from "/next/api.js?v=6";
+import { get, post, del, scope, mediaUrl, deleteKeys, removeItem } from "/next/api.js?v=10";
 import { esc, empty, skeleton, ago, toast, sheet, closeSheet, source, follow, syncFollows } from "/next/ui.js?v=1";
 import { icon } from "/next/icons.js?v=1";
 import { json, unit as findUnit, districtOf, unitType } from "/next/data.js?v=1";
 import { user } from "/next/auth.js?v=1";
+import { asMeSwitch, guestTag } from "/next/anon.js?v=1";
 import { showGeo } from "/next/map.js?v=1";
 
 let active;
@@ -392,10 +393,7 @@ export async function openIssue(id) {
             <div id="reply-label"></div>
             <label for="comment-text">Add to the discussion</label
             ><textarea id="comment-text" required placeholder="Share something useful. Be kind."></textarea>
-            <label class="as-me"
-              ><input type="checkbox" id="comment-as-me" /> Comment as me
-              <small>Off: you stay anonymous. On: your profile name is shown.</small></label
-            ><button class="primary" type="submit">Post comment ${icon("send", 17)}</button>
+            ${asMeSwitch("comment-as-me", false, "Comment as me", "Off: you stay anonymous. On: your profile name is shown.")}<button class="primary" type="submit">Post comment ${icon("send", 17)}</button>
           </form>
           <div class="issue-moderation">
             <button data-action="close-issue" data-id="${esc(item.id)}">
@@ -426,12 +424,11 @@ export async function openIssue(id) {
       try {
         const created = await post(
           "/v2/issues/" + id + "/comments",
-          { text: input.value, parent: input.dataset.parent || undefined, asMe: asMe.checked },
-          { auth: true },
+          { text: input.value, parent: input.dataset.parent || undefined, asMe: !!asMe?.checked },
         );
         deleteKeys.set(created.id, created.deleteKey);
         input.value = "";
-        asMe.checked = false;
+        if (asMe) asMe.checked = false;
         delete input.dataset.parent;
         document.querySelector("#reply-label").innerHTML = "";
         await comments(item);
@@ -457,7 +454,7 @@ async function comments(item) {
             html`<article class="comment ${comment.parent ? "reply" : ""}" data-depth="${esc(comment.depth || 0)}">
               <div class="avatar small">${icon("user", 18)}</div>
               <div>
-                <strong>${esc(comment.author?.name || "Citizen")}</strong> ${comment.localLabel
+                <strong>${esc(comment.author?.name || "Citizen")}</strong> ${guestTag(comment)}${comment.localLabel
                   ? html`<span class="local">${esc(comment.localLabel)}</span>`
                   : ""}
                 <p>${esc(comment.text)}</p>

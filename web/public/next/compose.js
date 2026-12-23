@@ -1,7 +1,8 @@
 import { html } from "/next/ui.js?v=1";
 import { json, unit, levelName, districtOf, unitType } from "/next/data.js?v=1";
-import { post, get, below, scope, deleteKeys } from "/next/api.js?v=6";
-import { ensure } from "/next/auth.js?v=1";
+import { post, get, below, scope, deleteKeys } from "/next/api.js?v=10";
+import { ensure, user } from "/next/auth.js?v=1";
+import { asMeSwitch } from "/next/anon.js?v=1";
 import { sheet, closeSheet, esc, toast, empty } from "/next/ui.js?v=1";
 import { icon } from "/next/icons.js?v=1";
 import { picking, subscribe } from "/next/map.js?v=1";
@@ -214,10 +215,7 @@ ${esc(form.text)}</textarea
       <div id="file-list"></div>`;
   if (step === 4)
     body = html`<p>Review before posting. Your post is public.</p>
-      <label class="as-me"
-        ><input type="checkbox" id="compose-as-me" ${form.asMe ? "checked" : ""} /> Post as me
-        <small>Off: posted anonymously, nothing links it to you. On: your profile name is shown.</small></label
-      >
+      ${asMeSwitch("compose-as-me", form.asMe, "Post as me", "Off: posted anonymously, nothing links it to you. On: your profile name is shown.")}
       <div class="preview">
         <span class="eyebrow">${esc(form.customCategory || cats.find((x) => x.id === form.cat)?.name || "Other")}</span>
         <h3>${esc(form.title || form.text.slice(0, 90))}</h3>
@@ -292,7 +290,7 @@ function capture() {
     form.unit = get("unit")?.value || form.unit;
     form.geo.address = get("address")?.value || "";
   }
-  if (step === 4) form.asMe = !!get("as-me")?.checked;
+  if (step === 4) form.asMe = !!get("as-me")?.checked && !!user();
   persist();
 }
 async function responsible() {
@@ -345,7 +343,6 @@ export async function next() {
           .toLowerCase()
           .replace(/[^a-z0-9]+/g, "-"),
     ].slice(0, 5);
-  if (step === 2) await ensure();
   if (step === 4) {
     try {
       const p = place.path || [];
@@ -365,7 +362,7 @@ export async function next() {
       };
       const district = districtOf(data.unit, p);
       if (district) data.district = district;
-      const i = await post("/v2/issues", data, { auth: true });
+      const i = await post("/v2/issues", data);
       deleteKeys.set(i.id, i.deleteKey);
       sessionStorage.removeItem("nx-draft");
       toast("Your issue is public.");
@@ -459,7 +456,7 @@ async function prepare(list, kind) {
 
 export async function uploadMedia(file, kind, onProgress) {
   const type = kind === "photo" ? "image/jpeg" : file.type;
-  const media = await post("/v2/media", { kind, type, size: file.size }, { auth: true });
+  const media = await post("/v2/media", { kind, type, size: file.size });
   await new Promise((resolve, reject) => {
     const request = new XMLHttpRequest();
     request.open("PUT", media.put);
@@ -470,6 +467,6 @@ export async function uploadMedia(file, kind, onProgress) {
     request.onerror = () => reject(Error("Could not upload media. Check your connection."));
     request.send(file);
   });
-  await post("/v2/media/" + media.id + "/done", {}, { auth: true });
+  await post("/v2/media/" + media.id + "/done", {});
   return media.id;
 }
