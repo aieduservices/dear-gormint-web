@@ -1,5 +1,5 @@
 import { html } from "/next/ui.js?v=1";
-import { get, post, del, scope, mediaUrl } from "/next/api.js?v=1";
+import { get, post, del, scope, mediaUrl, deleteKeys, removeItem } from "/next/api.js?v=6";
 import { esc, empty, skeleton, ago, toast, sheet, closeSheet, source, follow, syncFollows } from "/next/ui.js?v=1";
 import { icon } from "/next/icons.js?v=1";
 import { json, unit as findUnit, districtOf, unitType } from "/next/data.js?v=1";
@@ -391,14 +391,16 @@ export async function openIssue(id) {
           <form id="comment-form">
             <div id="reply-label"></div>
             <label for="comment-text">Add to the discussion</label
-            ><textarea id="comment-text" required placeholder="Share something useful. Be kind."></textarea
+            ><textarea id="comment-text" required placeholder="Share something useful. Be kind."></textarea>
+            <label class="as-me"
+              ><input type="checkbox" id="comment-as-me" /> Comment as me
+              <small>Off: you stay anonymous. On: your profile name is shown.</small></label
             ><button class="primary" type="submit">Post comment ${icon("send", 17)}</button>
           </form>
           <div class="issue-moderation">
             <button data-action="close-issue" data-id="${esc(item.id)}">
               ${item.status === "closed" ? "Vote to reopen" : "Vote to close"}</button
-            ><button data-action="report" data-id="${esc(item.id)}">${icon("flag", 17)} Report</button> ${item.author
-              ?.handle === myHandle
+            ><button data-action="report" data-id="${esc(item.id)}">${icon("flag", 17)} Report</button> ${mine(item)
               ? html`<button class="danger" data-action="delete-issue" data-id="${esc(item.id)}">
                   ${icon("trash", 17)} Delete
                 </button>`
@@ -420,13 +422,16 @@ export async function openIssue(id) {
     document.querySelector("#comment-form").onsubmit = async (event) => {
       event.preventDefault();
       const input = document.querySelector("#comment-text");
+      const asMe = document.querySelector("#comment-as-me");
       try {
-        await post(
+        const created = await post(
           "/v2/issues/" + id + "/comments",
-          { text: input.value, parent: input.dataset.parent || undefined },
+          { text: input.value, parent: input.dataset.parent || undefined, asMe: asMe.checked },
           { auth: true },
         );
+        deleteKeys.set(created.id, created.deleteKey);
         input.value = "";
+        asMe.checked = false;
         delete input.dataset.parent;
         document.querySelector("#reply-label").innerHTML = "";
         await comments(item);
@@ -460,7 +465,7 @@ async function comments(item) {
                 <button data-action="comment-vote" data-id="${esc(comment.id)}" data-issue="${esc(item.id)}">
                   ${icon("up", 13)} ${esc(comment.up || 0)}
                 </button>
-                ${comment.author?.handle === myHandle
+                ${mine(comment)
                   ? html`<button data-action="delete-comment" data-id="${esc(comment.id)}" data-issue="${esc(item.id)}">
                       Delete
                     </button>`
@@ -569,8 +574,8 @@ export async function remove(id) {
 
 export async function removeConfirmed(id) {
   try {
-    await del("/v2/issues/" + id, { auth: true });
-    toast("Issue deleted.");
+    await removeItem("/v2/issues/" + id, id);
+    toast("Deleted.");
     closeSheet();
   } catch (error) {
     toast(error.message);
@@ -615,9 +620,14 @@ export async function commentVote(id, issue) {
 
 export async function deleteComment(id, issue) {
   try {
-    await del("/v2/issues/" + issue + "/comments/" + id, { auth: true });
+    await removeItem("/v2/issues/" + issue + "/comments/" + id, id);
     await comments(active);
   } catch (error) {
     toast(error.message);
   }
+}
+
+/** True for my named items, and for anonymous ones whose delete key this browser holds. */
+function mine(item) {
+  return (!!myHandle && item.author?.handle === myHandle) || !!deleteKeys.get(item.id);
 }

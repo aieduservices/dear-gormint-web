@@ -1,9 +1,9 @@
-import { get, put, post, mediaUrl } from "/next/api.js?v=1";
+import { get, put, post, mediaUrl, deleteKeys } from "/next/api.js?v=6";
 import { user, ensure } from "/next/auth.js?v=1";
 import { children, json, districtOf } from "/next/data.js?v=1";
 import { esc, html, toast } from "/next/ui.js?v=1";
-import { uploadMedia } from "/next/compose.js?v=1";
-import { openIssue } from "/next/issues.js?v=1";
+import { uploadMedia } from "/next/compose.js?v=6";
+import { openIssue } from "/next/issues.js?v=6";
 
 const MAX_BYTES = 30 * 1024 * 1024;
 const MAX_SECONDS = 180;
@@ -139,30 +139,37 @@ function skeletons(count = 2) {
 function card(item, categories) {
   const category = categories.find((c) => c.id === item.cat);
   const { emoji, color } = look(item.cat);
-  const author = item.author?.name || "Citizen";
+  const anonymous = !item.author?.handle;
+  const author = anonymous ? "Anonymous citizen" : item.author?.name || "Citizen";
   const hosted = (item.media || []).find((m) => m.kind === "video");
+  const photos = (item.media || []).filter((m) => m.kind === "photo");
   const yt = /^[A-Za-z0-9_-]{11}$/.test(item.youtube || "") ? item.youtube : "";
+  const kind = yt ? "youtube" : hosted ? "video" : photos.length ? "photo" : "text";
   const pressed = item.my?.vote === 1;
   const node = document.createElement("article");
-  node.className = "vx-card";
+  node.className = "vx-card vx-k-" + kind;
   node.style.setProperty("--accent", color);
+  const media = {
+    youtube: html`<img src="https://i.ytimg.com/vi/${yt}/hqdefault.jpg" alt="" loading="lazy" referrerpolicy="no-referrer" />
+      <span class="vx-source-tag yt">▶ YouTube</span><span class="vx-play" aria-hidden="true"></span>
+      <span class="vx-title">${esc(item.title)}</span>`,
+    video: html`<video muted loop playsinline preload="none" data-src="${esc(mediaUrl(hosted?.url))}"></video>
+      <span class="vx-source-tag">● Video</span><span class="vx-play" aria-hidden="true"></span>
+      <span class="vx-title">${esc(item.title)}</span>`,
+    photo: html`<img src="${esc(mediaUrl(photos[0]?.url))}" alt="${esc(item.title)}" loading="lazy" />
+      ${photos.length > 1 ? html`<span class="vx-source-tag">1 / ${photos.length}</span>` : ""}
+      <span class="vx-title">${esc(item.title)}</span>`,
+    text: html`<span class="vx-quote">${esc(item.text.length > 280 ? item.text.slice(0, 277) + "…" : item.text)}</span>`,
+  }[kind];
   node.innerHTML = html`<header class="vx-head">
-      <span class="vx-avatar" style="--h:${hue(author)}">${esc(initials(author))}</span>
+      <span class="vx-avatar ${anonymous ? "anon" : ""}" style="--h:${hue(author)}">${anonymous ? "🕶️" : esc(initials(author))}</span>
       <div>
         <b>${esc(author)}</b>
         <small>📍 ${esc(item.place || item.unitName || "India")} · ${esc(ago(item.at))}</small>
       </div>
       <span class="vx-badge">${emoji} ${esc(category?.name || item.customCategory || "Community")}</span>
     </header>
-    <button class="vx-media" type="button" aria-label="Play and discuss: ${esc(item.title)}">
-      ${yt
-        ? html`<img src="https://i.ytimg.com/vi/${yt}/hqdefault.jpg" alt="" loading="lazy" referrerpolicy="no-referrer" />
-            <span class="vx-source-tag yt">▶ YouTube</span>`
-        : html`<video muted loop playsinline preload="none" data-src="${esc(mediaUrl(hosted?.url))}"></video>
-            <span class="vx-source-tag">● Citizen clip</span>`}
-      <span class="vx-play" aria-hidden="true"></span>
-      <span class="vx-title">${esc(item.title)}</span>
-    </button>
+    <button class="vx-media" type="button" aria-label="Open and discuss: ${esc(item.title)}">${media}</button>
     <footer class="vx-actions">
       <button type="button" class="vx-up" aria-pressed="${pressed}" aria-label="Upvote">
         <span>▲</span><b>${esc(item.up || 0)}</b>
@@ -170,7 +177,7 @@ function card(item, categories) {
       <button type="button" class="vx-talk"><span>💬</span><b>${esc(item.comments || 0)}</b> Discuss</button>
       <button type="button" class="vx-share" aria-label="Share"><span>↗</span> Share</button>
     </footer>
-    <p class="vx-text"><b>${esc(author)}</b> ${esc(item.text)}</p>`;
+    ${kind === "text" || item.text.trim() === (item.title || "").trim() ? "" : html`<p class="vx-text">${esc(item.text)}</p>`}`;
   const open = async () => {
     node.querySelector("video")?.pause();
     await openIssue(item.id);
@@ -292,15 +299,15 @@ function timeline(root, categories, profile) {
       if (!feed.childElementCount)
         feed.innerHTML = html`<div class="vx-empty">
           <span>🎬</span>
-          <h3>${personal ? "Quiet here… for now" : "No videos yet"}</h3>
+          <h3>${personal ? "Quiet here… for now" : "Nothing here yet"}</h3>
           <p>${personal
             ? "Nothing new in your areas and interests. Be the first reporter, or widen your feed."
             : "Be the first to put your street on the record."}</p>
-          <a class="vx-cta" href="#/report-video">🎥 Report an incident</a>
+          <a class="vx-cta" href="#/report-video">➕ Share the first post</a>
         </div>`;
     } catch (error) {
       if (first) feed.replaceChildren();
-      status.textContent = "Couldn’t load videos: " + error.message;
+      status.textContent = "Couldn’t load posts: " + error.message;
       more.hidden = false;
       more.textContent = "Try again";
     } finally {
@@ -400,9 +407,9 @@ async function feedPage(panel, categories, current) {
   panel.innerHTML = html`<div class="vx">
     ${hero(
       "LIVE FROM YOUR STREETS",
-      "Incident <em>videos</em>",
-      "Real people. Real places. Watch, discuss and make it impossible to ignore.",
-      html`<a class="vx-cta" href="#/report-video">🎥 Report</a>`,
+      "Citizen <em>reporter</em>",
+      "News from real people in real places. Anonymous by default.",
+      html`<a class="vx-cta" href="#/report-video">➕ Post</a>`,
     )}
     <div class="vx-tabs" role="tablist">
       <button role="tab" data-tab="foryou" aria-selected="${tab === "foryou"}">✨ For you</button>
@@ -541,59 +548,76 @@ function recorder(pane, setFile) {
   return stop;
 }
 
+const MAX_PHOTOS = 4;
+
+/** Downscales a photo to at most 1600 px JPEG; also drops the camera's location metadata. */
+async function shrinkPhoto(file) {
+  const bitmap = await createImageBitmap(file);
+  const ratio = Math.min(1, 1600 / Math.max(bitmap.width, bitmap.height));
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.round(bitmap.width * ratio);
+  canvas.height = Math.round(bitmap.height * ratio);
+  canvas.getContext("2d").drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+  const blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/jpeg", 0.85));
+  if (!blob || blob.size > 3 * 1024 * 1024) throw Error("That photo is too large even after resizing.");
+  return new File([blob], "photo.jpg", { type: "image/jpeg" });
+}
+
 function reportPage(panel, categories) {
   panel.innerHTML = html`<div class="vx">
     ${hero(
       "CITIZEN REPORTER",
-      "Seen something? <em>Show it.</em>",
-      "One clip can get a road fixed, a light repaired or a wrong put right. Your area is watching.",
+      "Seen something? <em>Share it.</em>",
+      "Post a few words, a photo or a video. Anonymous unless you choose otherwise.",
       html`<a class="vx-ghost" href="#/videos">▶ Watch</a>`,
     )}
     <form class="vx-form" novalidate>
       <section class="vx-panel">
-        <h3><span>1</span> Add your video</h3>
-        <div class="vx-sources" role="radiogroup" aria-label="Video source">
-          <button type="button" role="radio" data-source="youtube" aria-checked="true">
-            <i class="yt">▶</i><b>YouTube link</b><small>Recommended · any length</small>
-          </button>
-          <button type="button" role="radio" data-source="record" aria-checked="false">
-            <i>🎥</i><b>Record now</b><small>Use your camera</small>
-          </button>
-          <button type="button" role="radio" data-source="upload" aria-checked="false">
-            <i>📁</i><b>Upload</b><small>MP4 / WebM · 30 MB</small>
-          </button>
+        <h3><span>1</span> What are you sharing?</h3>
+        <div class="vx-sources" role="radiogroup" aria-label="Post type">
+          <button type="button" role="radio" data-source="text" aria-checked="true"><i>📝</i><b>Text</b></button>
+          <button type="button" role="radio" data-source="photo" aria-checked="false"><i>📷</i><b>Photo</b></button>
+          <button type="button" role="radio" data-source="video" aria-checked="false"><i>🎥</i><b>Video</b></button>
+          <button type="button" role="radio" data-source="youtube" aria-checked="false"><i class="yt">▶</i><b>YouTube</b></button>
         </div>
-        <div class="vx-pane" data-pane="youtube">
-          <div class="vx-note">
-            <b>🙏 Please help keep this community site free</b>
-            <p>
-              We are a free, volunteer-run community website, and video hosting is expensive. Upload your clip to
-              YouTube (free, any length, works on every phone) and paste the link here. It loads faster for everyone,
-              too.
-            </p>
-            <a href="https://www.youtube.com/upload" target="_blank" rel="noopener">Open YouTube upload ↗</a>
+        <div class="vx-pane" data-pane="photo" hidden>
+          <label class="vx-drop">
+            <input name="photos" type="file" accept="image/jpeg,image/png,image/webp" multiple />
+            <span>📷</span><b>Add up to ${MAX_PHOTOS} photos</b><small>Take one or pick from your gallery</small>
+          </label>
+          <div class="vx-thumbs"></div>
+        </div>
+        <div class="vx-pane" data-pane="video" hidden>
+          <div class="vx-row vx-video-choice">
+            <button type="button" class="vx-ghost" data-video="record">🎥 Record now</button>
+            <button type="button" class="vx-ghost" data-video="upload">📁 Choose a clip</button>
           </div>
+          <div class="vx-record" hidden></div>
+          <input name="clip" type="file" accept="video/mp4,video/webm" hidden />
+          <small class="vx-hint">MP4 or WebM, up to 30 MB. Longer? Use YouTube.</small>
+        </div>
+        <div class="vx-pane" data-pane="youtube" hidden>
+          <p class="vx-note">
+            🙏 We’re a free community site. For long videos, upload to YouTube and paste the link.
+            <a href="https://www.youtube.com/upload" target="_blank" rel="noopener">Open YouTube ↗</a>
+          </p>
           <label>YouTube link<input name="youtube" type="url" inputmode="url" placeholder="https://youtu.be/…" autocomplete="off" /></label>
           <div class="vx-yt-preview" hidden></div>
         </div>
-        <div class="vx-pane" data-pane="record" hidden></div>
-        <div class="vx-pane" data-pane="upload" hidden>
-          <label class="vx-drop">
-            <input name="clip" type="file" accept="video/mp4,video/webm" />
-            <span>📁</span><b>Tap to choose a clip</b><small>or drop it here · MP4 or WebM up to 30 MB</small>
-          </label>
-        </div>
         <div class="vx-clip" hidden>
           <video controls playsinline></video>
-          <div class="vx-row"><small class="vx-meta"></small><button type="button" class="vx-ghost vx-redo">Replace</button></div>
+          <div class="vx-row"><small class="vx-meta"></small><button type="button" class="vx-ghost vx-redo">Remove</button></div>
         </div>
       </section>
       <section class="vx-panel">
-        <h3><span>2</span> Where did it happen?</h3>
+        <h3><span>2</span> Where?</h3>
         <div class="vx-place"></div>
       </section>
       <section class="vx-panel">
         <h3><span>3</span> What happened?</h3>
+        <textarea name="caption" maxlength="4000" rows="4" aria-label="What happened"
+          placeholder="What happened, when, and who should fix it?"></textarea>
+        <small class="vx-count">0 / 4000</small>
         <div class="vx-topics" role="radiogroup" aria-label="Topic">
           ${categories
             .map((c) => {
@@ -606,18 +630,19 @@ function reportPage(panel, categories) {
             .join("")}
         </div>
         <label class="vx-sub" hidden>Be more specific<select name="sub"></select></label>
-        <label>Tell people what they’re looking at
-          <textarea name="caption" maxlength="4000" rows="4" placeholder="What happened, when, and who should fix it?"></textarea>
-        </label>
-        <small class="vx-count">0 / 4000</small>
       </section>
       <div class="vx-submit">
+        <label class="vx-asme">
+          <input type="checkbox" name="asMe" />
+          <span><b>Post as me</b><small>Off: anonymous, nothing links this post to you. On: your profile name is shown.</small></span>
+        </label>
         <div class="vx-progress" hidden><i></i></div>
         <p class="vx-error" role="status"></p>
-        <button class="vx-cta vx-publish">${user() ? "🚀 Publish report" : "🚀 Sign in & publish"}</button>
+        <button class="vx-cta vx-publish">${user() ? "Publish" : "Sign in & publish"}</button>
       </div>
-      <small class="vx-legal">Public post. Only share footage you have the right to publish; blur faces and number plates where you can.
-        Not an emergency service: call 112. <a href="/privacy" target="_blank" rel="noopener">Privacy</a> ·
+      <small class="vx-legal">Public post. Only share what you have the right to publish; blur faces and number plates
+        where you can. Not an emergency service: call 112. Sign-in only stops spam.
+        <a href="/privacy" target="_blank" rel="noopener">Privacy</a> ·
         <a href="/terms" target="_blank" rel="noopener">Terms</a></small>
     </form>
   </div>`;
@@ -626,14 +651,18 @@ function reportPage(panel, categories) {
   const clip = form.querySelector(".vx-clip");
   const preview = clip.querySelector("video");
   const ytPreview = form.querySelector(".vx-yt-preview");
+  const thumbs = form.querySelector(".vx-thumbs");
+  const recordBox = form.querySelector(".vx-record");
   const current = placePicker(form.querySelector(".vx-place"));
-  let source = "youtube";
+  let source = "text";
   let file = null;
   let uploaded = null;
+  let photos = [];
   let stopCamera = () => {};
   onLeave(() => {
     stopCamera();
     if (preview.src) URL.revokeObjectURL(preview.src);
+    photos.forEach((p) => URL.revokeObjectURL(p.url));
   });
 
   function setFile(next) {
@@ -644,9 +673,11 @@ function reportPage(panel, categories) {
     file = null;
     clip.hidden = true;
     if (!next) return;
+    stopCamera();
+    recordBox.hidden = true;
     const type = next.type || (/\.webm$/i.test(next.name) ? "video/webm" : "video/mp4");
     if (!["video/mp4", "video/webm"].includes(type)) {
-      error.textContent = "This format isn’t supported. Record in MP4/WebM, or use a YouTube link.";
+      error.textContent = "This format isn’t supported. Use MP4 or WebM, or a YouTube link.";
       return;
     }
     if (!next.size || next.size > MAX_BYTES) {
@@ -655,27 +686,76 @@ function reportPage(panel, categories) {
     }
     file = next.type === type ? next : new File([next], next.name, { type });
     preview.src = URL.createObjectURL(file);
-    clip.querySelector(".vx-meta").textContent = `${(file.size / 1048576).toFixed(1)} MB · ready to publish`;
+    clip.querySelector(".vx-meta").textContent = `${(file.size / 1048576).toFixed(1)} MB · ready`;
     clip.hidden = false;
   }
   preview.onerror = () => {
-    if (file) error.textContent = "This clip can’t be played in your browser. Try an MP4, or use a YouTube link.";
+    if (file) error.textContent = "This clip can’t be played here. Try an MP4, or use a YouTube link.";
   };
   clip.querySelector(".vx-redo").onclick = () => {
     setFile(null);
     form.elements.clip.value = "";
   };
 
+  function drawThumbs() {
+    thumbs.innerHTML = photos
+      .map(
+        (p, i) => html`<figure><img src="${p.url}" alt="Photo ${i + 1}" />
+          <button type="button" data-remove="${i}" aria-label="Remove photo ${i + 1}">×</button></figure>`,
+      )
+      .join("");
+    for (const button of thumbs.querySelectorAll("[data-remove]"))
+      button.onclick = () => {
+        const [gone] = photos.splice(Number(button.dataset.remove), 1);
+        URL.revokeObjectURL(gone.url);
+        drawThumbs();
+      };
+    form.querySelector('[data-pane="photo"] .vx-drop b').textContent = photos.length
+      ? `${photos.length} of ${MAX_PHOTOS} added · add more`
+      : `Add up to ${MAX_PHOTOS} photos`;
+  }
+  async function addPhotos(list) {
+    error.textContent = "";
+    for (const raw of [...list]) {
+      if (photos.length >= MAX_PHOTOS) {
+        error.textContent = `Up to ${MAX_PHOTOS} photos per post.`;
+        break;
+      }
+      if (!["image/jpeg", "image/png", "image/webp"].includes(raw.type)) {
+        error.textContent = "Use JPEG, PNG or WebP photos.";
+        continue;
+      }
+      try {
+        const small = await shrinkPhoto(raw);
+        photos.push({ file: small, url: URL.createObjectURL(small), id: null });
+      } catch (failure) {
+        error.textContent = failure.message;
+      }
+    }
+    drawThumbs();
+  }
+  form.elements.photos.onchange = async (event) => {
+    await addPhotos(event.target.files);
+    event.target.value = "";
+  };
+
   function choose(next) {
     source = next;
     stopCamera();
+    recordBox.hidden = true;
+    error.textContent = "";
     for (const button of form.querySelectorAll("[data-source]")) button.setAttribute("aria-checked", String(button.dataset.source === next));
     for (const pane of form.querySelectorAll("[data-pane]")) pane.hidden = pane.dataset.pane !== next;
-    if (next === "record") stopCamera = recorder(form.querySelector('[data-pane="record"]'), setFile);
-    if (next === "youtube") setFile(null);
-    else clip.hidden = !file;
+    clip.hidden = next !== "video" || !file;
   }
   for (const button of form.querySelectorAll("[data-source]")) button.onclick = () => choose(button.dataset.source);
+  form.querySelector('[data-video="upload"]').onclick = () => form.elements.clip.click();
+  form.querySelector('[data-video="record"]').onclick = () => {
+    recordBox.hidden = false;
+    stopCamera = recorder(recordBox, setFile);
+    recordBox.querySelector(".vx-start").click();
+  };
+  form.elements.clip.onchange = (event) => setFile(event.target.files[0]);
 
   form.elements.youtube.oninput = () => {
     const id = youtubeId(form.elements.youtube.value);
@@ -685,18 +765,18 @@ function reportPage(panel, categories) {
       : "";
     form.elements.youtube.setAttribute("aria-invalid", String(!!form.elements.youtube.value.trim() && !id));
   };
-  form.elements.clip.onchange = (event) => setFile(event.target.files[0]);
-  const drop = form.querySelector(".vx-drop");
-  drop.ondragover = (event) => {
-    event.preventDefault();
-    drop.classList.add("over");
-  };
-  drop.ondragleave = () => drop.classList.remove("over");
-  drop.ondrop = (event) => {
-    event.preventDefault();
-    drop.classList.remove("over");
-    setFile(event.dataTransfer.files[0]);
-  };
+  for (const drop of form.querySelectorAll(".vx-drop")) {
+    drop.ondragover = (event) => {
+      event.preventDefault();
+      drop.classList.add("over");
+    };
+    drop.ondragleave = () => drop.classList.remove("over");
+    drop.ondrop = (event) => {
+      event.preventDefault();
+      drop.classList.remove("over");
+      addPhotos(event.dataTransfer.files);
+    };
+  }
   for (const input of form.querySelectorAll('[name="category"]'))
     input.onchange = () => {
       const sub = form.elements.sub;
@@ -704,7 +784,7 @@ function reportPage(panel, categories) {
       const selected = categories.find((c) => c.id === input.value);
       for (const topic of selected?.subs || []) sub.add(new Option(topic.name, topic.id));
       if (sub.querySelector('[value="other"]')) sub.value = "other";
-      form.querySelector(".vx-sub").hidden = !sub.options.length;
+      form.querySelector(".vx-sub").hidden = sub.options.length < 2;
     };
   form.elements.caption.oninput = () => {
     form.querySelector(".vx-count").textContent = form.elements.caption.value.length + " / 4000";
@@ -719,17 +799,17 @@ function reportPage(panel, categories) {
     const problem =
       source === "youtube" && !yt
         ? "Paste a valid YouTube link (youtube.com or youtu.be)."
-        : source !== "youtube" && !file
-          ? source === "record"
-            ? "Record a clip first."
-            : "Choose a clip first."
-          : source !== "youtube" && (preview.error || !preview.videoWidth)
-            ? "Wait for the preview to load, or try another clip."
-            : !cat
-              ? "Pick a topic."
+        : source === "photo" && !photos.length
+          ? "Add at least one photo."
+          : source === "video" && !file
+            ? "Record or choose a clip first."
+            : source === "video" && (preview.error || !preview.videoWidth)
+              ? "Wait for the preview to load, or try another clip."
               : !text
                 ? "Tell people what happened."
-                : "";
+                : !cat
+                  ? "Pick a topic."
+                  : "";
     if (problem) {
       error.textContent = problem;
       return;
@@ -739,7 +819,6 @@ function reportPage(panel, categories) {
     const bar = progress.querySelector("i");
     try {
       await ensure();
-      button.textContent = "🚀 Publish report";
       const place = current();
       const payload = {
         title: text.split("\n")[0].slice(0, 90),
@@ -747,10 +826,12 @@ function reportPage(panel, categories) {
         unit: place.id,
         cat,
         sub: form.elements.sub.value || "other",
-        type: "problem",
+        type: "news",
         severity: 2,
         geo: {},
         tags: [],
+        post: true,
+        asMe: form.elements.asMe.checked,
       };
       const district = districtOf(place.id, place.path || []);
       if (district) payload.district = district;
@@ -759,32 +840,44 @@ function reportPage(panel, categories) {
       form.inert = true;
       button.textContent = "Publishing…";
       if (yt) payload.youtube = yt;
-      else {
+      if (source === "video") {
         progress.hidden = false;
         uploaded ||= await uploadMedia(file, "video", (share) => (bar.style.width = Math.round(share * 100) + "%"));
         payload.media = [uploaded];
       }
+      if (source === "photo") {
+        progress.hidden = false;
+        for (const [i, photo] of photos.entries()) {
+          photo.id ||= await uploadMedia(photo.file, "photo", (share) => {
+            bar.style.width = Math.round(((i + share) / photos.length) * 100) + "%";
+          });
+        }
+        payload.media = photos.map((p) => p.id);
+      }
       bar.style.width = "100%";
       const item = await post("/v2/issues", payload, { auth: true });
-      celebrate();
+      deleteKeys.set(item.id, item.deleteKey);
+      celebrate(payload.asMe);
       location.hash = "#/videos";
       setTimeout(() => openIssue(item.id), 300);
     } catch (failure) {
       error.textContent = failure.message;
-      button.textContent = "🚀 Try again";
     } finally {
       form.inert = false;
       progress.hidden = true;
       bar.style.width = "0";
+      button.textContent = user() ? "Publish" : "Sign in & publish";
     }
   };
 }
 
-function celebrate() {
+function celebrate(asMe) {
   const node = document.createElement("div");
   node.className = "vx-confetti";
   node.setAttribute("role", "status");
-  node.innerHTML = html`<b>🎉 You’re on the record!</b><span>Your report is live. Share it to get it noticed.</span>`;
+  node.innerHTML = html`<b>🎉 You’re on the record!</b><span>${asMe
+    ? "Your post is live under your name."
+    : "Posted anonymously. Only this device can delete it."}</span>`;
   document.body.append(node);
   setTimeout(() => node.remove(), 3200);
 }
@@ -805,7 +898,7 @@ export async function videos(reporting) {
     else await feedPage(panel, categories, current);
   } catch (error) {
     if (!current()) return;
-    panel.innerHTML = html`<div class="vx"><div class="vx-panel vx-empty"><span>📡</span><h3>Couldn’t open videos</h3><p>${esc(
+    panel.innerHTML = html`<div class="vx"><div class="vx-panel vx-empty"><span>📡</span><h3>Couldn’t open Citizen reporter</h3><p>${esc(
       error.message,
     )}</p></div></div>`;
   }

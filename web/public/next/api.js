@@ -7,7 +7,7 @@ export function setMock(value) {
   Object.assign(overrides, value);
 }
 
-export async function api(path, { method = "GET", body, auth = false } = {}) {
+export async function api(path, { method = "GET", body, auth = false, headers: extra = {} } = {}) {
   if (mock()) {
     if (auth) await ensure();
     const override = overrides[path.split("?")[0]] || overrides["*"];
@@ -31,7 +31,7 @@ export async function api(path, { method = "GET", body, auth = false } = {}) {
   const base = configured("API");
   if (!base) throw Error("Live data is not available yet");
   if (auth) await ensure();
-  const headers = { Accept: "application/json" };
+  const headers = { Accept: "application/json", ...extra };
   if (body && !(body instanceof FormData)) headers["Content-Type"] = "application/json";
   if (user() && path.startsWith("/v2/")) {
     try {
@@ -94,3 +94,34 @@ export const get = (path, options) => api(path, options);
 export const post = (path, body, options = {}) => api(path, { ...options, method: "POST", body });
 export const put = (path, body, options = {}) => api(path, { ...options, method: "PUT", body });
 export const del = (path, options = {}) => api(path, { ...options, method: "DELETE" });
+
+// Anonymous posts and comments carry no account. Their one-time delete keys live only in this browser.
+const KEYS = "nx-delete-keys";
+export const deleteKeys = {
+  all() {
+    try {
+      return JSON.parse(localStorage.getItem(KEYS) || "{}");
+    } catch {
+      return {};
+    }
+  },
+  get(id) {
+    return this.all()[id] || "";
+  },
+  set(id, value) {
+    if (!id || !value) return;
+    localStorage.setItem(KEYS, JSON.stringify({ ...this.all(), [id]: value }));
+  },
+  drop(id) {
+    const all = this.all();
+    delete all[id];
+    localStorage.setItem(KEYS, JSON.stringify(all));
+  },
+};
+
+/** Deletes an anonymous item with its key, or a named one with the signed-in account. */
+export async function removeItem(path, id) {
+  const value = deleteKeys.get(id);
+  await (value ? del(path, { headers: { "X-Delete-Key": value } }) : del(path, { auth: true }));
+  deleteKeys.drop(id);
+}

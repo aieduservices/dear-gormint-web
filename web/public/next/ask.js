@@ -1,5 +1,5 @@
 import { html } from "/next/ui.js?v=1";
-import { post, below } from "/next/api.js?v=1";
+import { post, below } from "/next/api.js?v=6";
 import { sheet, esc, toast, empty } from "/next/ui.js?v=1";
 import { icon } from "/next/icons.js?v=1";
 export function ask(u) {

@@ -438,7 +438,8 @@ button.vx-story { cursor: pointer; }
 .vx-prefs .vx-row { justify-content: flex-end; }
 
 /* Source picker */
-.vx-sources { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.vx-sources { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+@media (max-width: 420px) { .vx-sources { grid-template-columns: repeat(2, 1fr); } }
 .vx-sources button {
   display: grid;
   justify-items: center;
@@ -514,7 +515,7 @@ button.vx-story { cursor: pointer; }
 .vx-fallback { padding: 14px; border-radius: 14px; background: #ffffff08; }
 
 /* Submit */
-.vx-submit { position: sticky; bottom: 0; z-index: 2; padding: 22px 4px 8px; background: linear-gradient(transparent, var(--bg) 40%); }
+.vx-submit { padding: 6px 4px 8px; }
 .vx-submit .vx-cta { width: 100%; min-height: 52px; font-size: 16px; }
 .vx-legal { display: block; margin: 6px 8px 0; color: #8a9597; line-height: 1.45; text-align: center; font-size: 12px; }
 .vx-legal a { color: #ffd27a; }
@@ -557,7 +558,7 @@ button.vx-story { cursor: pointer; }
 
 @media (max-width: 480px) {
   .vx-hero { align-items: flex-start; margin-bottom: 14px; }
-  .vx-hero h2 { font-size: 40px; }
+  .vx-hero h2 { font-size: 34px; }
   .vx-hero p { font-size: 13px; }
   .vx-hero .vx-cta,
   .vx-hero .vx-ghost { min-height: 40px; padding: 0 14px; margin-top: 22px; }
@@ -569,3 +570,80 @@ button.vx-story { cursor: pointer; }
   .vx,
   .vx-confetti { animation: none !important; transition: none !important; }
 }
+
+/* Text and photo posts, anonymity */
+.vx-card.vx-k-text .vx-media { aspect-ratio: auto; min-height: 180px; max-height: none; background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 38%, #14181b), #14181b 75%); }
+.vx-card.vx-k-text .vx-media::after { display: none; }
+.vx-quote {
+  display: block;
+  padding: 26px 22px;
+  text-align: left;
+  color: #fff;
+  font: 600 clamp(19px, 4.6vw, 24px) / 1.35 var(--font);
+  white-space: pre-line;
+}
+.vx-avatar.anon { background: #2a3136; box-shadow: 0 0 0 2px var(--card), 0 0 0 4px #5d6a70; font-size: 18px; }
+.vx-thumbs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 10px; }
+.vx-thumbs:empty { display: none; }
+.vx-thumbs figure { position: relative; margin: 0; aspect-ratio: 1; border-radius: 12px; overflow: hidden; background: #000; }
+.vx-thumbs img { width: 100%; height: 100%; object-fit: cover; }
+.vx-thumbs button {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 28px;
+  height: 28px;
+  border: 0;
+  border-radius: 50%;
+  background: #000b;
+  color: #fff;
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+}
+.vx-video-choice { justify-content: flex-start; }
+.vx-video-choice .vx-ghost { flex: 1; }
+.vx-record { margin-top: 12px; }
+.vx-note { font-size: 13px; line-height: 1.5; color: #e7dccb; margin: 0 0 4px; }
+.vx-form textarea[name="caption"] { margin-top: 0; }
+.vx-form .vx-topics { margin-top: 14px; }
+
+/* "Post as me" / "Comment as me": a real switch, off by default */
+.vx-asme,
+.as-me { display: flex !important; align-items: center; gap: 12px; margin: 0 0 12px !important; cursor: pointer; }
+.vx-asme input,
+.as-me input {
+  appearance: none;
+  flex: none;
+  width: 46px;
+  height: 26px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 99px;
+  background: #3a4448;
+  position: relative;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+.vx-asme input::after,
+.as-me input::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #fff;
+  transition: transform 0.2s;
+}
+.vx-asme input:checked,
+.as-me input:checked { background: var(--amber, #ffb020); }
+.vx-asme input:checked::after,
+.as-me input:checked::after { transform: translateX(20px); }
+.vx-asme span { display: grid; gap: 2px; }
+.vx-asme small,
+.as-me small { color: #9aa6a8; font-weight: 400; font-size: 12px; line-height: 1.35; }
+.as-me { color: #e2e8e2; font-size: 13px; flex-wrap: wrap; }
+.as-me small { flex-basis: 100%; margin-left: 58px; margin-top: -6px; }
