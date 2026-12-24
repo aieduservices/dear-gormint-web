@@ -25,7 +25,14 @@ let cleanup = [];
 let loading = 0;
 // Feed search and filters stay while switching between For you and All India.
 const filter = { q: "", cat: "", tag: "" };
-let sortMode = localStorage.getItem("nx-sort") || "hot";
+// The feed's sections, left to right; readers tap or swipe between them.
+const TABS = [
+  ["foryou", "✨ For you"],
+  ["trending", "🔥 Trending"],
+  ["latest", "🕒 Latest"],
+  ["following", "👥 Following"],
+  ["news", "📰 News"],
+];
 
 // Reading languages (Azure Translator codes) with their own names.
 const LANGS = [
@@ -441,7 +448,7 @@ function chips(profile) {
 }
 
 function timeline(root, categories, profile) {
-  const personal = !!profile && tab === "foryou";
+  const personal = !!profile && (tab === "foryou" || tab === "following");
   const inApp = document.documentElement.classList.contains("in-app");
   const pinnedHidden = localStorage.getItem("nx-pinned-" + PINNED.id) === "1";
   root.innerHTML = html`${personal
@@ -457,10 +464,6 @@ function timeline(root, categories, profile) {
       </div>
     </div>
     <div class="vx-toolbar">
-      <div class="vx-seg" role="radiogroup" aria-label="Sort posts">
-        <button type="button" role="radio" data-sort="hot" aria-checked="${sortMode === "hot"}">🔥 Hot</button>
-        <button type="button" role="radio" data-sort="new" aria-checked="${sortMode === "new"}">🕒 Latest</button>
-      </div>
       <label class="vx-lang">🌐<select aria-label="Reading language">${LANGS.map(([c, n]) => html`<option value="${c}" ${c === readerLang() ? "selected" : ""}>${esc(n)}</option>`).join("")}</select></label>
     </div>
     <div class="vx-active" aria-live="polite"></div>
@@ -472,7 +475,6 @@ function timeline(root, categories, profile) {
           <p class="vx-text vx-full"><b>${esc(PINNED.title)}</b>${esc(inApp ? PINNED.text.replace(/ Prefer no ads at all\?.*$/, "") : PINNED.text)}</p>
           ${inApp ? "" : html`<p class="vx-pin-link"><a href="https://razorpay.me/@aieduservices" target="_blank" rel="noopener">❤ Support Dear Gormint</a></p>`}
         </article>`}
-    <section class="vx-news" hidden aria-label="Local news"></section>
     <div class="vx-feed">${skeletons()}</div>
     <p class="vx-status" role="status"></p>
     <button type="button" class="vx-more" hidden>Load more videos</button>`;
@@ -480,20 +482,11 @@ function timeline(root, categories, profile) {
     localStorage.setItem("nx-pinned-" + PINNED.id, "1");
     event.target.closest(".vx-pinned").remove();
   });
-  for (const b of root.querySelectorAll("[data-sort]"))
-    b.onclick = () => {
-      if (sortMode === b.dataset.sort) return;
-      sortMode = b.dataset.sort;
-      localStorage.setItem("nx-sort", sortMode);
-      for (const x of root.querySelectorAll("[data-sort]")) x.setAttribute("aria-checked", String(x.dataset.sort === sortMode));
-      restart();
-    };
   root.querySelector(".vx-lang select").onchange = (event) => {
     localStorage.setItem("nx-lang", event.target.value);
     if (user()) put("/v2/me", { lang: event.target.value }, { auth: true }).catch(() => {});
     timeline(root, categories, profile);
   };
-  localNews(root.querySelector(".vx-news"), personal ? profile : null);
   root.querySelector(".vx-story.edit")?.addEventListener("click", () => preferences(root, profile, categories));
   const feed = root.querySelector(".vx-feed");
   const more = root.querySelector(".vx-more");
@@ -601,7 +594,7 @@ function timeline(root, categories, profile) {
     status.textContent = "";
     try {
       const scope = personal ? "" : "&scope=all";
-      const params = ["q", "cat", "tag"].map((k) => (filter[k] ? "&" + k + "=" + encodeURIComponent(filter[k]) : "")).join("") + "&sort=" + sortMode;
+      const params = ["q", "cat", "tag"].map((k) => (filter[k] ? "&" + k + "=" + encodeURIComponent(filter[k]) : "")).join("") + "&sort=" + (tab === "latest" || tab === "following" ? "new" : "hot") + (tab === "following" ? "&only=people" : "");
       const result = await get("/v2/videos?limit=6" + scope + params + (cursor ? "&cursor=" + encodeURIComponent(cursor) : ""), {
         auth: personal,
       });
@@ -627,7 +620,9 @@ function timeline(root, categories, profile) {
           <span>🎬</span>
           <h3>${personal ? "Quiet here… for now" : "Nothing here yet"}</h3>
           <p>${personal
-            ? "Nothing new in your areas and interests. Be the first reporter, or widen your feed."
+            ? tab === "following"
+              ? "The people you follow haven’t posted yet."
+              : "Nothing new in your areas and interests. Be the first reporter, or widen your feed."
             : "Be the first to put your street on the record."}</p>
           <a class="vx-cta" href="#/report-video">➕ Share the first post</a>
         </div>`;
@@ -833,7 +828,7 @@ async function feedPage(panel, categories, current) {
     (subs.some((t) => t.startsWith("p:")) ||
       (subs.some((t) => t.startsWith("u:")) &&
         (subs.some((t) => /^[cx]:/.test(t)) || Object.values(profile.placeTopics || {}).some((v) => v.length))));
-  if (!tab) tab = ready ? "foryou" : "all";
+  if (!TABS.some(([id]) => id === tab)) tab = ready ? "foryou" : "trending";
   const inApp = document.documentElement.classList.contains("in-app");
   const NUDGE = "nx-signin-nudge";
   const nudge = !user() && Date.now() - Number(localStorage.getItem(NUDGE) || 0) > 3 * 86400000;
@@ -858,10 +853,9 @@ async function feedPage(panel, categories, current) {
           <div><button type="button" class="vx-cta vx-signin">Sign in</button><button type="button" class="vx-ghost vx-later">Not now</button></div>
         </div>`
       : ""}
-    <div class="vx-tabs" role="tablist">
-      <button role="tab" data-tab="foryou" aria-selected="${tab === "foryou"}">✨ For you</button>
-      <button role="tab" data-tab="all" aria-selected="${tab === "all"}">🗺️ All India</button>
-    </div>
+    <nav class="vx-tabs vx-scrolltabs" role="tablist" aria-label="What to show">
+      ${TABS.map(([id, label]) => html`<button role="tab" data-tab="${id}" aria-selected="${tab === id}">${label}</button>`).join("")}
+    </nav>
     <div class="vx-body"></div>
   </div>`;
   for (const b of panel.querySelectorAll(".vx-signin"))
@@ -878,7 +872,30 @@ async function feedPage(panel, categories, current) {
   const root = panel.querySelector(".vx-body");
   const draw = () => {
     leave();
-    for (const button of panel.querySelectorAll("[data-tab]")) button.setAttribute("aria-selected", String(button.dataset.tab === tab));
+    for (const button of panel.querySelectorAll("[data-tab]")) {
+      const on = button.dataset.tab === tab;
+      button.setAttribute("aria-selected", String(on));
+      if (on) button.scrollIntoView({ block: "nearest", inline: "center", behavior: "smooth" });
+    }
+    if (tab === "news") {
+      root.innerHTML = html`<section class="vx-news vx-news-page" aria-label="Local news"></section>`;
+      localNews(root.querySelector(".vx-news"), profile);
+      return;
+    }
+    if (tab === "following" && (!profile || !subs.some((t) => t.startsWith("p:")))) {
+      root.innerHTML = html`<div class="vx-panel vx-empty">
+        <span>👥</span>
+        <h3>${profile ? "You’re not following anyone yet" : "Follow the people who report well"}</h3>
+        <p>Tap a reporter’s name on any post to open their profile, then tap Follow. Their posts will show up here.</p>
+        ${profile ? html`<button type="button" class="vx-cta vx-go-trending">See trending posts</button>` : html`<button type="button" class="vx-cta vx-go-signin">Sign in</button>`}
+      </div>`;
+      root.querySelector(".vx-go-trending")?.addEventListener("click", () => go("trending"));
+      root.querySelector(".vx-go-signin")?.addEventListener("click", async () => {
+        await ensure();
+        if (current()) feedPage(panel, categories, current);
+      });
+      return;
+    }
     if (tab === "foryou" && !profile) {
       root.innerHTML = html`<div class="vx-panel vx-empty">
         <span>🧭</span>
@@ -893,11 +910,40 @@ async function feedPage(panel, categories, current) {
     } else if (tab === "foryou" && !ready) preferences(root, profile, categories, true);
     else timeline(root, categories, profile);
   };
-  for (const button of panel.querySelectorAll("[data-tab]"))
-    button.onclick = () => {
-      tab = button.dataset.tab;
-      draw();
-    };
+  const go = (id) => {
+    if (id === tab) return;
+    tab = id;
+    draw();
+  };
+  for (const button of panel.querySelectorAll("[data-tab]")) button.onclick = () => go(button.dataset.tab);
+  // Swipe left or right on the feed to move to the next or previous section.
+  let sx = 0,
+    sy = 0,
+    st = 0;
+  root.addEventListener("touchstart", (event) => {
+    const t = event.touches[0];
+    if (event.target.closest("input, select, textarea, .vx-news:not(.vx-news-page) .vx-news-row, .vx-stories, video, iframe")) {
+      st = 0;
+      return;
+    }
+    sx = t.clientX;
+    sy = t.clientY;
+    st = Date.now();
+  }, { passive: true });
+  root.addEventListener("touchend", (event) => {
+    if (!st) return;
+    const t = event.changedTouches[0];
+    const dx = t.clientX - sx,
+      dy = t.clientY - sy;
+    st = Date.now() - st > 600 ? 0 : st;
+    if (!st || Math.abs(dx) < 70 || Math.abs(dx) < Math.abs(dy) * 1.6) return;
+    const i = TABS.findIndex(([id]) => id === tab);
+    const next = TABS[i + (dx < 0 ? 1 : -1)];
+    if (!next) return;
+    // A swipe is not a tap: stop the browser from opening a link under the finger.
+    if (event.cancelable) event.preventDefault();
+    go(next[0]);
+  });
   draw();
 }
 
@@ -914,7 +960,10 @@ async function localNews(section, profile) {
       const data = await get("/v2/news?unit=" + encodeURIComponent(unitId) + "&lang=" + readerLang());
       if (!section.isConnected) return;
       if (!data.items?.length) {
-        section.hidden = true;
+        if (section.classList.contains("vx-news-page")) {
+          section.hidden = false;
+          section.innerHTML = html`<div class="vx-panel vx-empty"><span>📰</span><h3>No civic news this week</h3><p>Nothing about roads, water, power or local offices for ${esc(data.place)} in the last 7 days.</p></div>`;
+        } else section.hidden = true;
         return;
       }
       section.hidden = false;

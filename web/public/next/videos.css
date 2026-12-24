@@ -766,3 +766,18 @@ button.vx-story { cursor: pointer; }
 .vx-profile .vx-stats { margin: 6px 0 0; color: #cfd6d8; }
 .vx-profile .vx-follow { margin-left: auto; }
 .vx-avatar.big { width: 64px; height: 64px; font-size: 22px; }
+
+/* Left-right section tabs (For you, Trending, Latest, Following, News) */
+.vx-scrolltabs { display: flex; overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: none; }
+.vx-scrolltabs::-webkit-scrollbar { display: none; }
+.vx-scrolltabs button { flex: 1 0 auto; padding: 0 14px; white-space: nowrap; scroll-snap-align: center; }
+.vx-news-page { background: none; border: 0; padding: 0; }
+.vx-news-page header { padding: 0 0 10px; }
+.vx-news-page .vx-news-row { flex-direction: column; overflow: visible; padding: 0; }
+.vx-news-page .vx-news-card { flex: none; min-height: 0; }
+.vx-news-page .vx-news-card b { -webkit-line-clamp: 4; font-size: 15px; }
+.vx-news-page .vx-news-note { padding: 10px 0 0; }
+
+/* Sideways swipes switch feed sections; don't let the browser treat them as Back. */
+body.video-mode, .vx { overscroll-behavior-x: contain; }
+.vx-body { touch-action: pan-y pinch-zoom; }
