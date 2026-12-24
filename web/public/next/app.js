@@ -35,7 +35,7 @@ import {
 } from "/next/issues.js?v=11";
 import { compose, next, back, category, setPoint } from "/next/compose.js?v=11";
 import { toggle, manage } from "/next/feed.js?v=1";
-import { videos } from "/next/videos.js?v=13";
+import { videos } from "/next/videos.js?v=14";
 import { ask } from "/next/ask.js?v=1";
 let selected = { id: "IN", name: "India", path: ["IN"] },
   idx,
@@ -63,12 +63,12 @@ function route() {
     location.replace("#/videos");
     return;
   }
-  const videoMode = h === "/videos" || h === "/report-video";
+  const videoMode = h === "/videos" || h === "/report-video" || h.startsWith("/p/");
   // The video pages are full pages: the map stays hidden until the reader goes back to Explore.
   document.body.classList.toggle("video-mode", videoMode);
   if (videoMode) {
     setNav("feed");
-    videos(h === "/report-video");
+    videos(h.startsWith("/p/") ? decodeURIComponent(h.slice(3)) : h === "/report-video");
     return;
   }
   setNav("explore");

@@ -25,6 +25,31 @@ let cleanup = [];
 let loading = 0;
 // Feed search and filters stay while switching between For you and All India.
 const filter = { q: "", cat: "", tag: "" };
+let sortMode = localStorage.getItem("nx-sort") || "hot";
+
+// Reading languages (Azure Translator codes) with their own names.
+const LANGS = [
+  ["en", "English"], ["hi", "हिन्दी"], ["bn", "বাংলা"], ["te", "తెలుగు"], ["mr", "मराठी"], ["ta", "தமிழ்"], ["gu", "ગુજરાતી"],
+  ["kn", "ಕನ್ನಡ"], ["ml", "മലയാളം"], ["pa", "ਪੰਜਾਬੀ"], ["or", "ଓଡ଼ିଆ"], ["ur", "اردو"], ["as", "অসমীয়া"],
+];
+function readerLang() {
+  const saved = localStorage.getItem("nx-lang");
+  if (saved && LANGS.some(([c]) => c === saved)) return saved;
+  const browser = (navigator.language || "en").slice(0, 2);
+  return LANGS.some(([c]) => c === browser) ? browser : "en";
+}
+// Offer translation when the reader prefers another language, or the post is in a script other than Latin.
+function wantsTranslate(item) {
+  const text = (item.title || "") + " " + (item.text || "");
+  return readerLang() !== "en" || /[^\u0000-\u024f\s\p{P}\p{S}\d]/u.test(text);
+}
+
+// A note from the team, pinned above the feed until the reader dismisses it.
+const PINNED = {
+  id: "ads-2026-12",
+  title: "Why there is now a small ad in the app",
+  text: "Sorry! To keep the servers running for lakhs of riders, the Android app now shows one small banner on its Home screen. It hides after 30 seconds and never appears while you ride or in this feed. Prefer no ads at all? A donation of any size helps us remove them.",
+};
 
 export function youtubeId(value) {
   const text = String(value || "").trim();
@@ -292,17 +317,21 @@ function card(item, categories) {
   node.innerHTML = html`<header class="vx-head">
       <span class="vx-avatar ${anonymous ? "anon" : ""}" style="--h:${hue(author)}">${anonymous ? "🕶️" : esc(initials(author))}</span>
       <div>
-        <b>${esc(author)} ${guestTag(item)}</b>
+        <b>${anonymous ? esc(author) : html`<a class="vx-author" href="#/p/${esc(item.author.handle)}">${esc(author)}</a>`} ${guestTag(item)}</b>
         <small>📍 ${esc(item.place || item.unitName || "India")} · ${esc(ago(item.at))}</small>
       </div>
       <span class="vx-badge">${emoji} ${esc(category?.name || item.customCategory || "Community")}</span>
     </header>
     <button class="vx-media" type="button" aria-label="Open and discuss: ${esc(item.title)}">${media}</button>
     <footer class="vx-actions">
-      <button type="button" class="vx-up" aria-pressed="${pressed}" aria-label="Upvote">
-        <span>▲</span><b>${esc(item.up || 0)}</b>
-      </button>
+      <span class="vx-votes">
+        <button type="button" class="vx-up" aria-pressed="${pressed}" aria-label="Upvote">
+          <span>▲</span><b>${esc(item.up || 0)}</b>
+        </button>
+        <button type="button" class="vx-down" aria-pressed="${item.my?.vote === -1}" aria-label="Downvote"><span>▼</span></button>
+      </span>
       <button type="button" class="vx-talk"><span>💬</span><b>${esc(item.comments || 0)}</b> Discuss</button>
+      ${wantsTranslate(item) ? html`<button type="button" class="vx-tr" aria-label="Translate">🌐</button>` : ""}
       <button type="button" class="vx-share" aria-label="Share"><span>↗</span> Share</button>
     </footer>
     ${kind === "text" ? "" : kind === "photo" ? html`<p class="vx-text vx-full"><b>${esc(item.title)}</b>${esc(caption(item))}</p>` : !caption(item) ? "" : html`<p class="vx-text">${esc(caption(item))}</p>`}
@@ -332,14 +361,17 @@ function card(item, categories) {
     await open();
     document.querySelector("#comment-text")?.focus();
   };
-  node.querySelector(".vx-up").onclick = async (event) => {
+  const vote = async (value, event) => {
     const button = event.currentTarget;
     try {
-      const on = button.getAttribute("aria-pressed") !== "true";
-      const next = await post("/v2/issues/" + item.id + "/vote", { v: on ? 1 : 0 });
-      button.setAttribute("aria-pressed", String(next.my?.vote === 1));
-      button.querySelector("b").textContent = next.up || 0;
-      if (on) {
+      const mine = item.my?.vote || 0;
+      const next = await post("/v2/issues/" + item.id + "/vote", { v: mine === value ? 0 : value });
+      item.my = { ...(item.my || {}), vote: next.my?.vote || 0 };
+      item.up = next.up || 0;
+      node.querySelector(".vx-up").setAttribute("aria-pressed", String(item.my.vote === 1));
+      node.querySelector(".vx-down").setAttribute("aria-pressed", String(item.my.vote === -1));
+      node.querySelector(".vx-up b").textContent = item.up;
+      if (item.my.vote === value) {
         button.classList.remove("pop");
         void button.offsetWidth;
         button.classList.add("pop");
@@ -348,6 +380,30 @@ function card(item, categories) {
       toast(error.message);
     }
   };
+  node.querySelector(".vx-up").onclick = (event) => vote(1, event);
+  node.querySelector(".vx-down").onclick = (event) => vote(-1, event);
+  node.querySelector(".vx-tr")?.addEventListener("click", async (event) => {
+    const button = event.currentTarget;
+    const box = node.querySelector(".vx-text, .vx-quote, .vx-title");
+    if (!box) return;
+    if (button.dataset.original) {
+      box.textContent = button.dataset.original;
+      delete button.dataset.original;
+      button.textContent = "🌐";
+      return;
+    }
+    button.disabled = true;
+    try {
+      const out = await post("/v2/translate", { id: item.id, to: readerLang() });
+      button.dataset.original = box.textContent;
+      box.textContent = box.classList.contains("vx-title") ? out.title : out.text || out.title;
+      button.textContent = "🌐 Original";
+    } catch (error) {
+      toast(error.message);
+    } finally {
+      button.disabled = false;
+    }
+  });
   node.querySelector(".vx-share").onclick = async () => {
     const url = location.origin + "/next#/i/" + item.id;
     try {
@@ -371,13 +427,14 @@ function caption(item) {
 function chips(profile) {
   const labels = profile?.subLabels || {};
   const own = profile?.placeTopics || {};
-  const subs = (profile?.subs || []).filter((t) => /^(u|c|x):/.test(t));
+  const subs = (profile?.subs || []).filter((t) => /^(u|c|x|p):/.test(t));
   return subs
     .map((t) => {
       const name = labels[t] || t.slice(2);
       if (t.startsWith("u:"))
         return html`<span class="vx-story"><i>📍</i>${esc(t === "u:IN" ? "India-wide" : name)}${own[t]?.length ? html` <small>· ${own[t].length} ${own[t].length === 1 ? "topic" : "topics"}</small>` : ""}</span>`;
       if (t.startsWith("x:")) return html`<span class="vx-story topic"><i>#</i>${esc(t.slice(2))}</span>`;
+      if (t.startsWith("p:")) return html`<a class="vx-story" href="#/p/${esc(t.slice(2))}"><i>👤</i>${esc(name)}</a>`;
       return html`<span class="vx-story topic"><i>${look(t.slice(2)).emoji}</i>${esc(name)}</span>`;
     })
     .join("");
@@ -385,6 +442,8 @@ function chips(profile) {
 
 function timeline(root, categories, profile) {
   const personal = !!profile && tab === "foryou";
+  const inApp = document.documentElement.classList.contains("in-app");
+  const pinnedHidden = localStorage.getItem("nx-pinned-" + PINNED.id) === "1";
   root.innerHTML = html`${personal
       ? html`<div class="vx-stories" aria-label="Your areas and interests">
           ${chips(profile)}<button type="button" class="vx-story edit">✏️ Edit</button>
@@ -397,10 +456,44 @@ function timeline(root, categories, profile) {
         <div class="vx-suggest" role="listbox" hidden></div>
       </div>
     </div>
+    <div class="vx-toolbar">
+      <div class="vx-seg" role="radiogroup" aria-label="Sort posts">
+        <button type="button" role="radio" data-sort="hot" aria-checked="${sortMode === "hot"}">🔥 Hot</button>
+        <button type="button" role="radio" data-sort="new" aria-checked="${sortMode === "new"}">🕒 Latest</button>
+      </div>
+      <label class="vx-lang">🌐<select aria-label="Reading language">${LANGS.map(([c, n]) => html`<option value="${c}" ${c === readerLang() ? "selected" : ""}>${esc(n)}</option>`).join("")}</select></label>
+    </div>
     <div class="vx-active" aria-live="polite"></div>
+    ${pinnedHidden
+      ? ""
+      : html`<article class="vx-card vx-pinned">
+          <header class="vx-head"><span class="vx-avatar">📌</span><div><b>Pinned · Dear Gormint team</b><small>A note from us</small></div>
+            <button type="button" class="vx-x" aria-label="Hide this note">×</button></header>
+          <p class="vx-text vx-full"><b>${esc(PINNED.title)}</b>${esc(inApp ? PINNED.text.replace(/ Prefer no ads at all\?.*$/, "") : PINNED.text)}</p>
+          ${inApp ? "" : html`<p class="vx-pin-link"><a href="https://razorpay.me/@aieduservices" target="_blank" rel="noopener">❤ Support Dear Gormint</a></p>`}
+        </article>`}
+    <section class="vx-news" hidden aria-label="Local news"></section>
     <div class="vx-feed">${skeletons()}</div>
     <p class="vx-status" role="status"></p>
     <button type="button" class="vx-more" hidden>Load more videos</button>`;
+  root.querySelector(".vx-pinned .vx-x")?.addEventListener("click", (event) => {
+    localStorage.setItem("nx-pinned-" + PINNED.id, "1");
+    event.target.closest(".vx-pinned").remove();
+  });
+  for (const b of root.querySelectorAll("[data-sort]"))
+    b.onclick = () => {
+      if (sortMode === b.dataset.sort) return;
+      sortMode = b.dataset.sort;
+      localStorage.setItem("nx-sort", sortMode);
+      for (const x of root.querySelectorAll("[data-sort]")) x.setAttribute("aria-checked", String(x.dataset.sort === sortMode));
+      restart();
+    };
+  root.querySelector(".vx-lang select").onchange = (event) => {
+    localStorage.setItem("nx-lang", event.target.value);
+    if (user()) put("/v2/me", { lang: event.target.value }, { auth: true }).catch(() => {});
+    timeline(root, categories, profile);
+  };
+  localNews(root.querySelector(".vx-news"), personal ? profile : null);
   root.querySelector(".vx-story.edit")?.addEventListener("click", () => preferences(root, profile, categories));
   const feed = root.querySelector(".vx-feed");
   const more = root.querySelector(".vx-more");
@@ -508,7 +601,7 @@ function timeline(root, categories, profile) {
     status.textContent = "";
     try {
       const scope = personal ? "" : "&scope=all";
-      const params = ["q", "cat", "tag"].map((k) => (filter[k] ? "&" + k + "=" + encodeURIComponent(filter[k]) : "")).join("");
+      const params = ["q", "cat", "tag"].map((k) => (filter[k] ? "&" + k + "=" + encodeURIComponent(filter[k]) : "")).join("") + "&sort=" + sortMode;
       const result = await get("/v2/videos?limit=6" + scope + params + (cursor ? "&cursor=" + encodeURIComponent(cursor) : ""), {
         auth: personal,
       });
@@ -737,8 +830,9 @@ async function feedPage(panel, categories, current) {
   const subs = profile?.subs || [];
   const ready =
     !!profile &&
-    subs.some((t) => t.startsWith("u:")) &&
-    (subs.some((t) => /^[cx]:/.test(t)) || Object.values(profile.placeTopics || {}).some((v) => v.length));
+    (subs.some((t) => t.startsWith("p:")) ||
+      (subs.some((t) => t.startsWith("u:")) &&
+        (subs.some((t) => /^[cx]:/.test(t)) || Object.values(profile.placeTopics || {}).some((v) => v.length))));
   if (!tab) tab = ready ? "foryou" : "all";
   const inApp = document.documentElement.classList.contains("in-app");
   const NUDGE = "nx-signin-nudge";
@@ -805,6 +899,100 @@ async function feedPage(panel, categories, current) {
       draw();
     };
   draw();
+}
+
+/* ---------- Local news and profiles ---------- */
+
+async function localNews(section, profile) {
+  const labels = profile?.subLabels || {};
+  const places = profile
+    ? (profile.subs || []).filter((t) => t.startsWith("u:") && t !== "u:IN").slice(0, 3).map((t) => [t.slice(2), labels[t] || t.slice(2)])
+    : [];
+  if (!places.length) places.push(["IN", "India"]);
+  const draw = async (unitId) => {
+    try {
+      const data = await get("/v2/news?unit=" + encodeURIComponent(unitId) + "&lang=" + readerLang());
+      if (!section.isConnected) return;
+      if (!data.items?.length) {
+        section.hidden = true;
+        return;
+      }
+      section.hidden = false;
+      section.innerHTML = html`<header>
+          <b>📰 News ${places.length > 1 ? "" : html`about ${esc(data.place)}`}</b>
+          ${places.length > 1
+            ? html`<span class="vx-news-tabs">${places
+                .map(([id, name]) => html`<button type="button" data-unit="${esc(id)}" aria-pressed="${id === unitId}">${esc(name)}</button>`)
+                .join("")}</span>`
+            : ""}
+        </header>
+        <div class="vx-news-row">${data.items
+          .map(
+            (n) => html`<a class="vx-news-card" href="${esc(n.url)}" target="_blank" rel="noopener">
+              <b>${esc(n.title)}</b><small>${esc(n.source || "News")}${n.at ? " · " + esc(ago(n.at)) : ""}</small>
+            </a>`,
+          )
+          .join("")}</div>
+        <small class="vx-news-note">Headlines from Google News, linked to each publisher.</small>`;
+      for (const b of section.querySelectorAll("[data-unit]")) b.onclick = () => draw(b.dataset.unit);
+    } catch {
+      section.hidden = true;
+    }
+  };
+  draw(places[0][0]);
+}
+
+async function profilePage(panel, categories, handle, current) {
+  handle = String(handle || "").toLowerCase();
+  let data;
+  try {
+    data = await get("/v2/users/" + encodeURIComponent(handle), { auth: !!user() });
+  } catch (error) {
+    if (!current()) return;
+    panel.innerHTML = html`<div class="vx"><div class="vx-panel vx-empty"><span>🙈</span><h3>No such profile</h3><p>${esc(error.message)}</p>
+      <a class="vx-cta" href="#/videos">Back to the feed</a></div></div>`;
+    return;
+  }
+  if (!current()) return;
+  const me = user() ? await get("/v2/me", { auth: true }).catch(() => null) : null;
+  const following = (me?.subs || []).includes("p:" + handle);
+  panel.innerHTML = html`<div class="vx">
+    <a class="vx-back" href="#/videos">← Feed</a>
+    <header class="vx-panel vx-profile">
+      <span class="vx-avatar big" style="--h:${hue(data.name)}">${esc(initials(data.name))}</span>
+      <div>
+        <h2>${esc(data.name)}</h2>
+        <small>@${esc(data.handle)}${data.home ? " · 📍 " + esc(data.home) : ""}${data.joined ? " · joined " + esc(new Date(data.joined).toLocaleDateString(undefined, { month: "short", year: "numeric" })) : ""}</small>
+        <p class="vx-stats"><b>${esc(data.posts)}</b> posts · <b>${esc(data.up)}</b> upvotes</p>
+      </div>
+      ${me?.handle === data.handle ? "" : html`<button type="button" class="${following ? "vx-ghost" : "vx-cta"} vx-follow">${following ? "Following" : "Follow"}</button>`}
+    </header>
+    <div class="vx-feed"></div>
+  </div>`;
+  const feed = panel.querySelector(".vx-feed");
+  for (const item of data.items) feed.append(card(item, categories));
+  if (!data.items.length)
+    feed.innerHTML = html`<div class="vx-empty"><span>📝</span><h3>No public posts yet</h3><p>Only posts published “as me” appear here. Anonymous posts never do.</p></div>`;
+  panel.querySelector(".vx-follow")?.addEventListener("click", async (event) => {
+    const button = event.currentTarget;
+    await ensure();
+    const on = button.textContent.trim() !== "Following";
+    button.disabled = true;
+    try {
+      await put(
+        "/v2/me/subs",
+        on ? { add: ["p:" + handle], labels: { ["p:" + handle]: data.name } } : { remove: ["p:" + handle] },
+        { auth: true },
+      );
+      button.textContent = on ? "Following" : "Follow";
+      button.className = (on ? "vx-ghost" : "vx-cta") + " vx-follow";
+      toast(on ? "You will see their posts in For you." : "Unfollowed.");
+    } catch (error) {
+      toast(error.message);
+    } finally {
+      button.disabled = false;
+    }
+  });
 }
 
 /* ---------- Report ---------- */
@@ -1308,7 +1496,8 @@ export async function videos(reporting) {
   try {
     const { categories = [] } = await json("taxonomy.json");
     if (!current()) return;
-    if (reporting) reportPage(panel, categories);
+    if (typeof reporting === "string") await profilePage(panel, categories, reporting, current);
+    else if (reporting) reportPage(panel, categories);
     else await feedPage(panel, categories, current);
   } catch (error) {
     if (!current()) return;
@@ -1319,5 +1508,5 @@ export async function videos(reporting) {
 }
 
 window.addEventListener("hashchange", () => {
-  if (!["#/videos", "#/report-video"].includes(location.hash)) leave();
+  if (!["#/videos", "#/report-video"].includes(location.hash) && !location.hash.startsWith("#/p/")) leave();
 });

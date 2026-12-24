@@ -55,6 +55,14 @@ export async function request(path, { method = "GET", body = {}, headers = {} } 
     throw error;
   }
   if (route === "/v2/health") return { ok: true, ai: "rules" };
+  if (route === "/v2/news")
+    return {
+      place: params.get("unit") === "IN" ? "India" : "Sample district",
+      items: [1, 2, 3].map((n) => ({ title: `Sample civic headline ${n}: road repairs and water supply update`, url: "https://example.com/news/" + n, source: "Sample Times", at: Date.now() - n * 3600e3 })),
+    };
+  if (route === "/v2/translate") return { to: body.to, from: "en", title: "[" + body.to + "] translated title", text: "[" + body.to + "] translated text" };
+  if (route.startsWith("/v2/users/"))
+    return { handle: route.split("/").pop(), name: "Sample Person", home: "Sample district", joined: Date.now() - 86400e3 * 30, posts: 0, up: 0, items: [] };
   if (route === "/v2/me") {
     if (method === "DELETE") return {};
     return method === "PUT" ? Object.assign(me, body) : me;
