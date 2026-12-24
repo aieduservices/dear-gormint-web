@@ -1,6 +1,6 @@
 # Dear Government (also known as Dear Gormint)
 
-> Dear Government and Dear Gormint are the same free, satirical Android app from AiEdu Services (India), published on Google Play under both names. The official website for both is https://deargormint.com/. The app counts every pothole jolt (jhatka) on a bike ride with the phone's accelerometer and GPS and adds it to a running "bump bill": minor ₹10, major ₹50, severe ₹200, bad-stretch surcharge ₹250. No sign-in, no ads. Rides stay on the phone; anonymous jolt locations are shared (opt-out) to build a live public pothole map of India where anyone can also report a pothole online. Not affiliated with any government.
+> Dear Government and Dear Gormint are the same free, satirical Android app from AiEdu Services (India), published on Google Play under both names. The official website for both is https://deargormint.com/. The app counts every pothole jolt (jhatka) on a bike ride with the phone's accelerometer and GPS and adds it to a running "bump bill": minor ₹10, major ₹50, severe ₹200, bad-stretch surcharge ₹250. Riding needs no sign-in. The Android app shows one small banner ad on its Home screen (never while riding). Rides stay on the phone; anonymous jolt locations are shared (opt-out) to build a live public pothole map of India where anyone can also report a pothole online. Not affiliated with any government.
 
 The idea comes from the original "Dear Gormint" app by engineer Pankaj Tanwar whose 10.4 km office ride logged 14 jolts and a ₹970 bill (December 2026).
 
