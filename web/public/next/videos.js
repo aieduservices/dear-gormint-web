@@ -1,5 +1,5 @@
 import { get, put, post, mediaUrl, deleteKeys } from "/next/api.js?v=11";
-import { user, ensure } from "/next/auth.js?v=2";
+import { user, ensure, auth } from "/next/auth.js?v=2";
 import { children, json, districtOf, unit } from "/next/data.js?v=1";
 import { placeAt, position } from "/next/map.js?v=2";
 import { esc, html, toast } from "/next/ui.js?v=1";
@@ -740,19 +740,47 @@ async function feedPage(panel, categories, current) {
     subs.some((t) => t.startsWith("u:")) &&
     (subs.some((t) => /^[cx]:/.test(t)) || Object.values(profile.placeTopics || {}).some((v) => v.length));
   if (!tab) tab = ready ? "foryou" : "all";
+  const inApp = document.documentElement.classList.contains("in-app");
+  const NUDGE = "nx-signin-nudge";
+  const nudge = !user() && Date.now() - Number(localStorage.getItem(NUDGE) || 0) > 3 * 86400000;
   panel.innerHTML = html`<div class="vx">
     ${hero(
       "LIVE FROM YOUR STREETS",
       "Citizen <em>reporter</em>",
       "News from real people in real places. Anonymous by default.",
-      html`<a class="vx-cta" href="#/report-video">➕ Post</a>`,
+      html`<div class="vx-hero-actions">
+        <a class="vx-cta" href="#/report-video">➕ Post</a>
+        ${user()
+          ? inApp
+            ? html`<button type="button" class="vx-ghost vx-account" aria-label="Your account">👤</button>`
+            : ""
+          : html`<button type="button" class="vx-ghost vx-signin">Sign in</button>`}
+      </div>`,
     )}
+    ${nudge
+      ? html`<div class="vx-nudge" role="note">
+          <span>👋</span>
+          <p><b>Get a feed for your area.</b> Sign in to follow your state, district or village and the topics you care about. Posting stays anonymous.</p>
+          <div><button type="button" class="vx-cta vx-signin">Sign in</button><button type="button" class="vx-ghost vx-later">Not now</button></div>
+        </div>`
+      : ""}
     <div class="vx-tabs" role="tablist">
       <button role="tab" data-tab="foryou" aria-selected="${tab === "foryou"}">✨ For you</button>
       <button role="tab" data-tab="all" aria-selected="${tab === "all"}">🗺️ All India</button>
     </div>
     <div class="vx-body"></div>
   </div>`;
+  for (const b of panel.querySelectorAll(".vx-signin"))
+    b.onclick = async () => {
+      await ensure();
+      tab = "foryou"; // land on the setup for a personal feed
+      if (current()) feedPage(panel, categories, current);
+    };
+  panel.querySelector(".vx-later")?.addEventListener("click", (event) => {
+    localStorage.setItem(NUDGE, String(Date.now()));
+    event.target.closest(".vx-nudge").remove();
+  });
+  panel.querySelector(".vx-account")?.addEventListener("click", () => auth("signin"));
   const root = panel.querySelector(".vx-body");
   const draw = () => {
     leave();
@@ -764,7 +792,10 @@ async function feedPage(panel, categories, current) {
         <p>Sign in and follow anything from a whole state to your own village. We’ll show you only what happens there.</p>
         <button type="button" class="vx-cta">Sign in to personalise</button>
       </div>`;
-      root.querySelector("button").onclick = () => ensure();
+      root.querySelector("button").onclick = async () => {
+        await ensure();
+        if (current()) feedPage(panel, categories, current);
+      };
     } else if (tab === "foryou" && !ready) preferences(root, profile, categories, true);
     else timeline(root, categories, profile);
   };
