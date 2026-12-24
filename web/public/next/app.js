@@ -239,7 +239,7 @@ function about() {
           ${/DearGormintApp/.test(navigator.userAgent)
             ? "" // donations are not offered inside the Android app (Google Play rules)
             : html`<h3>Support</h3>
-                <p>Dear Gormint is free, ad-free and open source. Donations keep the servers running.</p>
+                <p>Dear Gormint is free and open source. Donations keep the servers running.</p>
                 <a class="portal" href="https://razorpay.me/@aieduservices" target="_blank" rel="noopener">&#10084; Donate via Razorpay ${icon("external", 16)}</a>`}
         </div>`,
     ),
