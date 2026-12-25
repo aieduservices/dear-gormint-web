@@ -45,5 +45,5 @@ python scripts/validate_directory.py   # checks the road-authority directory
 ```
 
 ## Configuration
-The API endpoint is configuration, never committed: the pages reference it through the `__API_BASE__` placeholder.
+The API endpoint is configuration, never committed: the pages reference it through the `__API_BASE__` placeholder. The optional Programmable Search Element id for the "Official sources" panel uses `__PSE_CX__` in `web/public/next/config.js`; left unreplaced, the panel shows only the Google link and paste box.
 For local previews replace the placeholder in a temporary copy of `web/public` with any API base URL.

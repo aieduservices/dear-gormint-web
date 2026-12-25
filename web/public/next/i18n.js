@@ -1,5 +1,5 @@
-import { post, put } from "/next/api.js?v=13";
-import { user } from "/next/auth.js?v=4";
+import { post, put } from "/next/api.js?v=14";
+import { user } from "/next/auth.js?v=5";
 import { html, esc } from "/next/ui.js?v=1";
 
 // Reading languages (Azure Translator codes) with their own names.

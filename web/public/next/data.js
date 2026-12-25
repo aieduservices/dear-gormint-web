@@ -15,7 +15,7 @@ export async function json(path) {
   if (cache.has(path)) return cache.get(path);
   const promise = (async () => {
     if (mock() && !realData()) {
-      const fixture = await import("/next/dev/fixtures.js?v=3");
+      const fixture = await import("/next/dev/fixtures.js?v=4");
       if (!(path in fixture.data)) throw Error("No open data yet");
       return fixture.data[path];
     }

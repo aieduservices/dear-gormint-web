@@ -1,13 +1,14 @@
 import { html } from "/next/ui.js?v=1";
-import { get, post, del, scope, mediaUrl, deleteKeys, removeItem } from "/next/api.js?v=13";
+import { get, post, del, scope, mediaUrl, deleteKeys, removeItem } from "/next/api.js?v=14";
 import { esc, empty, skeleton, ago, toast, sheet, closeSheet, source, follow, syncFollows } from "/next/ui.js?v=1";
 import { icon } from "/next/icons.js?v=1";
-import { json, unit as findUnit, districtOf, unitType } from "/next/data.js?v=2";
-import { user } from "/next/auth.js?v=4";
-import { asMeSwitch, guestTag } from "/next/anon.js?v=3";
-import { showGeo } from "/next/map.js?v=4";
-import { followButton, viewed, remember } from "/next/alerts.js?v=4";
-import { readerLang, autoTranslate, inReaderScript, translatePost, translateComment } from "/next/i18n.js?v=4";
+import { json, unit as findUnit, districtOf, unitType } from "/next/data.js?v=3";
+import { user } from "/next/auth.js?v=5";
+import { asMeSwitch, guestTag } from "/next/anon.js?v=4";
+import { showGeo } from "/next/map.js?v=5";
+import { helpFind } from "/next/research.js?v=1";
+import { followButton, viewed, remember } from "/next/alerts.js?v=5";
+import { readerLang, autoTranslate, inReaderScript, translatePost, translateComment } from "/next/i18n.js?v=5";
 
 let active;
 let myHandle;
@@ -761,6 +762,13 @@ function draftCard(draft, item, comment) {
         ? html`<span class="draft-sent">📨 Marked as sent</span>`
         : html`<button type="button" data-draft-sent="${esc(comment.id)}">I sent it</button>`}
     </div>
+    ${emails(draft.to).length
+      ? ""
+      : html`<div class="draft-help">
+          <p>No official email has been found for this office yet. You can help: one search on your phone is enough.</p>
+          <button type="button" class="px-btn find" data-draft-help="${esc(comment.id)}">🔎 Help find the right email</button>
+        </div>
+        <section class="draft-sources px-sources" hidden></section>`}
     ${calls(draft.calls)}
     ${authority.org || authority.role
       ? html`<p class="draft-authority">
@@ -845,7 +853,39 @@ function agentComment(comment, item) {
   </article>`;
 }
 
+/** The office the draft still needs an email for: the lowest level without one. */
+function roleToFind(draft, item) {
+  const levels = Array.isArray(draft.levels) ? draft.levels : [];
+  return (
+    levels.find((l) => !l.email)?.role ||
+    levels[0]?.role ||
+    (/^[UW]/.test(item.unit || "") ? "commissioner" : "bdo")
+  );
+}
+
 async function assistantAction(event, item) {
+  const help = event.target.closest("[data-draft-help]");
+  if (help) {
+    const comment = commentsData.find((c) => c.id === help.dataset.draftHelp);
+    if (!comment?.draft) return;
+    help.disabled = true;
+    try {
+      await helpFind({
+        unit: item.unit,
+        district: item.district || districtOf(item.unit, item.path || []),
+        role: roleToFind(comment.draft, item),
+        panel: help.closest(".draft-card").querySelector(".draft-sources"),
+        onDone: (ok) => {
+          if (ok) help.textContent = "✅ Sent — thank you";
+        },
+      });
+    } catch (error) {
+      toast(error.message);
+    } finally {
+      help.disabled = false;
+    }
+    return;
+  }
   const answer = event.target.closest("[data-agent-answer]");
   if (answer) {
     reply(answer.dataset.agentAnswer);
