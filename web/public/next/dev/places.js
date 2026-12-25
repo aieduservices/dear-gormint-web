@@ -80,7 +80,10 @@ const DIRECTORY = {
       ...upper,
     ],
     judiciary,
-    missing: ["ward_councillor", "ward_office"],
+    missing: [
+      { role: "ward_councillor", fallback: { role: "mla", label: "MLA, Hazaribagh assembly seat", org: "Jharkhand Legislative Assembly", person: "Sample MLA", email: "", phone: "94000-00000" } },
+      { role: "ward_office", fallback: { role: "commissioner", label: "Municipal Commissioner", org: "Hazaribag Municipal Corporation", person: "Sample Commissioner", email: "commissioner-hmc@example.gov.in", phone: "06546-000300" } },
+    ],
     candidates: {
       legislative: [
         entry("ward_councillor", "Ward councillor", { person: "Sample Councillor", phone: "94000-11111", sources: ["https://example-news.in/hazaribagh-ward-results"], method: "crowd", confidence: 0.3, hints: 2 }),
@@ -99,7 +102,10 @@ const DIRECTORY = {
       ...upper,
     ],
     judiciary,
-    missing: ["sarpanch", "gp_secretary"],
+    missing: [
+      "sarpanch",
+      { role: "gp_secretary", fallback: { role: "bdo", label: "Block Development Officer (BDO)", org: "Sadar block office (sample), Hazaribagh", person: "", email: "bdo-sadar-hzb@example.gov.in", phone: "06546-000400" } },
+    ],
   },
 };
 
@@ -114,6 +120,31 @@ const WORKS = {
   ],
 };
 
+// Department officers for Hazaribagh district (samples), one chain per topic.
+const dept = (cat, label, entries, missing = []) => ({ cat, label, entries, missing });
+const DEPARTMENTS = [
+  dept("police", "Police", [
+    entry("sp", "Superintendent of Police", { org: "Hazaribagh Police", person: "Sample SP", email: "sp-hzb@example.gov.in", phone: "06546-000500", portal: "https://hazaribagpolice.example.gov.in/", sources: ["https://hazaribag.nic.in/police/"] }),
+  ], ["sho"]),
+  dept("health", "Health", [
+    entry("civil_surgeon", "Civil Surgeon", { org: "Sadar Hospital, Hazaribagh", person: "Sample Civil Surgeon", email: "cs-hzb@example.gov.in", phone: "06546-000600", sources: ["https://hazaribag.nic.in/health/"] }),
+  ]),
+  dept("education", "Education", [
+    entry("deo", "District Education Officer", { org: "Education Department, Hazaribagh", email: "deo-hzb@example.gov.in", sources: ["https://hazaribag.nic.in/education/"], method: "directory", confidence: 0.6 }),
+  ], ["beo"]),
+  dept("electricity", "Electricity", [
+    entry("ee_electricity", "Executive Engineer (Electric Supply Division)", { org: "Jharkhand Bijli Vitran Nigam, Hazaribagh", phone: "06546-000700", sources: ["https://jbvnl.example.gov.in/"] }),
+  ]),
+  dept("water", "Water & drainage", [], [{ role: "ee_phed", label: "Executive Engineer (PHED, water)" }]),
+  dept("roads", "Roads & transport", [
+    entry("ee_pwd", "Executive Engineer (Road Construction)", { org: "Road Construction Department, Hazaribagh", person: "Sample EE", email: "ee-rcd-hzb@example.gov.in", phone: "06546-000800", sources: ["https://rcd.example.gov.in/"] }),
+  ]),
+];
+const DEPT_FALLBACKS = {
+  ee_phed: { role: "collector", label: "Deputy Commissioner (District Collector)", org: "District Administration, Hazaribagh", person: "Sample Officer (DC)", email: "dc-hzb@example.gov.in", phone: "06546-000200" },
+  sho: { role: "sp", label: "Superintendent of Police", org: "Hazaribagh Police", person: "Sample SP", email: "sp-hzb@example.gov.in", phone: "06546-000500" },
+};
+
 export function directory(unit) {
   const d = DIRECTORY[unit] || DIRECTORY[unit?.startsWith("G") || unit?.startsWith("V") || unit?.startsWith("B") ? "G930101" : "U802"];
   const p = PLACES.find((x) => x.unit === unit);
@@ -124,6 +155,8 @@ export function directory(unit) {
     branches: { legislative: d.legislative, executive: d.executive, judiciary: d.judiciary },
     missing: d.missing,
     candidates: d.candidates || {},
+    departments: DEPARTMENTS,
+    fallbacks: DEPT_FALLBACKS,
   };
 }
 

@@ -1,12 +1,12 @@
 import { html } from "/next/ui.js?v=1";
-import { json, unit, levelName, districtOf, unitType } from "/next/data.js?v=3";
-import { post, get, below, scope } from "/next/api.js?v=14";
-import { mine, anonymousDialog } from "/next/alerts.js?v=5";
-import { ensure, user } from "/next/auth.js?v=5";
-import { asMeSwitch } from "/next/anon.js?v=4";
+import { json, unit, levelName, districtOf, unitType } from "/next/data.js?v=4";
+import { post, get, below, scope } from "/next/api.js?v=15";
+import { mine, anonymousDialog } from "/next/alerts.js?v=6";
+import { ensure, user } from "/next/auth.js?v=6";
+import { asMeSwitch } from "/next/anon.js?v=5";
 import { sheet, closeSheet, esc, toast, empty } from "/next/ui.js?v=1";
 import { icon } from "/next/icons.js?v=1";
-import { picking, subscribe } from "/next/map.js?v=5";
+import { picking, subscribe } from "/next/map.js?v=6";
 let step = 1,
   form = { text: "", title: "", cat: "", sub: "", type: "problem", severity: 2, geo: {}, media: [] },
   place,
@@ -90,10 +90,12 @@ ${esc(form.text)}</textarea
       <small class="muted">Posts are public. Please do not include private information.</small>`;
   if (step === 2)
     body = html`<p>Suggestions are editable. Check that they reflect what you meant.</p>
+      ${suggestionLine()}
       <label>Title<input id="compose-title" value="${esc(form.title)}" maxlength="90" required /> </label>
       <div class="form-grid">
         <label
           >Category<select id="compose-cat">
+            <option value="auto" ${form.cat === "auto" ? "selected" : ""}>✨ Auto — we’ll route it</option>
             ${cats
               .map(
                 (x) =>
@@ -103,7 +105,7 @@ ${esc(form.text)}</textarea
               ? ""
               : html`<option value="other" ${form.cat === "other" ? "selected" : ""}>Other</option>`}
           </select></label
-        ><label
+        ><label ${form.cat === "auto" ? "hidden" : ""}
           >Subtopic<select id="compose-sub">
             ${(cats.find((x) => x.id === form.cat)?.subs || [])
               .map(
@@ -218,7 +220,7 @@ ${esc(form.text)}</textarea
     body = html`<p>Review before posting. Your post is public.</p>
       ${asMeSwitch("compose-as-me", form.asMe, "Post as me", "Off: posted anonymously, nothing links it to you. On: your profile name is shown.")}
       <div class="preview">
-        <span class="eyebrow">${esc(form.customCategory || cats.find((x) => x.id === form.cat)?.name || "Other")}</span>
+        <span class="eyebrow">${esc(form.cat === "auto" || !form.cat ? "✨ Auto — we’ll route it" : form.customCategory || cats.find((x) => x.id === form.cat)?.name || "Other")}</span>
         <h3>${esc(form.title || form.text.slice(0, 90))}</h3>
         <p>${esc(form.text)}</p>
         <small>${esc(place.names?.[form.unit] || place.name)} · ${esc(form.type)} · Severity ${esc(form.severity)}</small>
@@ -246,6 +248,19 @@ ${esc(form.text)}</textarea
     };
   if (step === 2) {
     responsible();
+    document.querySelector("#compose-suggest")?.addEventListener("click", () => {
+      form.cat = form.suggestion.cat;
+      form.sub = form.suggestion.sub || "other";
+      form.catChosen = true;
+      persist();
+      render();
+    });
+    document.querySelector("#compose-cat").onchange = () => {
+      form.catChosen = true;
+      capture();
+      form.sub = "";
+      render();
+    };
     document.querySelector("#compose-sub").onchange = () => {
       capture();
       responsible();
@@ -294,7 +309,26 @@ function capture() {
   if (step === 4) form.asMe = !!get("as-me")?.checked && !!user();
   persist();
 }
+const EMOJI = { roads: "🛣️", water: "💧", sewage: "🚽", waste: "♻️", electricity: "⚡", power: "⚡", health: "🏥", education: "🎒", police: "🚓", transport: "🚌" };
+/** "Suggested: 💧 Water › Drain" from /v2/ai/classify, with the office it goes to. */
+function suggestionLine() {
+  const s = form.suggestion;
+  if (!s?.cat || s.cat === "auto") return "";
+  const cat = cats.find((x) => x.id === s.cat);
+  const sub = s.sub && s.sub !== "other" ? cat?.subs?.find((x) => x.id === s.sub)?.name : "";
+  return html`<p class="compose-suggestion">
+    <span>${form.cat === s.cat ? "✅ Selected:" : "Suggested:"}</span>
+    <button type="button" id="compose-suggest">${EMOJI[s.cat] || "📣"} <span>${esc(cat?.name || s.cat)}</span>${sub ? html` › <span>${esc(sub)}</span>` : ""}</button>
+    ${s.dept?.label ? html`<small>📨 <span>Goes to:</span> <b>${esc(s.dept.label)}</b></small>` : ""}
+  </p>`;
+}
 async function responsible() {
+  if (form.cat === "auto") {
+    form.responsible = "We’ll route it to the right office.";
+    const element = document.querySelector("#compose-responsible");
+    if (element) element.textContent = form.suggestion?.dept?.label || form.responsible;
+    return;
+  }
   try {
     const params = new URLSearchParams({ cat: form.cat || "", sub: form.sub || "", unit: form.unit || place.id });
     const district = districtOf(form.unit || place.id, place.path || []);
@@ -314,11 +348,20 @@ export async function next() {
       return;
     }
     try {
-      draft = await post("/v2/ai/draft", below({ text: form.text, unit: place.id, path: place.path }, place.id));
+      const district = districtOf(place.id, place.path || []);
+      const [drafted, suggested] = await Promise.all([
+        post("/v2/ai/draft", below({ text: form.text, unit: place.id, path: place.path }, place.id)),
+        post("/v2/ai/classify", { title: form.text.split("\n")[0].slice(0, 90), text: form.text, media: [], unit: place.id, ...(district ? { district } : {}) }, { quiet: true }).catch(() => null),
+      ]);
+      draft = drafted;
+      form.suggestion = suggested;
+      // Pre-select only a confident suggestion and never over the reporter's own choice; otherwise "Auto".
+      const sure = suggested?.cat && suggested.cat !== "auto" && (suggested.confidence || 0) >= 0.7;
+      const keep = form.fixedCat || (form.catChosen && form.cat);
       Object.assign(form, {
         title: draft.title,
-        cat: form.fixedCat || draft.cat,
-        sub: !form.fixedCat || form.fixedCat === draft.cat ? draft.sub : "other",
+        cat: keep || (sure ? suggested.cat : "auto"),
+        sub: keep ? form.sub || "other" : sure ? suggested.sub || "other" : "",
         type: draft.type,
         severity: draft.severity,
         tags: (draft.tags || []).map((x) => "x:" + x),
@@ -350,8 +393,8 @@ export async function next() {
       const data = {
         title: form.title,
         text: form.text,
-        cat: form.cat || "other",
-        sub: form.sub || "other",
+        cat: form.cat || "auto",
+        sub: !form.cat || form.cat === "auto" ? undefined : form.sub || "other",
         customCategory: form.customCategory,
         unit: form.unit || place.id,
         type: form.type,

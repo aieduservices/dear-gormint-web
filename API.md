@@ -94,8 +94,13 @@ The v2 API lives in the API repository; the website relies on these feed routes 
 Explore uses `GET /places?q=` → `{"items":[{"unit","district","name","label","path","lat","lon","road","score"}]}`,
 `GET /explore?unit=&district=&road=` → `{"place","directory","works","stats","posts","news"}` and `GET /directory?unit=&district=` →
 `{"unit","place","rural","branches":{"legislative","executive","judiciary"},"missing"}`; drafts may carry `levels` and `calls`.
-Research: `GET /research/task?unit=&district=&role=` → `{"task","unit","role","label","query","why"}` and `POST /research/hints`
-`{"task","source":"app-google|pse|wiki|tip|paste","overview?","results":[{url,title,snippet}],"tip?":{email,phone,person,source}}`
-→ `{"ok","accepted"}`; directories may carry `candidates` per branch (method `crowd`) and entries with method `crowd-verified`.
+Reader tips: `POST /research/hints` `{"source":"tip","unit","district","role","tip":{email,phone,person,source},"results":[{url,title,snippet}]}`
+→ `{"ok","accepted"}` (other sources are rejected; `GET /research/task` is gone). Directories may carry `candidates` per branch
+(method `crowd`), entries with method `crowd-verified`, and `missing` items as `{role, fallback:{role,label,org,person,email,phone}}`;
+drafts may carry `intended: {role,label,org,person,reason}` when they go to the nearest office.
+`POST /ai/classify {title,text,media:[ids],unit,district}` → `{cat,sub,tags,type,severity,confidence,reason,dept?:{role,label}}`; posts may be sent with
+`cat:"auto"` (no `sub`) for the server to classify and route.
+Directories may also carry `departments: [{cat, label, entries:[entry], missing:[role|{role,label}]}]` (one officer chain per topic) with
+fallbacks in the `fallbacks` map by role.
 Issue views carry `followers`, `my.follow` (signed in) and `agent: {"state","at","priority"}`; assistant comments carry
 `agent: true`, `ask` and `draft`.

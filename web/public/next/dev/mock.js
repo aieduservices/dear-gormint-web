@@ -1,6 +1,6 @@
-import { issues, comments, t } from "/next/dev/fixtures.js?v=4";
-import { places, directory, explore } from "/next/dev/places.js?v=2";
-import { user } from "/next/auth.js?v=5";
+import { issues, comments, t } from "/next/dev/fixtures.js?v=5";
+import { places, directory, explore } from "/next/dev/places.js?v=3";
+import { user } from "/next/auth.js?v=6";
 
 let sequence = 1003;
 const saved = new Map();
@@ -72,6 +72,34 @@ function normalize(item) {
   return normalized;
 }
 
+// Keyword topic classifier standing in for /v2/ai/classify (text and photos on the server).
+const TOPICS = [
+  ["roads", "road", /pothole|road|sadak|gaddha|footpath|bridge/gi, { role: "ee_pwd", label: "Executive Engineer (Road Construction)" }],
+  ["water", "water", /drain|water|paani|pani|nali|sewer|tap/gi, { role: "ee_phed", label: "Executive Engineer (PHED, water)" }],
+  ["power", "power", /light|bijli|power|transformer|electric/gi, { role: "ee_electricity", label: "Executive Engineer (electricity)" }],
+  ["waste", "waste", /garbage|kachra|waste|dustbin|trash/gi, { role: "health_officer", label: "Municipal health officer" }],
+  ["health", "health", /hospital|doctor|clinic|medicine|ambulance/gi, { role: "civil_surgeon", label: "Civil Surgeon" }],
+];
+function classify(text = "", media = []) {
+  let best = null;
+  for (const [cat, sub, pattern, dept] of TOPICS) {
+    const hits = [...new Set((String(text).match(pattern) || []).map((w) => w.toLowerCase()))];
+    if (hits.length && (!best || hits.length > best.hits.length)) best = { cat, sub, dept, hits };
+  }
+  if (!best) return { cat: "auto", sub: "", tags: [], type: "problem", severity: 2, confidence: 0.2, reason: "Not sure yet; the server will decide from the full post." };
+  const confidence = Math.min(0.95, (best.hits.length >= 2 ? 0.85 : 0.6) + (media.length ? 0.1 : 0));
+  return {
+    cat: best.cat,
+    sub: best.sub,
+    tags: best.hits.slice(0, 3),
+    type: "problem",
+    severity: best.hits.length >= 2 ? 3 : 2,
+    confidence,
+    reason: "Matched: " + best.hits.join(", ") + (media.length ? " · and " + media.length + " photo(s)" : ""),
+    dept: best.dept,
+  };
+}
+
 // Set sessionStorage "nx-mock-human" to "1" to simulate a spike: guest writes then need the human check.
 async function humanChallenge() {
   const salt = Math.random().toString(16).slice(2) + "?expires=" + (Math.floor(Date.now() / 1000) + 600);
@@ -113,20 +141,14 @@ export async function request(path, { method = "GET", body = {}, headers = {} } 
     const value = issue(body.id);
     return { to: body.to, from: "en", title: "[" + body.to + "] " + (value?.title || "translated title"), text: "[" + body.to + "] " + (value?.text || "translated text") };
   }
-  if (route === "/v2/research/task") {
-    const unit = params.get("unit") || "";
-    const role = params.get("role") || "";
-    const place = places(unit === "U802" ? "Hazaribag" : unit === "G930101" ? "Bahadko Kalan" : unit)[0]?.name || unit;
-    const label = { bdo: "Block Development Officer", commissioner: "Municipal Commissioner", ward_councillor: "Ward councillor", ward_office: "Ward office", gp_secretary: "Panchayat secretary", sarpanch: "Sarpanch" }[role] || role;
-    return { task: "mock-" + unit + "-" + role + "-" + new Date().toISOString().slice(0, 10), unit, role, label, query: label + " " + place + " email phone", why: "No official email or phone has been found for this office yet." };
-  }
+  if (route === "/v2/research/task") throw Object.assign(Error("Research now runs on our servers."), { status: 410 });
   if (route === "/v2/research/hints") {
-    const results = Array.isArray(body.results) ? body.results : [];
-    if (!body.task || !["app-google", "pse", "wiki", "tip", "paste"].includes(body.source) || results.length > 10 || JSON.stringify(body).length > 65536)
+    // Only reader tips remain: searching happens on the server.
+    if (body.source !== "tip" || !body.unit || !body.role || JSON.stringify(body).length > 65536 || (body.results || []).length > 10)
       throw Object.assign(Error("These hints could not be accepted."), { status: 400 });
-    if (body.source === "tip" && !/^https?:\/\//.test(body.tip?.source || "")) throw Object.assign(Error("A source link is required."), { status: 400 });
+    if (!/^https?:\/\//.test(body.tip?.source || "")) throw Object.assign(Error("A source link is required."), { status: 400 });
     hints.push({ ...body, at: Date.now() });
-    return { ok: true, accepted: results.length + (body.tip ? 1 : 0) + (body.overview ? 1 : 0) };
+    return { ok: true, accepted: 1 };
   }
   if (route === "/v2/places") return { items: places(params.get("q") || "") };
   if (route === "/v2/directory") return directory(params.get("unit") || "");
@@ -212,6 +234,7 @@ export async function request(path, { method = "GET", body = {}, headers = {} } 
       text: "The available records show two open reports.",
       sources: [{ name: "Community reports", url: "https://deargormint.com/next#/feed" }],
     };
+  if (route === "/v2/ai/classify") return classify((body.title || "") + " " + (body.text || ""), body.media || []);
   if (route === "/v2/ai/draft") {
     const text = body.text || "";
     const cat = /drain|water/i.test(text) ? "water" : /light|power/i.test(text) ? "electricity" : "roads";
@@ -235,12 +258,26 @@ export async function request(path, { method = "GET", body = {}, headers = {} } 
       basis: "Local body responsibility",
       url: "https://lgdirectory.gov.in/",
     };
-  if (route === "/v2/stats")
-    return { open: 2, closed: 0, byCat: { water: { open: 1, closed: 0 }, electricity: { open: 1, closed: 0 } } };
+  if (route === "/v2/stats") {
+    const id = params.get("unit");
+    if (!id || id === "IN" || id.startsWith("G25") || id.startsWith("D549"))
+      return { open: 2, closed: 0, byCat: { water: { open: 1, closed: 0 }, electricity: { open: 1, closed: 0 } } };
+    const byCat = {};
+    for (const item of [...saved.values(), ...issues].filter((x) => x.unit === id || x.path?.includes(id))) {
+      byCat[item.cat] ||= { open: 0, closed: 0 };
+      byCat[item.cat][item.status === "closed" ? "closed" : "open"]++;
+    }
+    return { open: Object.values(byCat).reduce((n, c) => n + c.open, 0), closed: Object.values(byCat).reduce((n, c) => n + c.closed, 0), byCat };
+  }
   if (route === "/v2/map") return { children: {} };
   if (route === "/v1/potholes") return { items: [] };
   if (route === "/v2/feed" || route === "/v2/issues" || route === "/v2/videos") {
     if (method === "POST") {
+      // "auto": the server picks the topic from the text (and photos) and routes the post.
+      if (body.cat === "auto") {
+        const picked = classify(body.text, body.media || []);
+        body = { ...body, cat: picked.cat === "auto" ? "other" : picked.cat, sub: picked.sub || "other", autoRouted: true };
+      }
       const value = {
         ...issues[0],
         ...body,
@@ -260,6 +297,7 @@ export async function request(path, { method = "GET", body = {}, headers = {} } 
         media: (body.media || []).map((id) => ({ id, kind: kinds.get(id), url: "/v2/media/" + id })),
       };
       saved.set(value.id, value);
+      globalThis.nxMock.lastPost = value;
       return { ...normalize(value), ...(body.asMe ? {} : { deleteKey: "mock-key-" + value.id }) };
     }
     let list = [...saved.values(), ...issues];
@@ -267,7 +305,7 @@ export async function request(path, { method = "GET", body = {}, headers = {} } 
     if (params.get("unit") && params.get("unit") !== "IN") {
       const id = params.get("unit");
       if (new URLSearchParams(location.search).get("real") === "1") {
-        const { unit } = await import("/next/data.js?v=3");
+        const { unit } = await import("/next/data.js?v=4");
         const place = await unit(id, {
           district: params.get("district"),
           path: ["IN", "S29", params.get("district"), id],

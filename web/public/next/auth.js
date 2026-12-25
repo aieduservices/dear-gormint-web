@@ -1,5 +1,5 @@
 import { html } from "/next/ui.js?v=1";
-import { configured, mock, unit } from "/next/data.js?v=3";
+import { configured, mock, unit } from "/next/data.js?v=4";
 import { sheet, closeSheet, toast, esc } from "/next/ui.js?v=1";
 import { icon } from "/next/icons.js?v=1";
 
@@ -421,7 +421,7 @@ export async function account() {
         <button class="danger" data-action="delete-account">Delete account</button>
       </div>`,
   );
-  const api = await import("/next/api.js?v=14");
+  const api = await import("/next/api.js?v=15");
   try {
     const profile = await api.get("/v2/me", { auth: true });
     for (const name of ["name", "handle"]) {
@@ -463,7 +463,7 @@ export async function deleteAccount() {
 }
 
 export async function deleteAccountConfirm() {
-  const api = await import("/next/api.js?v=14");
+  const api = await import("/next/api.js?v=15");
   try {
     await api.del("/v2/me", { auth: true });
     await firebase("delete", { idToken: await token() });
