@@ -1,7 +1,7 @@
 import { html } from "/next/ui.js?v=1";
 import { json, unit, levelName, districtOf, unitType } from "/next/data.js?v=1";
 import { post, get, below, scope } from "/next/api.js?v=12";
-import { mine, anonymousDialog } from "/next/alerts.js?v=2";
+import { mine, anonymousDialog } from "/next/alerts.js?v=3";
 import { ensure, user } from "/next/auth.js?v=3";
 import { asMeSwitch } from "/next/anon.js?v=2";
 import { sheet, closeSheet, esc, toast, empty } from "/next/ui.js?v=1";

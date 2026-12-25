@@ -3,7 +3,7 @@ import { index, unit, children, levelName, synonyms, json, districtOf, unitType 
 import { get, scope } from "/next/api.js?v=12";
 import { esc, fmt, money, empty, skeleton, source, follow, btn, date } from "/next/ui.js?v=1";
 import { icon } from "/next/icons.js?v=1";
-import { issueCards, categoryGrid } from "/next/issues.js?v=13";
+import { issueCards, categoryGrid } from "/next/issues.js?v=14";
 let idx,
   selected,
   tab = "overview",
