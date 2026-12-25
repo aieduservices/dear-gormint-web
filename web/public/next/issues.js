@@ -1,13 +1,13 @@
 import { html } from "/next/ui.js?v=1";
-import { get, post, del, scope, mediaUrl, deleteKeys, removeItem } from "/next/api.js?v=12";
+import { get, post, del, scope, mediaUrl, deleteKeys, removeItem } from "/next/api.js?v=13";
 import { esc, empty, skeleton, ago, toast, sheet, closeSheet, source, follow, syncFollows } from "/next/ui.js?v=1";
 import { icon } from "/next/icons.js?v=1";
-import { json, unit as findUnit, districtOf, unitType } from "/next/data.js?v=1";
-import { user } from "/next/auth.js?v=3";
-import { asMeSwitch, guestTag } from "/next/anon.js?v=2";
-import { showGeo } from "/next/map.js?v=3";
-import { followButton, viewed, remember } from "/next/alerts.js?v=3";
-import { readerLang, autoTranslate, inReaderScript, translatePost, translateComment } from "/next/i18n.js?v=3";
+import { json, unit as findUnit, districtOf, unitType } from "/next/data.js?v=2";
+import { user } from "/next/auth.js?v=4";
+import { asMeSwitch, guestTag } from "/next/anon.js?v=3";
+import { showGeo } from "/next/map.js?v=4";
+import { followButton, viewed, remember } from "/next/alerts.js?v=4";
+import { readerLang, autoTranslate, inReaderScript, translatePost, translateComment } from "/next/i18n.js?v=4";
 
 let active;
 let myHandle;
@@ -748,8 +748,8 @@ function draftCard(draft, item, comment) {
     <header><span aria-hidden="true">✉️</span> <b>Email draft</b> <small>Send it from your own email address</small></header>
     <dl>
       <dt>To</dt>
-      <dd translate="no">${esc(emails(draft.to).join(", ") || "—")}</dd>
-      ${emails(draft.cc).length ? html`<dt>Cc</dt><dd translate="no">${esc(emails(draft.cc).join(", "))}</dd>` : ""}
+      <dd>${chips(emails(draft.to), draft.levels) || "—"}</dd>
+      ${emails(draft.cc).length ? html`<dt>Cc</dt><dd>${chips(emails(draft.cc), draft.levels)}</dd>` : ""}
       <dt>Subject</dt>
       <dd translate="no">${esc(draft.subject || "")}</dd>
     </dl>
@@ -761,6 +761,7 @@ function draftCard(draft, item, comment) {
         ? html`<span class="draft-sent">📨 Marked as sent</span>`
         : html`<button type="button" data-draft-sent="${esc(comment.id)}">I sent it</button>`}
     </div>
+    ${calls(draft.calls)}
     ${authority.org || authority.role
       ? html`<p class="draft-authority">
           <b translate="no">${esc(authority.org || "")}</b>
@@ -779,6 +780,36 @@ function draftCard(draft, item, comment) {
         >`
       : ""}
   </section>`;
+}
+
+/** Each address as a chip named after its level (BDO, Collector, MLA…), from the draft's `levels`. */
+function chips(list, levels = []) {
+  return list
+    .map((email) => {
+      const level = (Array.isArray(levels) ? levels : []).find((l) => String(l.email || "").toLowerCase() === email.toLowerCase());
+      return html`<span class="lv-chip">${level?.label ? html`<small>${esc(level.label)}</small>` : ""}<span translate="no">${esc(email)}</span></span>`;
+    })
+    .join("");
+}
+
+function calls(list) {
+  const rows = (Array.isArray(list) ? list : []).filter((c) => /\d{6,}/.test(String(c.phone || "").replace(/\D/g, "")));
+  if (!rows.length) return "";
+  return html`<div class="draft-calls">
+    <p><b>📞 Call</b> <span>Also call them — a call plus an email gets faster action.</span></p>
+    <ul>
+      ${rows
+        .map(
+          (c) => html`<li>
+            <a class="call" href="tel:${esc(String(c.phone).replace(/[^\d+]/g, ""))}">📞 Call</a>
+            <span><b>${esc(c.label || c.role || "")}</b>
+              <small>${[c.person ? html`<span translate="no">${esc(c.person)}</span>` : "", c.org ? esc(c.org) : ""].filter(Boolean).join(" · ")}</small>
+              <small translate="no">${esc(c.phone)}</small></span>
+          </li>`,
+        )
+        .join("")}
+    </ul>
+  </div>`;
 }
 
 function safeHttps(value) {

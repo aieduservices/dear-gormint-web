@@ -91,5 +91,8 @@ The v2 API lives in the API repository; the website relies on these feed routes 
 `{"items":[{"id","title","status","up","comments","followers","at","updatedAt","last","agent"}]}`), `GET /me/posts`, `GET /me/follows`,
 `POST /issues/{id}/agent/sent` (owner or `X-Delete-Key`), `GET /authorities?unit=`, and `POST /translate` with either
 `{"id","comment?","to"}` or `{"texts":[...],"to"}` (max 60 strings of up to 300 characters) → `{"to","texts":[...]}`.
+Explore uses `GET /places?q=` → `{"items":[{"unit","district","name","label","path","lat","lon","road","score"}]}`,
+`GET /explore?unit=&district=&road=` → `{"place","directory","works","stats","posts","news"}` and `GET /directory?unit=&district=` →
+`{"unit","place","rural","branches":{"legislative","executive","judiciary"},"missing"}`; drafts may carry `levels` and `calls`.
 Issue views carry `followers`, `my.follow` (signed in) and `agent: {"state","at","priority"}`; assistant comments carry
 `agent: true`, `ask` and `draft`.

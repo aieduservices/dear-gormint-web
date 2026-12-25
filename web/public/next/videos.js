@@ -1,13 +1,13 @@
-import { get, put, post, mediaUrl, TRACE_MS } from "/next/api.js?v=12";
-import { user, ensure, auth } from "/next/auth.js?v=3";
-import { children, json, districtOf, unit } from "/next/data.js?v=1";
-import { placeAt, position } from "/next/map.js?v=3";
+import { get, put, post, mediaUrl, TRACE_MS } from "/next/api.js?v=13";
+import { user, ensure, auth } from "/next/auth.js?v=4";
+import { children, json, districtOf, unit } from "/next/data.js?v=2";
+import { placeAt, position } from "/next/map.js?v=4";
 import { esc, html, toast } from "/next/ui.js?v=1";
-import { uploadMedia } from "/next/compose.js?v=14";
-import { openIssue } from "/next/issues.js?v=14";
-import { followButton, bellButton, paintBells, mine, anonymousDialog } from "/next/alerts.js?v=3";
-import { readerLang, inReaderScript, autoTranslate, translatePost, langPicker } from "/next/i18n.js?v=3";
-import { guestTag } from "/next/anon.js?v=2";
+import { uploadMedia } from "/next/compose.js?v=15";
+import { openIssue } from "/next/issues.js?v=15";
+import { followButton, bellButton, paintBells, mine, anonymousDialog } from "/next/alerts.js?v=4";
+import { readerLang, inReaderScript, autoTranslate, translatePost, langPicker } from "/next/i18n.js?v=4";
+import { guestTag } from "/next/anon.js?v=3";
 
 const MAX_BYTES = 30 * 1024 * 1024;
 const MAX_SECONDS = 180;
@@ -267,7 +267,24 @@ function placePicker(container, onChange = () => {}) {
     }
   }
   expand();
-  return () => path.at(-1);
+  const current = () => path.at(-1);
+  // Opens the picker at a known place (from Explore); places missing from the static data are kept as they are.
+  current.preset = async (place) => {
+    try {
+      const known = await unit(place.id, { district: place.district, id: place.id, name: place.name });
+      if (known.path?.length > 1 && known.path.at(-1) === place.id) {
+        await goTo(known.path);
+        if (path.at(-1)?.id === place.id) return;
+      }
+    } catch {}
+    generation++;
+    levels.replaceChildren();
+    path.length = 1;
+    path.push({ id: place.id, name: place.name || place.id, district: place.district, path: ["IN", ...(place.district && place.district !== place.id ? [place.district] : []), place.id] });
+    hint.textContent = "";
+    show();
+  };
+  return current;
 }
 
 function hero(kicker, title, text, link) {
@@ -1336,6 +1353,13 @@ function reportPage(panel, categories) {
   const thumbs = form.querySelector(".vx-thumbs");
   const recordBox = form.querySelector(".vx-record");
   const current = placePicker(form.querySelector(".vx-place"));
+  const preset = JSON.parse(sessionStorage.getItem("nx-report-place") || "null");
+  sessionStorage.removeItem("nx-report-place");
+  if (preset?.id) {
+    current.preset(preset);
+    if (preset.road) form.elements.caption.value = preset.road + ", " + (preset.name || "") + ": ";
+    form.querySelector(".vx-count").textContent = form.elements.caption.value.length + " / 4000";
+  }
   // Signing in from the guest note swaps in the "Post as me" switch without losing what was typed.
   const signedIn = () => {
     const note = form.querySelector(".vx-guest-note");
@@ -1555,7 +1579,7 @@ function reportPage(panel, categories) {
         post: true,
         asMe: !!form.elements.asMe?.checked,
       };
-      const district = districtOf(place.id, place.path || []);
+      const district = place.district || districtOf(place.id, place.path || []);
       if (district) payload.district = district;
       if (cat === "other") payload.customCategory = "Community news";
       preview.pause();

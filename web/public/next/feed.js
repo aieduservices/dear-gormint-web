@@ -1,10 +1,10 @@
 import { html } from "/next/ui.js?v=1";
-import { get, put } from "/next/api.js?v=12";
+import { get, put } from "/next/api.js?v=13";
 import { esc, empty, skeleton, toast, follow, syncFollows } from "/next/ui.js?v=1";
 import { icon } from "/next/icons.js?v=1";
-import { user } from "/next/auth.js?v=3";
-import { issueCard } from "/next/issues.js?v=14";
-import { json } from "/next/data.js?v=1";
+import { user } from "/next/auth.js?v=4";
+import { issueCard } from "/next/issues.js?v=15";
+import { json } from "/next/data.js?v=2";
 
 let cursor = null;
 let loading = false;
