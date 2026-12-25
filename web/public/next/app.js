@@ -1,9 +1,9 @@
 import { html } from "/next/ui.js?v=1";
 import { hydrate, icon } from "/next/icons.js?v=1";
-import { index, unit, children, search, unitType, levelName, districtOf, mock, pathUnit } from "/next/data.js?v=1";
+import { index, unit, children, search, unitType, levelName, districtOf, mock, pathUnit } from "/next/data.js?v=2";
 import { toast, closeSheet, trap, esc, syncFollows } from "/next/ui.js?v=1";
-import { get } from "/next/api.js?v=12";
-import { render, breadcrumb, list, setTab } from "/next/dossier.js?v=4";
+import { get } from "/next/api.js?v=13";
+import { render, breadcrumb, list, setTab } from "/next/dossier.js?v=5";
 import {
   auth,
   account,
@@ -14,8 +14,8 @@ import {
   confirmed,
   user,
   ensure,
-} from "/next/auth.js?v=3";
-import { init, select, subscribe, zoom, reset, setView, setMeasure, locate, potholes } from "/next/map.js?v=3";
+} from "/next/auth.js?v=4";
+import { init, select, subscribe, zoom, reset, setView, setMeasure, locate, potholes } from "/next/map.js?v=4";
 import {
   openIssue,
   vote,
@@ -32,13 +32,14 @@ import {
   selectCategory,
   selectSubtopic,
   toggleTopics,
-} from "/next/issues.js?v=14";
-import { compose, next, back, category, setPoint } from "/next/compose.js?v=14";
-import { toggle, manage } from "/next/feed.js?v=4";
-import { videos } from "/next/videos.js?v=18";
-import { ask } from "/next/ask.js?v=2";
-import { startI18n, langPicker } from "/next/i18n.js?v=3";
-import { startAlerts, bellButton } from "/next/alerts.js?v=3";
+} from "/next/issues.js?v=15";
+import { compose, next, back, category, setPoint } from "/next/compose.js?v=15";
+import { toggle, manage } from "/next/feed.js?v=5";
+import { videos } from "/next/videos.js?v=19";
+import { ask } from "/next/ask.js?v=3";
+import { exploreHome, placePage, placeHash, leavePlace } from "/next/place.js?v=1";
+import { startI18n, langPicker } from "/next/i18n.js?v=4";
+import { startAlerts, bellButton } from "/next/alerts.js?v=4";
 let selected = { id: "IN", name: "India", path: ["IN"] },
   idx,
   searchTimer,
@@ -46,7 +47,8 @@ let selected = { id: "IN", name: "India", path: ["IN"] },
   searchActive = -1,
   locatedUnit,
   featureNames = {},
-  pendingCategory = "";
+  pendingCategory = "",
+  lastExplore = "";
 const isLocal = () => ["localhost", "127.0.0.1"].includes(location.hostname);
 // Inside the Android app the app's own top bar replaces this header, so the page shows only its content.
 if (/DearGormintApp/.test(navigator.userAgent)) document.documentElement.classList.add("in-app");
@@ -55,7 +57,10 @@ function route() {
   const h = location.hash.slice(1);
   if (h.startsWith("/i/")) {
     const id = decodeURIComponent(h.slice(3));
-    if (!document.querySelector(".dossier-heading")) navigate("IN");
+    if (!document.querySelector("#dossier-content").childElementCount) {
+      document.body.classList.add("place-mode");
+      exploreHome(document.querySelector("#dossier-content"));
+    }
     openIssue(id);
     return;
   }
@@ -74,6 +79,23 @@ function route() {
     return;
   }
   setNav("explore");
+  // Explore is search first: a place page with the people responsible; the map only on request.
+  const placeMode = !h || h === "/" || h === "/explore" || h.startsWith("/place/");
+  document.body.classList.toggle("place-mode", placeMode);
+  if (!placeMode) leavePlace();
+  if (placeMode) {
+    lastExplore = location.hash || "#/explore";
+    document.querySelector("#breadcrumbs")?.replaceChildren();
+    const panel = document.querySelector("#dossier-content");
+    document.querySelector(".dossier").scrollTop = 0;
+    panel.scrollTop = 0;
+    if (h.startsWith("/place/")) {
+      const [path, query = ""] = h.slice(7).split("?");
+      const params = new URLSearchParams(query);
+      placePage(panel, decodeURIComponent(path), params.get("d") || "", params.get("road") || "");
+    } else exploreHome(panel);
+    return;
+  }
   if (h.startsWith("/u/")) {
     const p = h.slice(3).split("/"),
       ids = p.filter((x) => /^[A-Z]+[0-9]/.test(x) || x === "IN"),
@@ -253,8 +275,8 @@ function accountLabel() {
 }
 const actions = {
   explore: () => {
-    location.hash = "";
-    if (!location.hash) navigate("IN");
+    if (location.hash === "#/explore") route();
+    else location.hash = "#/explore";
   },
   feed: () => (location.hash = "#/videos"),
   auth: () => auth(),
@@ -322,7 +344,7 @@ const actions = {
   share: (e) => share(e.dataset.id),
   "close-sheet": () => {
     closeSheet();
-    if (location.hash.startsWith("#/i/")) location.hash = url(selected.id);
+    if (location.hash.startsWith("#/i/")) location.hash = afterSheet();
   },
   "close-issue": (e) => closeIssue(e.dataset.id),
   report: (e) => report(e.dataset.id),
@@ -339,7 +361,7 @@ const actions = {
   follow: (e) => toggle(e.dataset.tag),
   "manage-tags": manage,
   "set-home": async (e) => {
-    const { put } = await import("/next/api.js?v=12");
+    const { put } = await import("/next/api.js?v=13");
     const place = e?.dataset.id
       ? await unit(e.dataset.id, { district: districtOf(selected.id, selected.path), path: selected.path })
       : selected;
@@ -386,9 +408,13 @@ document.addEventListener("keydown", (e) => {
     }
   }
 });
+// Closing a post returns to the place page or search when that is where the reader came from.
+function afterSheet() {
+  return document.body.classList.contains("place-mode") ? lastExplore || "#/explore" : url(selected.id);
+}
 document.querySelector("#sheet-backdrop").onclick = () => {
   closeSheet();
-  if (location.hash.startsWith("#/i/")) location.hash = url(selected.id);
+  if (location.hash.startsWith("#/i/")) location.hash = afterSheet();
 };
 window.addEventListener("hashchange", route);
 window.addEventListener("nx-auth", () => {
@@ -400,6 +426,10 @@ window.addEventListener("nx-auth", () => {
       .catch(() => {});
 });
 subscribe((k, v) => {
+  if (document.body.classList.contains("place-mode") && (k === "feature" || k === "located")) {
+    location.hash = placeHash(v.id, v.district || "");
+    return;
+  }
   if (k === "feature") {
     featureNames[v.id] = v.name;
     go(v.id, "overview", [], v.district || "");

@@ -1,5 +1,6 @@
-import { issues, comments, t } from "/next/dev/fixtures.js?v=2";
-import { user } from "/next/auth.js?v=1";
+import { issues, comments, t } from "/next/dev/fixtures.js?v=3";
+import { places, directory, explore } from "/next/dev/places.js?v=1";
+import { user } from "/next/auth.js?v=4";
 
 let sequence = 1003;
 const saved = new Map();
@@ -108,6 +109,13 @@ export async function request(path, { method = "GET", body = {}, headers = {} } 
     }
     const value = issue(body.id);
     return { to: body.to, from: "en", title: "[" + body.to + "] " + (value?.title || "translated title"), text: "[" + body.to + "] " + (value?.text || "translated text") };
+  }
+  if (route === "/v2/places") return { items: places(params.get("q") || "") };
+  if (route === "/v2/directory") return directory(params.get("unit") || "");
+  if (route === "/v2/explore") {
+    const id = params.get("unit") || "";
+    const here = [...saved.values(), ...issues].filter((item) => item.unit === id || item.path?.includes(id)).map(normalize);
+    return explore(id, params.get("road") || "", here);
   }
   if (route === "/v2/digest") {
     const ids = (params.get("ids") || "").split(",").filter(Boolean).slice(0, 50);
@@ -241,7 +249,7 @@ export async function request(path, { method = "GET", body = {}, headers = {} } 
     if (params.get("unit") && params.get("unit") !== "IN") {
       const id = params.get("unit");
       if (new URLSearchParams(location.search).get("real") === "1") {
-        const { unit } = await import("/next/data.js?v=1");
+        const { unit } = await import("/next/data.js?v=2");
         const place = await unit(id, {
           district: params.get("district"),
           path: ["IN", "S29", params.get("district"), id],

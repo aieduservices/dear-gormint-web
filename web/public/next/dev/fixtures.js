@@ -184,6 +184,34 @@ const issues = [
     },
   },
 ];
+issues.push({
+  id: "NX1004",
+  title: "Deep potholes on Khan Road near the bus stand",
+  text: "Khan Road near the bus stand has deep potholes. Two-wheelers fall here every evening.",
+  cat: "roads",
+  sub: "potholes",
+  unit: "U802",
+  district: "D335",
+  path: ["IN", "S20", "D335", "U802"],
+  unitName: "Hazaribag Municipal Corporation",
+  place: "Khan Road, Hazaribagh, Jharkhand",
+  tags: ["u:U802", "c:roads"],
+  author: { handle: "", name: "Anonymous citizen" },
+  guest: true,
+  at: "2026-12-22T08:00:00Z",
+  status: "open",
+  closeVotes: 0,
+  reopenVotes: 0,
+  up: 31,
+  down: 0,
+  score: 31,
+  comments: 0,
+  followers: 4,
+  post: true,
+  agent: { state: "drafted", at: Date.parse("2026-12-22T09:00:00Z"), priority: 52 },
+  media: [],
+  severity: 3,
+});
 const comments = [
   {
     id: "C1",
@@ -233,7 +261,18 @@ comments.push(
     my: 0,
     draft: {
       to: ["pdo.kannamangala@example.gov.in"],
-      cc: ["ceo.zp.bengaluru@example.gov.in"],
+      cc: ["ceo.zp.bengaluru@example.gov.in", "dc.bengaluru-urban@example.gov.in", "sample.mla@example.gov.in"],
+      levels: [
+        { role: "gp_secretary", label: "Panchayat secretary (PDO)", email: "pdo.kannamangala@example.gov.in", cc: false },
+        { role: "ceo_zp", label: "Zila Panchayat CEO", email: "ceo.zp.bengaluru@example.gov.in", cc: true },
+        { role: "collector", label: "Deputy Commissioner", email: "dc.bengaluru-urban@example.gov.in", cc: true },
+        { role: "mla", label: "MLA", email: "sample.mla@example.gov.in", cc: true },
+      ],
+      calls: [
+        { role: "gp_secretary", label: "Panchayat secretary (PDO)", org: "Kannamangala Gram Panchayat", person: "", phone: "080-0000-0000" },
+        { role: "bdo", label: "Executive Officer, Taluk Panchayat", org: "Taluk Panchayat (sample)", person: "Sample Officer", phone: "080-0000-0101" },
+        { role: "collector", label: "Deputy Commissioner", org: "Bengaluru Urban district", person: "", phone: "080-0000-0202" },
+      ],
       subject: "Blocked drain outside the primary school, Kannamangala",
       body:
         "Dear Panchayat Development Officer,\n\nThe drain outside the primary school in Kannamangala has been blocked for several days. " +

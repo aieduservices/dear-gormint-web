@@ -1,6 +1,6 @@
 import { html } from "/next/ui.js?v=1";
-import { configured, mock, json, index, districtOf } from "/next/data.js?v=1";
-import { get, scope } from "/next/api.js?v=12";
+import { configured, mock, json, index, districtOf } from "/next/data.js?v=2";
+import { get, scope } from "/next/api.js?v=13";
 import { toast, esc } from "/next/ui.js?v=1";
 let map,
   manifest,
@@ -682,9 +682,11 @@ export async function select(u) {
     map.flyTo({
       center: u.id === "IN" ? indiaCenter() : [u.lon, u.lat],
       zoom:
-        u.id.startsWith("G") || u.id.startsWith("V") || u.id.startsWith("W")
+        u.id.startsWith("G") || u.id.startsWith("V") || u.id.startsWith("W") || u.id.startsWith("U")
           ? 12
-          : u.id.startsWith("D")
+          : u.id.startsWith("B") || u.id.startsWith("T")
+            ? 10
+            : u.id.startsWith("D")
             ? 8
             : u.id.startsWith("S")
               ? 5.4
