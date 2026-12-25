@@ -72,6 +72,34 @@ function normalize(item) {
   return normalized;
 }
 
+// Keyword topic classifier standing in for /v2/ai/classify (text and photos on the server).
+const TOPICS = [
+  ["roads", "road", /pothole|road|sadak|gaddha|footpath|bridge/gi, { role: "ee_pwd", label: "Executive Engineer (Road Construction)" }],
+  ["water", "water", /drain|water|paani|pani|nali|sewer|tap/gi, { role: "ee_phed", label: "Executive Engineer (PHED, water)" }],
+  ["power", "power", /light|bijli|power|transformer|electric/gi, { role: "ee_electricity", label: "Executive Engineer (electricity)" }],
+  ["waste", "waste", /garbage|kachra|waste|dustbin|trash/gi, { role: "health_officer", label: "Municipal health officer" }],
+  ["health", "health", /hospital|doctor|clinic|medicine|ambulance/gi, { role: "civil_surgeon", label: "Civil Surgeon" }],
+];
+function classify(text = "", media = []) {
+  let best = null;
+  for (const [cat, sub, pattern, dept] of TOPICS) {
+    const hits = [...new Set((String(text).match(pattern) || []).map((w) => w.toLowerCase()))];
+    if (hits.length && (!best || hits.length > best.hits.length)) best = { cat, sub, dept, hits };
+  }
+  if (!best) return { cat: "auto", sub: "", tags: [], type: "problem", severity: 2, confidence: 0.2, reason: "Not sure yet; the server will decide from the full post." };
+  const confidence = Math.min(0.95, (best.hits.length >= 2 ? 0.85 : 0.6) + (media.length ? 0.1 : 0));
+  return {
+    cat: best.cat,
+    sub: best.sub,
+    tags: best.hits.slice(0, 3),
+    type: "problem",
+    severity: best.hits.length >= 2 ? 3 : 2,
+    confidence,
+    reason: "Matched: " + best.hits.join(", ") + (media.length ? " · and " + media.length + " photo(s)" : ""),
+    dept: best.dept,
+  };
+}
+
 // Set sessionStorage "nx-mock-human" to "1" to simulate a spike: guest writes then need the human check.
 async function humanChallenge() {
   const salt = Math.random().toString(16).slice(2) + "?expires=" + (Math.floor(Date.now() / 1000) + 600);
@@ -206,6 +234,7 @@ export async function request(path, { method = "GET", body = {}, headers = {} } 
       text: "The available records show two open reports.",
       sources: [{ name: "Community reports", url: "https://deargormint.com/next#/feed" }],
     };
+  if (route === "/v2/ai/classify") return classify((body.title || "") + " " + (body.text || ""), body.media || []);
   if (route === "/v2/ai/draft") {
     const text = body.text || "";
     const cat = /drain|water/i.test(text) ? "water" : /light|power/i.test(text) ? "electricity" : "roads";
@@ -244,6 +273,11 @@ export async function request(path, { method = "GET", body = {}, headers = {} } 
   if (route === "/v1/potholes") return { items: [] };
   if (route === "/v2/feed" || route === "/v2/issues" || route === "/v2/videos") {
     if (method === "POST") {
+      // "auto": the server picks the topic from the text (and photos) and routes the post.
+      if (body.cat === "auto") {
+        const picked = classify(body.text, body.media || []);
+        body = { ...body, cat: picked.cat === "auto" ? "other" : picked.cat, sub: picked.sub || "other", autoRouted: true };
+      }
       const value = {
         ...issues[0],
         ...body,
@@ -263,6 +297,7 @@ export async function request(path, { method = "GET", body = {}, headers = {} } 
         media: (body.media || []).map((id) => ({ id, kind: kinds.get(id), url: "/v2/media/" + id })),
       };
       saved.set(value.id, value);
+      globalThis.nxMock.lastPost = value;
       return { ...normalize(value), ...(body.asMe ? {} : { deleteKey: "mock-key-" + value.id }) };
     }
     let list = [...saved.values(), ...issues];

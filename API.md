@@ -98,6 +98,8 @@ Reader tips: `POST /research/hints` `{"source":"tip","unit","district","role","t
 → `{"ok","accepted"}` (other sources are rejected; `GET /research/task` is gone). Directories may carry `candidates` per branch
 (method `crowd`), entries with method `crowd-verified`, and `missing` items as `{role, fallback:{role,label,org,person,email,phone}}`;
 drafts may carry `intended: {role,label,org,person,reason}` when they go to the nearest office.
+`POST /ai/classify {title,text,media:[ids],unit,district}` → `{cat,sub,tags,type,severity,confidence,reason,dept?:{role,label}}`; posts may be sent with
+`cat:"auto"` (no `sub`) for the server to classify and route.
 Directories may also carry `departments: [{cat, label, entries:[entry], missing:[role|{role,label}]}]` (one officer chain per topic) with
 fallbacks in the `fallbacks` map by role.
 Issue views carry `followers`, `my.follow` (signed in) and `agent: {"state","at","priority"}`; assistant comments carry

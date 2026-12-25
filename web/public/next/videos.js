@@ -136,6 +136,7 @@ function topicSearch(input, chips, categories, onMiss = null, onEnter = null) {
     const q = input.value.trim();
     let shown = 0;
     for (const chip of chips.querySelectorAll(".vx-chip")) {
+      if (chip.classList.contains("vx-auto")) continue; // "Auto" always stays
       const c = byId.get(chip.querySelector("input")?.value.replace(/^c:/, ""));
       const hit = !q || fuzzy(q, c ? topicText(c) : chip.textContent);
       chip.hidden = !hit;
@@ -1310,8 +1311,13 @@ function reportPage(panel, categories) {
         <textarea name="caption" maxlength="4000" rows="4" aria-label="What happened"
           placeholder="What happened, when, and who should fix it?"></textarea>
         <small class="vx-count">0 / 4000</small>
+        <div class="vx-suggestion" aria-live="polite" hidden></div>
         <input type="search" class="vx-find" placeholder="🔎 Find a topic: pothole, paani, bijli…" aria-label="Find a topic" autocomplete="off" />
         <div class="vx-topics" role="radiogroup" aria-label="Topic">
+          <label class="vx-chip vx-auto" style="--accent:#b48cff">
+            <input type="radio" name="category" value="auto" checked />
+            <span>✨ Auto — we’ll route it</span>
+          </label>
           ${categories
             .map((c) => {
               const { emoji, color } = look(c.id);
@@ -1448,6 +1454,13 @@ function reportPage(panel, categories) {
       }
     }
     drawThumbs();
+    // Photos are small after resizing: upload them now, then suggest a topic from text and photos.
+    const waiting = photos.filter((p) => !p.id && !p.pending);
+    for (const photo of waiting)
+      photo.pending = uploadMedia(photo.file, "photo", () => {})
+        .then((id) => (photo.id = id))
+        .catch(() => null);
+    if (waiting.length) Promise.all(waiting.map((p) => p.pending)).then(() => form.isConnected && classify());
   }
   form.elements.photos.onchange = async (event) => {
     await addPhotos(event.target.files);
@@ -1492,17 +1505,109 @@ function reportPage(panel, categories) {
       addPhotos(event.dataTransfer.files);
     };
   }
+  // Topic: "Auto" by default; a suggestion may pre-select one, but never over the reporter's own choice.
+  let chosen = false;
+  let preselected = false;
+  function setCategory(cat, subId = "") {
+    const input = [...form.querySelectorAll('[name="category"]')].find((x) => x.value === cat);
+    if (!input) return false;
+    input.checked = true;
+    const sub = form.elements.sub;
+    sub.replaceChildren();
+    const selected = categories.find((c) => c.id === cat);
+    for (const topic of selected?.subs || []) sub.add(new Option(topic.name, topic.id));
+    if (subId && sub.querySelector(`[value="${CSS.escape(subId)}"]`)) sub.value = subId;
+    else if (sub.querySelector('[value="other"]')) sub.value = "other";
+    form.querySelector(".vx-sub").hidden = cat === "auto" || sub.options.length < 2;
+    return true;
+  }
   for (const input of form.querySelectorAll('[name="category"]'))
     input.onchange = () => {
-      const sub = form.elements.sub;
-      sub.replaceChildren();
-      const selected = categories.find((c) => c.id === input.value);
-      for (const topic of selected?.subs || []) sub.add(new Option(topic.name, topic.id));
-      if (sub.querySelector('[value="other"]')) sub.value = "other";
-      form.querySelector(".vx-sub").hidden = sub.options.length < 2;
+      chosen = true;
+      preselected = false;
+      setCategory(input.value);
+      drawSuggestion();
     };
+  const suggestionBox = form.querySelector(".vx-suggestion");
+  let suggestion = null;
+  let dismissed = false;
+  let lastAsked = "";
+  let asking;
+  const topicName = (id) => categories.find((c) => c.id === id)?.name || (id === "other" ? "Other" : id);
+  const subName = (cat, sub) => categories.find((c) => c.id === cat)?.subs?.find((x) => x.id === sub)?.name || "";
+  function drawSuggestion() {
+    const s = suggestion;
+    if (!s?.cat || dismissed || s.cat === "auto") {
+      suggestionBox.hidden = true;
+      return;
+    }
+    const current = form.elements.category.value;
+    const sub = s.sub && s.sub !== "other" ? subName(s.cat, s.sub) : "";
+    const tags = (s.tags || []).map((t) => tagSlug(String(t).replace(/^[a-z]:/, ""))).filter((t) => t && !ownTags.includes(t)).slice(0, 5);
+    suggestionBox.hidden = false;
+    suggestionBox.innerHTML = html`<div class="vx-sugg-row">
+        <span class="vx-sugg-label">${current === s.cat ? "✅ Selected:" : "Suggested:"}</span>
+        <button type="button" class="vx-sugg-cat" data-accept aria-pressed="${current === s.cat}">${look(s.cat).emoji} <span>${esc(topicName(s.cat))}</span>${sub ? html` › <span>${esc(sub)}</span>` : ""}</button>
+        <button type="button" class="vx-link" data-change>Change</button>
+        <button type="button" class="vx-x" data-dismiss aria-label="Dismiss the suggestion">×</button>
+      </div>
+      ${tags.length
+        ? html`<div class="vx-sugg-tags">${tags.map((t) => html`<button type="button" data-tag-add="${esc(t)}">#${esc(t)} +</button>`).join("")}</div>`
+        : ""}
+      ${s.dept?.label ? html`<small class="vx-goes">📨 <span>Goes to:</span> <b>${esc(s.dept.label)}</b></small>` : ""}
+      ${s.reason ? html`<small class="vx-why">${esc(s.reason)}</small>` : ""}`;
+  }
+  suggestionBox.onclick = (event) => {
+    if (event.target.closest("[data-accept]") && suggestion) {
+      chosen = true;
+      preselected = false;
+      setCategory(suggestion.cat, suggestion.sub);
+      drawSuggestion();
+    } else if (event.target.closest("[data-change]")) {
+      form.querySelector(".vx-find").focus();
+      form.querySelector(".vx-topics").scrollIntoView({ block: "nearest", behavior: "smooth" });
+    } else if (event.target.closest("[data-dismiss]")) {
+      dismissed = true;
+      if (preselected && !chosen) setCategory("auto");
+      preselected = false;
+      drawSuggestion();
+    } else {
+      const add = event.target.closest("[data-tag-add]");
+      if (add && ownTags.length < 5 && !ownTags.includes(add.dataset.tagAdd)) {
+        ownTags.push(add.dataset.tagAdd);
+        drawTags();
+        drawSuggestion();
+      }
+    }
+  };
+  /** Asks the server which topic and office fit what was written (and the uploaded photos). */
+  async function classify() {
+    const text = form.elements.caption.value.trim();
+    const media = photos.map((p) => p.id).filter(Boolean);
+    if (text.length < 15 && !media.length) return;
+    const key = text + "|" + media.join(",");
+    if (key === lastAsked) return;
+    lastAsked = key;
+    const mine = (asking = {});
+    try {
+      const place = current();
+      const body = { title: text.split("\n")[0].slice(0, 90), text, media, unit: place.id };
+      const district = place.district || districtOf(place.id, place.path || []);
+      if (district) body.district = district;
+      const out = await post("/v2/ai/classify", body, { quiet: true });
+      if (mine !== asking || !form.isConnected) return;
+      suggestion = out;
+      if (!chosen && !dismissed && out.cat && out.cat !== "auto" && (out.confidence || 0) >= 0.7 && setCategory(out.cat, out.sub)) preselected = true;
+      drawSuggestion();
+    } catch {
+      lastAsked = "";
+    }
+  }
+  let classifyTimer;
   form.elements.caption.oninput = () => {
     form.querySelector(".vx-count").textContent = form.elements.caption.value.length + " / 4000";
+    clearTimeout(classifyTimer);
+    if (form.elements.caption.value.trim().length >= 15) classifyTimer = setTimeout(classify, 800);
   };
   topicSearch(form.querySelector(".vx-find"), form.querySelector(".vx-topics"), categories);
   const ownTags = [];
@@ -1571,7 +1676,7 @@ function reportPage(panel, categories) {
         text,
         unit: place.id,
         cat,
-        sub: form.elements.sub.value || "other",
+        sub: cat === "auto" ? undefined : form.elements.sub.value || "other",
         type: "news",
         severity: 2,
         geo: {},
@@ -1594,7 +1699,7 @@ function reportPage(panel, categories) {
       if (source === "photo") {
         progress.hidden = false;
         for (const [i, photo] of photos.entries()) {
-          photo.id ||= await uploadMedia(photo.file, "photo", (share) => {
+          photo.id ||= (await photo.pending) || await uploadMedia(photo.file, "photo", (share) => {
             bar.style.width = Math.round(((i + share) / photos.length) * 100) + "%";
           });
         }

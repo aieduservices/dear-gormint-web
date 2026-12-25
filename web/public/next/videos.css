@@ -944,3 +944,20 @@ body.video-mode, .vx { overscroll-behavior-x: contain; }
 }
 .vx-actions { flex-wrap: wrap; }
 .vx-tr[aria-pressed="true"] { color: var(--amber); background: #ffb0201a; }
+
+/* Auto topic: "Auto — we'll route it" and the server's suggestion */
+.vx-chip.vx-auto span { font-weight: 700; }
+.vx-suggestion { display: grid; gap: 6px; margin: 4px 0 10px; padding: 10px 12px; border: 1px solid #b48cff55; border-radius: 12px; background: #b48cff12; }
+.vx-suggestion[hidden] { display: none; }
+.vx-sugg-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.vx-sugg-label { color: #dccbff; font: 700 13px var(--font); }
+.vx-sugg-cat { padding: 6px 12px; border: 1px solid #b48cff; border-radius: 99px; background: #b48cff22; color: #fff; font: 700 13px var(--font); cursor: pointer; }
+.vx-sugg-cat[aria-pressed="true"] { background: #b48cff; }
+.vx-suggestion .vx-x { margin-left: auto; width: 30px; height: 30px; border: 0; border-radius: 50%; background: #ffffff14; color: #fff; cursor: pointer; }
+.vx-sugg-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.vx-sugg-tags button { padding: 4px 10px; border: 1px dashed #b48cff99; border-radius: 99px; background: none; color: #dccbff; font: 600 12px var(--font); cursor: pointer; }
+.vx-goes { color: #a8f0c0; font-size: 12px; }
+.vx-why { color: #a7adad; font-size: 12px; }
+.compose-suggestion { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 13px; }
+.compose-suggestion button { padding: 5px 12px; border: 1px solid #b48cff; border-radius: 99px; background: #b48cff22; color: #fff; font-weight: 700; }
+.compose-suggestion small { color: #a8f0c0; }
