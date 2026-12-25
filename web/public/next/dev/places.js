@@ -80,7 +80,10 @@ const DIRECTORY = {
       ...upper,
     ],
     judiciary,
-    missing: ["ward_councillor", "ward_office"],
+    missing: [
+      { role: "ward_councillor", fallback: { role: "mla", label: "MLA, Hazaribagh assembly seat", org: "Jharkhand Legislative Assembly", person: "Sample MLA", email: "", phone: "94000-00000" } },
+      { role: "ward_office", fallback: { role: "commissioner", label: "Municipal Commissioner", org: "Hazaribag Municipal Corporation", person: "Sample Commissioner", email: "commissioner-hmc@example.gov.in", phone: "06546-000300" } },
+    ],
     candidates: {
       legislative: [
         entry("ward_councillor", "Ward councillor", { person: "Sample Councillor", phone: "94000-11111", sources: ["https://example-news.in/hazaribagh-ward-results"], method: "crowd", confidence: 0.3, hints: 2 }),
@@ -99,7 +102,10 @@ const DIRECTORY = {
       ...upper,
     ],
     judiciary,
-    missing: ["sarpanch", "gp_secretary"],
+    missing: [
+      "sarpanch",
+      { role: "gp_secretary", fallback: { role: "bdo", label: "Block Development Officer (BDO)", org: "Sadar block office (sample), Hazaribagh", person: "", email: "bdo-sadar-hzb@example.gov.in", phone: "06546-000400" } },
+    ],
   },
 };
 

@@ -1,9 +1,9 @@
 import { html } from "/next/ui.js?v=1";
-import { index, unit, children, levelName, synonyms, json, districtOf, unitType } from "/next/data.js?v=3";
-import { get, scope } from "/next/api.js?v=14";
+import { index, unit, children, levelName, synonyms, json, districtOf, unitType } from "/next/data.js?v=4";
+import { get, scope } from "/next/api.js?v=15";
 import { esc, fmt, money, empty, skeleton, source, follow, btn, date } from "/next/ui.js?v=1";
 import { icon } from "/next/icons.js?v=1";
-import { issueCards, categoryGrid } from "/next/issues.js?v=16";
+import { issueCards, categoryGrid } from "/next/issues.js?v=17";
 let idx,
   selected,
   tab = "overview",
@@ -390,7 +390,7 @@ async function people(u, root) {
         let acs = data.acs || [];
         if (u.lat && u.lon && ["G", "V", "W"].includes(u.id[0])) {
           try {
-            const { constituencyAt } = await import("/next/map.js?v=5");
+            const { constituencyAt } = await import("/next/map.js?v=6");
             const q = await constituencyAt(u.lat, u.lon);
             if (q.ac) acs = acs.filter((x) => x[0] === q.ac);
             if (q.pc && !acs.some((x) => x[2] === q.pc)) acs.push([q.ac || "", "", q.pc]);

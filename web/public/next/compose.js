@@ -1,12 +1,12 @@
 import { html } from "/next/ui.js?v=1";
-import { json, unit, levelName, districtOf, unitType } from "/next/data.js?v=3";
-import { post, get, below, scope } from "/next/api.js?v=14";
-import { mine, anonymousDialog } from "/next/alerts.js?v=5";
-import { ensure, user } from "/next/auth.js?v=5";
-import { asMeSwitch } from "/next/anon.js?v=4";
+import { json, unit, levelName, districtOf, unitType } from "/next/data.js?v=4";
+import { post, get, below, scope } from "/next/api.js?v=15";
+import { mine, anonymousDialog } from "/next/alerts.js?v=6";
+import { ensure, user } from "/next/auth.js?v=6";
+import { asMeSwitch } from "/next/anon.js?v=5";
 import { sheet, closeSheet, esc, toast, empty } from "/next/ui.js?v=1";
 import { icon } from "/next/icons.js?v=1";
-import { picking, subscribe } from "/next/map.js?v=5";
+import { picking, subscribe } from "/next/map.js?v=6";
 let step = 1,
   form = { text: "", title: "", cat: "", sub: "", type: "problem", severity: 2, geo: {}, media: [] },
   place,

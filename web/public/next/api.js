@@ -1,5 +1,5 @@
-import { configured, mock, districtOf } from "/next/data.js?v=3";
-import { token, user, ensure, verificationPanel } from "/next/auth.js?v=5";
+import { configured, mock, districtOf } from "/next/data.js?v=4";
+import { token, user, ensure, verificationPanel } from "/next/auth.js?v=6";
 
 const overrides = {};
 const PASS = "nx-human-pass";
@@ -51,7 +51,7 @@ async function request(path, { method = "GET", body, auth = false, headers: extr
     if (auth) await ensure();
     const override = overrides[path.split("?")[0]] || overrides["*"];
     if (override) return override(path, { method, body, auth });
-    const fixture = await import("/next/dev/mock.js?v=5");
+    const fixture = await import("/next/dev/mock.js?v=6");
     const headers = { ...guestHeaders(path, method), ...extra };
     try {
       return await fixture.request(path, { method, body, auth, headers });

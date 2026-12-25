@@ -1,14 +1,13 @@
 import { html } from "/next/ui.js?v=1";
-import { get, post, del, scope, mediaUrl, deleteKeys, removeItem } from "/next/api.js?v=14";
+import { get, post, del, scope, mediaUrl, deleteKeys, removeItem } from "/next/api.js?v=15";
 import { esc, empty, skeleton, ago, toast, sheet, closeSheet, source, follow, syncFollows } from "/next/ui.js?v=1";
 import { icon } from "/next/icons.js?v=1";
-import { json, unit as findUnit, districtOf, unitType } from "/next/data.js?v=3";
-import { user } from "/next/auth.js?v=5";
-import { asMeSwitch, guestTag } from "/next/anon.js?v=4";
-import { showGeo } from "/next/map.js?v=5";
-import { helpFind } from "/next/research.js?v=1";
-import { followButton, viewed, remember } from "/next/alerts.js?v=5";
-import { readerLang, autoTranslate, inReaderScript, translatePost, translateComment } from "/next/i18n.js?v=5";
+import { json, unit as findUnit, districtOf, unitType } from "/next/data.js?v=4";
+import { user } from "/next/auth.js?v=6";
+import { asMeSwitch, guestTag } from "/next/anon.js?v=5";
+import { showGeo } from "/next/map.js?v=6";
+import { followButton, viewed, remember } from "/next/alerts.js?v=6";
+import { readerLang, autoTranslate, inReaderScript, translatePost, translateComment } from "/next/i18n.js?v=6";
 
 let active;
 let myHandle;
@@ -747,6 +746,7 @@ function draftCard(draft, item, comment) {
   const sent = item.agent?.state === "sent" || item.agent?.state === "resolved";
   return html`<section class="draft-card" aria-label="Email draft">
     <header><span aria-hidden="true">✉️</span> <b>Email draft</b> <small>Send it from your own email address</small></header>
+    ${intended(draft.intended)}
     <dl>
       <dt>To</dt>
       <dd>${chips(emails(draft.to), draft.levels) || "—"}</dd>
@@ -764,11 +764,7 @@ function draftCard(draft, item, comment) {
     </div>
     ${emails(draft.to).length
       ? ""
-      : html`<div class="draft-help">
-          <p>No official email has been found for this office yet. You can help: one search on your phone is enough.</p>
-          <button type="button" class="px-btn find" data-draft-help="${esc(comment.id)}">🔎 Help find the right email</button>
-        </div>
-        <section class="draft-sources px-sources" hidden></section>`}
+      : html`<p class="draft-help"><span>Our researchers are finding this office’s email.</span>${(draft.calls || []).length ? html` <span>Until then, call the numbers below.</span>` : ""}</p>`}
     ${calls(draft.calls)}
     ${authority.org || authority.role
       ? html`<p class="draft-authority">
@@ -788,6 +784,17 @@ function draftCard(draft, item, comment) {
         >`
       : ""}
   </section>`;
+}
+
+/** When the right office could not be reached, the draft goes to the nearest one and names the intended office. */
+function intended(value) {
+  if (!value || (!value.label && !value.role && !value.org)) return "";
+  const office = [value.label || value.role, value.org].filter(Boolean).map(esc).join(", ");
+  return html`<p class="draft-intended">
+    <b>Intended for:</b> <span>${office}</span>${value.person ? html`, <span translate="no">${esc(value.person)}</span>` : ""}
+    — <span>we could not reach them, so this goes to the nearest office.</span>
+    ${value.reason ? html`<small>${esc(value.reason)}</small>` : ""}
+  </p>`;
 }
 
 /** Each address as a chip named after its level (BDO, Collector, MLA…), from the draft's `levels`. */
@@ -853,39 +860,7 @@ function agentComment(comment, item) {
   </article>`;
 }
 
-/** The office the draft still needs an email for: the lowest level without one. */
-function roleToFind(draft, item) {
-  const levels = Array.isArray(draft.levels) ? draft.levels : [];
-  return (
-    levels.find((l) => !l.email)?.role ||
-    levels[0]?.role ||
-    (/^[UW]/.test(item.unit || "") ? "commissioner" : "bdo")
-  );
-}
-
 async function assistantAction(event, item) {
-  const help = event.target.closest("[data-draft-help]");
-  if (help) {
-    const comment = commentsData.find((c) => c.id === help.dataset.draftHelp);
-    if (!comment?.draft) return;
-    help.disabled = true;
-    try {
-      await helpFind({
-        unit: item.unit,
-        district: item.district || districtOf(item.unit, item.path || []),
-        role: roleToFind(comment.draft, item),
-        panel: help.closest(".draft-card").querySelector(".draft-sources"),
-        onDone: (ok) => {
-          if (ok) help.textContent = "✅ Sent — thank you";
-        },
-      });
-    } catch (error) {
-      toast(error.message);
-    } finally {
-      help.disabled = false;
-    }
-    return;
-  }
   const answer = event.target.closest("[data-agent-answer]");
   if (answer) {
     reply(answer.dataset.agentAnswer);
