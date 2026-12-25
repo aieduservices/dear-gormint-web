@@ -1,7 +1,7 @@
 import { get, post, deleteKeys, TRACE_MS } from "/next/api.js?v=12";
 import { user } from "/next/auth.js?v=3";
 import { html, esc, toast, sheet } from "/next/ui.js?v=1";
-import { readerLang } from "/next/i18n.js?v=1";
+import { readerLang } from "/next/i18n.js?v=2";
 
 /*
  * Follows, notifications and the 24 hour local trace of posts made from this browser.
