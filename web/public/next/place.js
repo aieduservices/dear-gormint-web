@@ -194,6 +194,8 @@ function badge(entry) {
   if (entry.method === "official") return html`<span class="px-badge ok">✅ Verified</span>`;
   if (entry.method === "directory") return html`<span class="px-badge dir">📒 Listed in a public directory</span>`;
   if (entry.method === "open-data") return html`<span class="px-badge ok">📂 Open data</span>`;
+  if (!entry.method || (!entry.email && !entry.phone && !entry.person))
+    return html`<span class="px-badge wait">🔍 Being researched</span>`;
   return html`<span class="px-badge web">🔎 Found online</span>`;
 }
 
