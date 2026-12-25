@@ -139,7 +139,7 @@ const GLOSSARY = {
 function glossary(text, code) {
   const words = GLOSSARY[code];
   if (!words) return null;
-  const [, lead, core] = text.match(/^([^\p{L}]*)(.*)$/u);
+  const [, lead, core] = text.match(/^([^\p{L}]*)([\s\S]*)$/u) || [, "", text];
   return words[core] != null ? lead + words[core] : null;
 }
 
