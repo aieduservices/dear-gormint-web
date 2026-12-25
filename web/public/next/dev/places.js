@@ -75,11 +75,20 @@ const DIRECTORY = {
     rural: false,
     legislative: legislators,
     executive: [
+      entry("assistant_engineer", "Assistant engineer (roads)", { org: "Hazaribag Municipal Corporation", email: "ae-roads-hmc@example.gov.in", sources: [], method: "crowd-verified", confidence: 0.5 }),
       entry("commissioner", "Municipal Commissioner", { org: "Hazaribag Municipal Corporation", person: "Sample Commissioner", email: "commissioner-hmc@example.gov.in", phone: "06546-000300", portal: "https://hazaribag.nic.in/", sources: ["https://hazaribag.nic.in/"] }),
       ...upper,
     ],
     judiciary,
     missing: ["ward_councillor", "ward_office"],
+    candidates: {
+      legislative: [
+        entry("ward_councillor", "Ward councillor", { person: "Sample Councillor", phone: "94000-11111", sources: ["https://example-news.in/hazaribagh-ward-results"], method: "crowd", confidence: 0.3, hints: 2 }),
+      ],
+      executive: [
+        entry("ward_office", "Ward office", { email: "ward12-hmc@example.gov.in", sources: [], method: "crowd", confidence: 0.3, hints: 1 }),
+      ],
+    },
   },
   G930101: {
     rural: true,
@@ -114,6 +123,7 @@ export function directory(unit) {
     rural: d.rural,
     branches: { legislative: d.legislative, executive: d.executive, judiciary: d.judiciary },
     missing: d.missing,
+    candidates: d.candidates || {},
   };
 }
 

@@ -205,7 +205,7 @@ issues.push({
   up: 31,
   down: 0,
   score: 31,
-  comments: 0,
+  comments: 1,
   followers: 4,
   post: true,
   agent: { state: "drafted", at: Date.parse("2026-12-22T09:00:00Z"), priority: 52 },
@@ -235,9 +235,32 @@ const comments = [
     my: 0,
   },
 ];
-// The resolution assistant: a question on NX1002 and an email draft on NX1001.
+// The resolution assistant: a question on NX1002, an email draft on NX1001 and a draft without To on NX1004.
 const assistant = { handle: "", name: "Dear Gormint Assistant" };
 comments.push(
+  {
+    id: "A3",
+    issue: "NX1004",
+    agent: true,
+    ask: "",
+    text: "This road is looked after by Hazaribag Municipal Corporation. I could not find an official email for the ward office yet, so the draft only copies the MP. Please call the numbers below too.",
+    author: assistant,
+    at: "2026-12-22T09:00:00Z",
+    up: 0,
+    my: 0,
+    draft: {
+      to: [],
+      cc: ["sample.mp@example.sansad.nic.in"],
+      subject: "Deep potholes on Khan Road near the bus stand, Hazaribagh",
+      body: "Dear Sir or Madam,\n\nKhan Road near the bus stand in Hazaribagh has deep potholes. Two-wheelers fall here every evening.\n\nPublic report: https://deargormint.com/next#/i/NX1004\n\nPlease repair the road.\n\nThank you.",
+      levels: [
+        { role: "ward_office", label: "Ward office", email: "", cc: false },
+        { role: "mp", label: "MP, Hazaribagh", email: "sample.mp@example.sansad.nic.in", cc: true },
+      ],
+      calls: [{ role: "mla", label: "MLA, Hazaribagh", org: "Jharkhand Legislative Assembly", person: "Sample MLA", phone: "94000-00000" }],
+      authority: { org: "Hazaribag Municipal Corporation", role: "Ward office", sources: ["https://hazaribag.nic.in/"], verifiedAt: Date.parse("2026-12-20T00:00:00Z") },
+    },
+  },
   {
     id: "A1",
     issue: "NX1002",

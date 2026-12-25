@@ -1,8 +1,9 @@
-import { get } from "/next/api.js?v=13";
+import { get } from "/next/api.js?v=14";
 import { html, esc, toast, money } from "/next/ui.js?v=1";
-import { unit as findUnit } from "/next/data.js?v=2";
-import { position, placeAt, select } from "/next/map.js?v=4";
-import { issueCard } from "/next/issues.js?v=15";
+import { unit as findUnit } from "/next/data.js?v=3";
+import { position, placeAt, select } from "/next/map.js?v=5";
+import { issueCard } from "/next/issues.js?v=16";
+import { helpFind, tipForm, sourcesPanel, researchTask, openDataHints } from "/next/research.js?v=1";
 
 /*
  * Explore: search first. A place page shows who is responsible in all three branches, public works, posts and news.
@@ -194,12 +195,47 @@ function badge(entry) {
   if (entry.method === "official") return html`<span class="px-badge ok">✅ Verified</span>`;
   if (entry.method === "directory") return html`<span class="px-badge dir">📒 Listed in a public directory</span>`;
   if (entry.method === "open-data") return html`<span class="px-badge ok">📂 Open data</span>`;
+  if (entry.method === "crowd-verified") return html`<span class="px-badge crowd">👥 Confirmed by readers</span>`;
   if (!entry.method || (!entry.email && !entry.phone && !entry.person))
     return html`<span class="px-badge wait">🔍 Being researched</span>`;
   return html`<span class="px-badge web">🔎 Found online</span>`;
 }
 
-function person(entry) {
+const needsHelp = (entry) => !entry.email && !entry.phone;
+
+/** Research actions on a card: help find the contact (when missing) and the reader tip form. */
+function helpers(role, missing) {
+  return html`<div class="px-help">
+      ${missing ? html`<button type="button" class="px-btn find" data-help="${esc(role)}">🔎 Help find this contact</button>` : ""}
+      <button type="button" class="text-button" data-tip="${esc(role)}">Know their contact? Add it</button>
+    </div>
+    <div class="px-tip" hidden></div>`;
+}
+
+/** Contacts only seen in hints so far: shown collapsed, never as the main card. */
+function candidates(list = []) {
+  if (!list.length) return "";
+  return html`<details class="px-cands">
+    <summary>Unconfirmed tips (${list.length})</summary>
+    <ul>
+      ${list
+        .map((c) => {
+          const sources = (c.sources || []).map(https).filter(Boolean);
+          return html`<li>
+            ${c.person ? html`<b translate="no">${esc(c.person)}</b>` : ""}
+            <span translate="no">${[c.email, c.phone].filter(Boolean).map(esc).join(" · ")}</span>
+            ${sources.length
+              ? html`<small>${sources.map((u) => html`<a href="${esc(u)}" target="_blank" rel="noopener nofollow" translate="no">${esc(host(u))}</a>`).join(" · ")}</small>`
+              : ""}
+          </li>`;
+        })
+        .join("")}
+    </ul>
+    <small class="muted">Not verified yet: seen only in search results or readers’ tips. Do not rely on these until they appear on an official page.</small>
+  </details>`;
+}
+
+function person(entry, tips = []) {
   const email = EMAIL.test(entry.email || "") ? entry.email : "";
   const portal = https(entry.portal);
   const sources = (entry.sources || []).map(https).filter(Boolean);
@@ -223,22 +259,34 @@ function person(entry) {
               .join(" · ")}`
           : ""}${entry.verifiedAt ? html` · <span>checked</span> ${esc(day(entry.verifiedAt))}` : ""}</small>`
       : ""}
+    ${entry.method === "crowd-verified" ? html`<small class="px-none">Reported by several readers; used only as a copy (Cc) until an official page confirms it.</small>` : ""}
+    ${candidates(tips)}
+    ${helpers(entry.role, needsHelp(entry))}
   </article>`;
 }
 
-function pending(role) {
+function pending(role, tips = []) {
   return html`<article class="px-person pending" data-role="${esc(role)}">
     <header><span class="px-role">${esc(roleLabel(role))}</span><span class="px-badge wait">🔍 Being researched</span></header>
     <small class="px-none">We are looking for this office’s official contact. Check back soon.</small>
+    ${candidates(tips)}
+    ${helpers(role, true)}
   </article>`;
+}
+
+/** Unconfirmed contacts for a branch: `candidates` may be a per-branch object or a flat list with roles. */
+function tipsFor(directory, key, role) {
+  const all = directory?.candidates;
+  const list = Array.isArray(all) ? all : all?.[key] || directory?.branches?.[key + "Candidates"] || [];
+  return list.filter((c) => c.role === role);
 }
 
 function branch([key, emoji, title, note], directory) {
   const entries = [...(directory?.branches?.[key] || [])].sort((a, b) => rank(key, a.role) - rank(key, b.role));
   const missing = (directory?.missing || []).filter((role) => branchOf(role) === key && !entries.some((e) => e.role === role));
   const cards = [
-    ...entries.map((e) => [rank(key, e.role), person(e)]),
-    ...missing.map((role) => [rank(key, role), pending(role)]),
+    ...entries.map((e) => [rank(key, e.role), person(e, tipsFor(directory, key, e.role))]),
+    ...missing.map((role) => [rank(key, role), pending(role, tipsFor(directory, key, role))]),
   ].sort((a, b) => a[0] - b[0]);
   return html`<section class="px-branch" data-branch="${key}">
     <h2><span aria-hidden="true">${emoji}</span> ${title} <small>${note}</small></h2>
@@ -316,6 +364,7 @@ export async function placePage(panel, id, district = "", road = "") {
       </div>
     </header>
     ${BRANCHES.map((b) => branch(b, data.directory)).join("")}
+    <section class="px-section px-sources" id="px-sources" hidden></section>
     <section class="px-section"><h2><span aria-hidden="true">🏗️</span> Public works</h2>${works(data.works)}</section>
     <section class="px-section"><h2><span aria-hidden="true">📣</span> Posts here</h2>
       ${data.posts?.length ? html`<div class="px-posts">${data.posts.map(issueCard).join("")}</div>` : html`<p class="muted">No posts here yet. Be the first to report a problem.</p>`}
@@ -330,6 +379,51 @@ export async function placePage(panel, id, district = "", road = "") {
     );
     location.hash = "#/report-video";
   };
+  // Research: help find missing contacts, reader tips, official sources for the first missing role.
+  const sources = panel.querySelector("#px-sources");
+  const dist = district || place.district || "";
+  const missing = (data.directory?.missing || []).filter(Boolean);
+  const first = missing.find((role) => branchOf(role) !== "judiciary") || missing[0];
+  for (const button of panel.querySelectorAll("[data-help]"))
+    button.onclick = async () => {
+      button.disabled = true;
+      try {
+        await helpFind({
+          unit: place.unit,
+          district: dist,
+          role: button.dataset.help,
+          panel: sources,
+          onDone: (ok) => {
+            if (ok) button.textContent = "✅ Sent — thank you";
+          },
+        });
+      } catch (error) {
+        toast(error.message);
+      } finally {
+        button.disabled = false;
+      }
+    };
+  for (const button of panel.querySelectorAll("[data-tip]"))
+    button.onclick = () => {
+      const box = button.closest(".px-person").querySelector(".px-tip");
+      if (!box.hidden) {
+        box.hidden = true;
+        return;
+      }
+      const role = button.dataset.tip;
+      tipForm(box, { unit: place.unit, district: dist, role, label: roleLabel(role) });
+    };
+  if (first) {
+    researchTask(place.unit, dist, first)
+      .then((task) => {
+        if (sources.isConnected && sources.hidden) sourcesPanel(sources, task);
+      })
+      .catch(() => {});
+    // Small, rate-limited open-data lookups from the reader's own connection, only when a contact is missing.
+    setTimeout(() => {
+      if (panel.isConnected && location.hash.startsWith("#/place/")) openDataHints(place, first, dist);
+    }, 1500);
+  }
   const toggle = panel.querySelector(".px-map-toggle");
   const paint = () => {
     document.body.classList.toggle("px-map", mapOpen);

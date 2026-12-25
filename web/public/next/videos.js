@@ -1,13 +1,13 @@
-import { get, put, post, mediaUrl, TRACE_MS } from "/next/api.js?v=13";
-import { user, ensure, auth } from "/next/auth.js?v=4";
-import { children, json, districtOf, unit } from "/next/data.js?v=2";
-import { placeAt, position } from "/next/map.js?v=4";
+import { get, put, post, mediaUrl, TRACE_MS } from "/next/api.js?v=14";
+import { user, ensure, auth } from "/next/auth.js?v=5";
+import { children, json, districtOf, unit } from "/next/data.js?v=3";
+import { placeAt, position } from "/next/map.js?v=5";
 import { esc, html, toast } from "/next/ui.js?v=1";
-import { uploadMedia } from "/next/compose.js?v=15";
-import { openIssue } from "/next/issues.js?v=15";
-import { followButton, bellButton, paintBells, mine, anonymousDialog } from "/next/alerts.js?v=4";
-import { readerLang, inReaderScript, autoTranslate, translatePost, langPicker } from "/next/i18n.js?v=4";
-import { guestTag } from "/next/anon.js?v=3";
+import { uploadMedia } from "/next/compose.js?v=16";
+import { openIssue } from "/next/issues.js?v=16";
+import { followButton, bellButton, paintBells, mine, anonymousDialog } from "/next/alerts.js?v=5";
+import { readerLang, inReaderScript, autoTranslate, translatePost, langPicker } from "/next/i18n.js?v=5";
+import { guestTag } from "/next/anon.js?v=4";
 
 const MAX_BYTES = 30 * 1024 * 1024;
 const MAX_SECONDS = 180;

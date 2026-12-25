@@ -94,5 +94,8 @@ The v2 API lives in the API repository; the website relies on these feed routes 
 Explore uses `GET /places?q=` → `{"items":[{"unit","district","name","label","path","lat","lon","road","score"}]}`,
 `GET /explore?unit=&district=&road=` → `{"place","directory","works","stats","posts","news"}` and `GET /directory?unit=&district=` →
 `{"unit","place","rural","branches":{"legislative","executive","judiciary"},"missing"}`; drafts may carry `levels` and `calls`.
+Research: `GET /research/task?unit=&district=&role=` → `{"task","unit","role","label","query","why"}` and `POST /research/hints`
+`{"task","source":"app-google|pse|wiki|tip|paste","overview?","results":[{url,title,snippet}],"tip?":{email,phone,person,source}}`
+→ `{"ok","accepted"}`; directories may carry `candidates` per branch (method `crowd`) and entries with method `crowd-verified`.
 Issue views carry `followers`, `my.follow` (signed in) and `agent: {"state","at","priority"}`; assistant comments carry
 `agent: true`, `ask` and `draft`.

@@ -1,6 +1,6 @@
-import { issues, comments, t } from "/next/dev/fixtures.js?v=3";
-import { places, directory, explore } from "/next/dev/places.js?v=1";
-import { user } from "/next/auth.js?v=4";
+import { issues, comments, t } from "/next/dev/fixtures.js?v=4";
+import { places, directory, explore } from "/next/dev/places.js?v=2";
+import { user } from "/next/auth.js?v=5";
 
 let sequence = 1003;
 const saved = new Map();
@@ -16,7 +16,9 @@ const me = {
 };
 const votes = new Map();
 const closeVotes = new Map();
-const followers = new Map(); // issue id -> Set of follower identities
+const followers = new Map();
+// Hints sent by this browser (dev only); inspect with nxMock.hints.
+const hints = []; // issue id -> Set of follower identities
 const when = (value) => (typeof value === "number" ? value : Date.parse(value));
 const thread = (id) => comments.filter((item) => !item.issue || item.issue === id);
 const identity = (headers) => (signedIn() ? "uid:" + me.uid : "voter:" + (headers["X-Voter"] || "?"));
@@ -40,6 +42,7 @@ function digest(value) {
 
 // Dev helpers to see notifications: nxMock.comment("NX1001"), nxMock.agent("NX1002", "drafted"), nxMock.status("NX1001", "closed").
 globalThis.nxMock = {
+  hints,
   comment(id, text = "Same problem on our street since Monday.") {
     const value = issue(id);
     comments.push({ id: "C" + Date.now(), issue: id, text, author: { handle: "", name: "Anonymous citizen" }, guest: true, at: Date.now(), up: 0, my: 0 });
@@ -109,6 +112,21 @@ export async function request(path, { method = "GET", body = {}, headers = {} } 
     }
     const value = issue(body.id);
     return { to: body.to, from: "en", title: "[" + body.to + "] " + (value?.title || "translated title"), text: "[" + body.to + "] " + (value?.text || "translated text") };
+  }
+  if (route === "/v2/research/task") {
+    const unit = params.get("unit") || "";
+    const role = params.get("role") || "";
+    const place = places(unit === "U802" ? "Hazaribag" : unit === "G930101" ? "Bahadko Kalan" : unit)[0]?.name || unit;
+    const label = { bdo: "Block Development Officer", commissioner: "Municipal Commissioner", ward_councillor: "Ward councillor", ward_office: "Ward office", gp_secretary: "Panchayat secretary", sarpanch: "Sarpanch" }[role] || role;
+    return { task: "mock-" + unit + "-" + role + "-" + new Date().toISOString().slice(0, 10), unit, role, label, query: label + " " + place + " email phone", why: "No official email or phone has been found for this office yet." };
+  }
+  if (route === "/v2/research/hints") {
+    const results = Array.isArray(body.results) ? body.results : [];
+    if (!body.task || !["app-google", "pse", "wiki", "tip", "paste"].includes(body.source) || results.length > 10 || JSON.stringify(body).length > 65536)
+      throw Object.assign(Error("These hints could not be accepted."), { status: 400 });
+    if (body.source === "tip" && !/^https?:\/\//.test(body.tip?.source || "")) throw Object.assign(Error("A source link is required."), { status: 400 });
+    hints.push({ ...body, at: Date.now() });
+    return { ok: true, accepted: results.length + (body.tip ? 1 : 0) + (body.overview ? 1 : 0) };
   }
   if (route === "/v2/places") return { items: places(params.get("q") || "") };
   if (route === "/v2/directory") return directory(params.get("unit") || "");
@@ -249,7 +267,7 @@ export async function request(path, { method = "GET", body = {}, headers = {} } 
     if (params.get("unit") && params.get("unit") !== "IN") {
       const id = params.get("unit");
       if (new URLSearchParams(location.search).get("real") === "1") {
-        const { unit } = await import("/next/data.js?v=2");
+        const { unit } = await import("/next/data.js?v=3");
         const place = await unit(id, {
           district: params.get("district"),
           path: ["IN", "S29", params.get("district"), id],
