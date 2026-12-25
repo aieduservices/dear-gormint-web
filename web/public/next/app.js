@@ -2,8 +2,8 @@ import { html } from "/next/ui.js?v=1";
 import { hydrate, icon } from "/next/icons.js?v=1";
 import { index, unit, children, search, unitType, levelName, districtOf, mock, pathUnit } from "/next/data.js?v=1";
 import { toast, closeSheet, trap, esc, syncFollows } from "/next/ui.js?v=1";
-import { get } from "/next/api.js?v=11";
-import { render, breadcrumb, list, setTab } from "/next/dossier.js?v=1";
+import { get } from "/next/api.js?v=12";
+import { render, breadcrumb, list, setTab } from "/next/dossier.js?v=2";
 import {
   auth,
   account,
@@ -14,8 +14,8 @@ import {
   confirmed,
   user,
   ensure,
-} from "/next/auth.js?v=2";
-import { init, select, subscribe, zoom, reset, setView, setMeasure, locate, potholes } from "/next/map.js?v=2";
+} from "/next/auth.js?v=3";
+import { init, select, subscribe, zoom, reset, setView, setMeasure, locate, potholes } from "/next/map.js?v=3";
 import {
   openIssue,
   vote,
@@ -32,11 +32,13 @@ import {
   selectCategory,
   selectSubtopic,
   toggleTopics,
-} from "/next/issues.js?v=11";
-import { compose, next, back, category, setPoint } from "/next/compose.js?v=11";
-import { toggle, manage } from "/next/feed.js?v=1";
-import { videos } from "/next/videos.js?v=15";
-import { ask } from "/next/ask.js?v=1";
+} from "/next/issues.js?v=12";
+import { compose, next, back, category, setPoint } from "/next/compose.js?v=12";
+import { toggle, manage } from "/next/feed.js?v=2";
+import { videos } from "/next/videos.js?v=16";
+import { ask } from "/next/ask.js?v=2";
+import { startI18n, langPicker } from "/next/i18n.js?v=1";
+import { startAlerts, bellButton } from "/next/alerts.js?v=1";
 let selected = { id: "IN", name: "India", path: ["IN"] },
   idx,
   searchTimer,
@@ -337,7 +339,7 @@ const actions = {
   follow: (e) => toggle(e.dataset.tag),
   "manage-tags": manage,
   "set-home": async (e) => {
-    const { put } = await import("/next/api.js?v=11");
+    const { put } = await import("/next/api.js?v=12");
     const place = e?.dataset.id
       ? await unit(e.dataset.id, { district: districtOf(selected.id, selected.path), path: selected.path })
       : selected;
@@ -443,6 +445,11 @@ grip.addEventListener("dblclick", () => {
 });
 hydrate();
 accountLabel();
+// Notifications and the reading language are reachable from the header on every page.
+document.querySelector(".top-actions")?.insertAdjacentHTML("afterbegin", bellButton("top-bell") + langPicker("top-lang"));
+document.querySelector(".brand")?.setAttribute("translate", "no");
+startI18n();
+startAlerts();
 index()
   .then((x) => (idx = x))
   .catch(() => {});

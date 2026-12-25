@@ -1,11 +1,13 @@
-import { get, put, post, mediaUrl, deleteKeys } from "/next/api.js?v=11";
-import { user, ensure, auth } from "/next/auth.js?v=2";
+import { get, put, post, mediaUrl, TRACE_MS } from "/next/api.js?v=12";
+import { user, ensure, auth } from "/next/auth.js?v=3";
 import { children, json, districtOf, unit } from "/next/data.js?v=1";
-import { placeAt, position } from "/next/map.js?v=2";
+import { placeAt, position } from "/next/map.js?v=3";
 import { esc, html, toast } from "/next/ui.js?v=1";
-import { uploadMedia } from "/next/compose.js?v=11";
-import { openIssue } from "/next/issues.js?v=11";
-import { guestTag } from "/next/anon.js?v=1";
+import { uploadMedia } from "/next/compose.js?v=12";
+import { openIssue } from "/next/issues.js?v=12";
+import { followButton, bellButton, paintBells, mine, anonymousDialog } from "/next/alerts.js?v=1";
+import { readerLang, inReaderScript, autoTranslate, translatePost, langPicker } from "/next/i18n.js?v=1";
+import { guestTag } from "/next/anon.js?v=2";
 
 const MAX_BYTES = 30 * 1024 * 1024;
 const MAX_SECONDS = 180;
@@ -32,23 +34,13 @@ const TABS = [
   ["latest", "🕒 Latest"],
   ["following", "👥 Following"],
   ["news", "📰 News"],
+  ["mine", "🙋 My posts"],
 ];
 
-// Reading languages (Azure Translator codes) with their own names.
-const LANGS = [
-  ["en", "English"], ["hi", "हिन्दी"], ["bn", "বাংলা"], ["te", "తెలుగు"], ["mr", "मराठी"], ["ta", "தமிழ்"], ["gu", "ગુજરાતી"],
-  ["kn", "ಕನ್ನಡ"], ["ml", "മലയാളം"], ["pa", "ਪੰਜਾਬੀ"], ["or", "ଓଡ଼ିଆ"], ["ur", "اردو"], ["as", "অসমীয়া"],
-];
-function readerLang() {
-  const saved = localStorage.getItem("nx-lang");
-  if (saved && LANGS.some(([c]) => c === saved)) return saved;
-  const browser = (navigator.language || "en").slice(0, 2);
-  return LANGS.some(([c]) => c === browser) ? browser : "en";
-}
-// Offer translation when the reader prefers another language, or the post is in a script other than Latin.
+// Offer translation when the post is not in the reader's own script.
 function wantsTranslate(item) {
   const text = (item.title || "") + " " + (item.text || "");
-  return readerLang() !== "en" || /[^\u0000-\u024f\s\p{P}\p{S}\d]/u.test(text);
+  return readerLang() !== "en" ? !inReaderScript(text) : !inReaderScript(text, "en");
 }
 
 // A note from the team, pinned above the feed until the reader dismisses it.
@@ -313,18 +305,18 @@ function card(item, categories) {
   const media = {
     youtube: html`<img src="https://i.ytimg.com/vi/${yt}/hqdefault.jpg" alt="" loading="lazy" referrerpolicy="no-referrer" />
       <span class="vx-source-tag yt">▶ YouTube</span><span class="vx-play" aria-hidden="true"></span>
-      <span class="vx-title">${esc(item.title)}</span>`,
+      <span class="vx-title" translate="no" data-tr="title">${esc(item.title)}</span>`,
     video: html`<video muted loop playsinline preload="none" data-src="${esc(mediaUrl(hosted?.url))}"></video>
       <span class="vx-source-tag">● Video</span><span class="vx-play" aria-hidden="true"></span>
-      <span class="vx-title">${esc(item.title)}</span>`,
+      <span class="vx-title" translate="no" data-tr="title">${esc(item.title)}</span>`,
     photo: html`<img src="${esc(mediaUrl(photos[0]?.url))}" alt="${esc(item.title)}" loading="lazy" />
       ${photos.length > 1 ? html`<span class="vx-source-tag">1 / ${photos.length}</span>` : ""}`,
-    text: html`<span class="vx-quote">${esc(item.text.length > 280 ? item.text.slice(0, 277) + "…" : item.text)}</span>`,
+    text: html`<span class="vx-quote" translate="no" data-tr="quote">${esc(clip(item.text))}</span>`,
   }[kind];
   node.innerHTML = html`<header class="vx-head">
       <span class="vx-avatar ${anonymous ? "anon" : ""}" style="--h:${hue(author)}">${anonymous ? "🕶️" : esc(initials(author))}</span>
       <div>
-        <b>${anonymous ? esc(author) : html`<a class="vx-author" href="#/p/${esc(item.author.handle)}">${esc(author)}</a>`} ${guestTag(item)}</b>
+        <b>${anonymous ? esc(author) : html`<a class="vx-author" href="#/p/${esc(item.author.handle)}" translate="no">${esc(author)}</a>`} ${guestTag(item)}</b>
         <small>📍 ${esc(item.place || item.unitName || "India")} · ${esc(ago(item.at))}</small>
       </div>
       <span class="vx-badge">${emoji} ${esc(category?.name || item.customCategory || "Community")}</span>
@@ -339,13 +331,14 @@ function card(item, categories) {
       </span>
       <button type="button" class="vx-talk"><span>💬</span><b>${esc(item.comments || 0)}</b> Discuss</button>
       ${wantsTranslate(item) ? html`<button type="button" class="vx-tr" aria-label="Translate">🌐</button>` : ""}
-      <button type="button" class="vx-share" aria-label="Share"><span>↗</span> Share</button>
+      ${followButton(item, true)}
+      <button type="button" class="vx-share" aria-label="Share"><span>↗</span> <i>Share</i></button>
     </footer>
-    ${kind === "text" ? "" : kind === "photo" ? html`<p class="vx-text vx-full"><b>${esc(item.title)}</b>${esc(caption(item))}</p>` : !caption(item) ? "" : html`<p class="vx-text">${esc(caption(item))}</p>`}
+    ${kind === "text" ? "" : kind === "photo" ? html`<p class="vx-text vx-full" translate="no"><b data-tr="title">${esc(item.title)}</b><span data-tr="caption">${esc(caption(item))}</span></p>` : !caption(item) ? "" : html`<p class="vx-text" translate="no" data-tr="caption">${esc(caption(item))}</p>`}
     ${(() => {
       const own = (item.tags || []).filter((t) => t.startsWith("x:"));
       return own.length
-        ? html`<div class="vx-tags">${own.map((t) => html`<button type="button" data-tag="${esc(t.slice(2))}">${esc(tagLabel(t))}</button>`).join("")}</div>`
+        ? html`<div class="vx-tags" translate="no">${own.map((t) => html`<button type="button" data-tag="${esc(t.slice(2))}">${esc(tagLabel(t))}</button>`).join("")}</div>`
         : "";
     })()}`;
   const open = async () => {
@@ -389,28 +382,38 @@ function card(item, categories) {
   };
   node.querySelector(".vx-up").onclick = (event) => vote(1, event);
   node.querySelector(".vx-down").onclick = (event) => vote(-1, event);
-  node.querySelector(".vx-tr")?.addEventListener("click", async (event) => {
-    const button = event.currentTarget;
-    const box = node.querySelector(".vx-text, .vx-quote, .vx-title");
-    if (!box) return;
-    if (button.dataset.original) {
-      box.textContent = button.dataset.original;
-      delete button.dataset.original;
-      button.textContent = "🌐";
+  const trButton = node.querySelector(".vx-tr");
+  let originals = null;
+  const translate = async (manual) => {
+    if (originals) {
+      for (const [box, text] of originals) box.textContent = text;
+      originals = null;
+      trButton.setAttribute("aria-pressed", "false");
+      trButton.setAttribute("aria-label", "Translate");
       return;
     }
-    button.disabled = true;
+    trButton.disabled = true;
     try {
-      const out = await post("/v2/translate", { id: item.id, to: readerLang() });
-      button.dataset.original = box.textContent;
-      box.textContent = box.classList.contains("vx-title") ? out.title : out.text || out.title;
-      button.textContent = "🌐 Original";
+      const out = await translatePost(item.id);
+      const text = out.text || "";
+      const body = out.title && text.startsWith(out.title) ? text.slice(out.title.length).trim() : text;
+      const value = { title: out.title, quote: clip(text || out.title || ""), caption: body };
+      originals = [];
+      for (const box of node.querySelectorAll("[data-tr]")) {
+        if (!value[box.dataset.tr]) continue;
+        originals.push([box, box.textContent]);
+        box.textContent = value[box.dataset.tr];
+      }
+      trButton.setAttribute("aria-pressed", "true");
+      trButton.setAttribute("aria-label", "Show original");
     } catch (error) {
-      toast(error.message);
+      if (manual) toast(error.message);
     } finally {
-      button.disabled = false;
+      trButton.disabled = false;
     }
-  });
+  };
+  trButton?.addEventListener("click", () => translate(true));
+  if (trButton && autoTranslate((item.title || "") + " " + (item.text || ""))) translate(false);
   node.querySelector(".vx-share").onclick = async () => {
     const url = location.origin + "/next#/i/" + item.id;
     try {
@@ -422,6 +425,10 @@ function card(item, categories) {
     } catch {}
   };
   return node;
+}
+
+function clip(text = "") {
+  return text.length > 280 ? text.slice(0, 277) + "…" : text;
 }
 
 /** The caption without its first line when that line is already shown as the title. */
@@ -464,7 +471,7 @@ function timeline(root, categories, profile) {
       </div>
     </div>
     <div class="vx-toolbar">
-      <label class="vx-lang">🌐<select aria-label="Reading language">${LANGS.map(([c, n]) => html`<option value="${c}" ${c === readerLang() ? "selected" : ""}>${esc(n)}</option>`).join("")}</select></label>
+      ${langPicker("vx-lang")}
     </div>
     <div class="vx-active" aria-live="polite"></div>
     ${pinnedHidden
@@ -482,11 +489,6 @@ function timeline(root, categories, profile) {
     localStorage.setItem("nx-pinned-" + PINNED.id, "1");
     event.target.closest(".vx-pinned").remove();
   });
-  root.querySelector(".vx-lang select").onchange = (event) => {
-    localStorage.setItem("nx-lang", event.target.value);
-    if (user()) put("/v2/me", { lang: event.target.value }, { auth: true }).catch(() => {});
-    timeline(root, categories, profile);
-  };
   root.querySelector(".vx-story.edit")?.addEventListener("click", () => preferences(root, profile, categories));
   const feed = root.querySelector(".vx-feed");
   const more = root.querySelector(".vx-more");
@@ -838,7 +840,7 @@ async function feedPage(panel, categories, current) {
       "Citizen <em>reporter</em>",
       "News from real people in real places. Anonymous by default.",
       html`<div class="vx-hero-actions">
-        <a class="vx-cta" href="#/report-video">➕ Post</a>
+        <span class="vx-hero-row">${bellButton("vx-bell")}<a class="vx-cta" href="#/report-video">➕ Post</a></span>
         ${user()
           ? inApp
             ? html`<button type="button" class="vx-ghost vx-account" aria-label="Your account">👤</button>`
@@ -876,6 +878,10 @@ async function feedPage(panel, categories, current) {
       const on = button.dataset.tab === tab;
       button.setAttribute("aria-selected", String(on));
       if (on) button.scrollIntoView({ block: "nearest", inline: "center", behavior: "smooth" });
+    }
+    if (tab === "mine") {
+      myPosts(root, categories, current);
+      return;
     }
     if (tab === "news") {
       root.innerHTML = html`<section class="vx-news vx-news-page" aria-label="Local news"></section>`;
@@ -916,6 +922,7 @@ async function feedPage(panel, categories, current) {
     draw();
   };
   for (const button of panel.querySelectorAll("[data-tab]")) button.onclick = () => go(button.dataset.tab);
+  paintBells();
   // Swipe left or right on the feed to move to the next or previous section.
   let sx = 0,
     sy = 0,
@@ -945,6 +952,70 @@ async function feedPage(panel, categories, current) {
     go(next[0]);
   });
   draw();
+}
+
+/* ---------- My posts ---------- */
+
+/** Posts made from this device (kept 24 hours) and, when signed in, every post made under the reader's name. */
+async function myPosts(root, categories, current) {
+  const local = mine.list();
+  root.innerHTML = html`<section class="vx-panel vx-mine-head">
+      <h3>🙋 My posts</h3>
+      <p>Posts made on this device stay listed here for 24 hours. For anonymous posts this device also keeps the delete
+        key for those 24 hours only. After that nobody, not even this device, can link them to you.</p>
+      ${local.length ? html`<button type="button" class="vx-ghost vx-clear">🧹 Clear all traces</button>` : ""}
+    </section>
+    <div class="vx-feed">${skeletons(1)}</div>`;
+  const feed = root.querySelector(".vx-feed");
+  const clear = root.querySelector(".vx-clear");
+  if (clear)
+    clear.onclick = () => {
+      if (!clear.dataset.armed) {
+        clear.dataset.armed = "1";
+        clear.textContent = "Tap again to forget every post on this device";
+        return;
+      }
+      mine.clear();
+      toast("All traces cleared from this device.");
+      myPosts(root, categories, current);
+    };
+  const views = await Promise.all(local.map((entry) => get("/v2/issues/" + encodeURIComponent(entry.id)).catch(() => null)));
+  const named = user() ? await get("/v2/me/posts", { auth: true }).then((d) => d.items || []).catch(() => []) : [];
+  if (!current() || !feed.isConnected || tab !== "mine") return;
+  feed.replaceChildren();
+  const shown = new Set();
+  local.forEach((entry, i) => {
+    const left = Math.max(1, Math.ceil((entry.at + TRACE_MS - Date.now()) / 3600e3));
+    const bar = document.createElement("div");
+    bar.className = "vx-trace";
+    bar.innerHTML = html`<span>${entry.key ? "🕶️" : "🙋"}</span>
+      <span><span>${entry.key ? "Anonymous. This device can delete it for" : "Listed on this device for"}</span> <b>${left} h</b></span>
+      <button type="button" class="vx-forget" data-forget="${esc(entry.id)}">Forget</button>`;
+    feed.append(bar);
+    shown.add(entry.id);
+    if (views[i]) feed.append(card(views[i], categories));
+    else {
+      const gone = document.createElement("p");
+      gone.className = "vx-gone";
+      gone.innerHTML = html`<b translate="no">${esc(entry.title)}</b> <small>Deleted or hidden</small>`;
+      feed.append(gone);
+    }
+  });
+  for (const item of named) if (!shown.has(item.id)) feed.append(card(item, categories));
+  if (!feed.childElementCount)
+    feed.innerHTML = html`<div class="vx-empty">
+      <span>🙋</span>
+      <h3>No posts yet</h3>
+      <p>${user() ? "Your posts will show up here." : "Posts you make on this device show up here for 24 hours. Sign in to see posts made under your name."}</p>
+      <a class="vx-cta" href="#/report-video">➕ Post</a>
+    </div>`;
+  feed.onclick = (event) => {
+    const forget = event.target.closest("[data-forget]");
+    if (!forget) return;
+    mine.forget(forget.dataset.forget);
+    toast("Forgotten. This device no longer holds a link to that post.");
+    myPosts(root, categories, current);
+  };
 }
 
 /* ---------- Local news and profiles ---------- */
@@ -1507,10 +1578,14 @@ function reportPage(panel, categories) {
       }
       bar.style.width = "100%";
       const item = await post("/v2/issues", payload);
-      deleteKeys.set(item.id, item.deleteKey);
-      celebrate(payload.asMe);
+      const anonymous = !payload.asMe || !user();
+      mine.add(item, anonymous);
+      celebrate(!anonymous);
       location.hash = "#/videos";
-      setTimeout(() => openIssue(item.id), 300);
+      setTimeout(() => {
+        openIssue(item.id);
+        if (anonymous && item.deleteKey) anonymousDialog(item.id);
+      }, 300);
     } catch (failure) {
       error.textContent = failure.message;
     } finally {
@@ -1528,7 +1603,7 @@ function celebrate(asMe) {
   node.setAttribute("role", "status");
   node.innerHTML = html`<b>🎉 You’re on the record!</b><span>${asMe
     ? "Your post is live under your name."
-    : "Posted anonymously. Only this device can delete it."}</span>`;
+    : "Posted anonymously. For 24 hours only this device can delete it."}</span>`;
   document.body.append(node);
   setTimeout(() => node.remove(), 3200);
 }
@@ -1558,4 +1633,8 @@ export async function videos(reporting) {
 
 window.addEventListener("hashchange", () => {
   if (!["#/videos", "#/report-video"].includes(location.hash) && !location.hash.startsWith("#/p/")) leave();
+});
+// A new reading language re-draws the feed so posts are translated (or shown in the original again).
+window.addEventListener("nx-lang", () => {
+  if (location.hash === "#/videos" || location.hash.startsWith("#/p/")) videos(location.hash === "#/videos" ? false : decodeURIComponent(location.hash.slice(3)));
 });

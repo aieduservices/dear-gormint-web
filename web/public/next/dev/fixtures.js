@@ -138,6 +138,9 @@ const issues = [
     down: 1,
     score: 23,
     comments: 3,
+    followers: 5,
+    post: true,
+    agent: { state: "drafted", at: Date.parse("2026-12-21T09:00:00Z"), priority: 41 },
     media: [{ id: "M1", kind: "photo", url: "/v2/media/M1" }],
     geo: { address: "Near the primary school, Kannamangala", point: [13.01, 77.74] },
     severity: 2,
@@ -168,7 +171,10 @@ const issues = [
     up: 12,
     down: 0,
     score: 12,
-    comments: 1,
+    comments: 3,
+    followers: 2,
+    post: true,
+    agent: { state: "asking", at: Date.parse("2026-12-20T12:00:00Z"), priority: 18 },
     media: [],
     severity: 1,
     responsible: {
@@ -201,6 +207,51 @@ const comments = [
     my: 0,
   },
 ];
+// The resolution assistant: a question on NX1002 and an email draft on NX1001.
+const assistant = { handle: "", name: "Dear Gormint Assistant" };
+comments.push(
+  {
+    id: "A1",
+    issue: "NX1002",
+    agent: true,
+    ask: "location",
+    text: "Thank you for reporting this. Which street or landmark is the market near? With the exact place I can find the office responsible and draft an email to them.",
+    author: assistant,
+    at: "2026-12-20T12:00:00Z",
+    up: 0,
+    my: 0,
+  },
+  {
+    id: "A2",
+    issue: "NX1001",
+    agent: true,
+    ask: "",
+    text: "This drain is the responsibility of Kannamangala Gram Panchayat. Here is a short email you can send from your own address. Please reply here once you have sent it.",
+    author: assistant,
+    at: "2026-12-21T09:00:00Z",
+    up: 2,
+    my: 0,
+    draft: {
+      to: ["pdo.kannamangala@example.gov.in"],
+      cc: ["ceo.zp.bengaluru@example.gov.in"],
+      subject: "Blocked drain outside the primary school, Kannamangala",
+      body:
+        "Dear Panchayat Development Officer,\n\nThe drain outside the primary school in Kannamangala has been blocked for several days. " +
+        "After rain, water collects across the school entrance and children have to step into the road.\n\n" +
+        "Photos and the public report: https://deargormint.com/next#/i/NX1001\n\nPlease arrange for the drain to be cleared.\n\nThank you.",
+      authority: {
+        org: "Kannamangala Gram Panchayat",
+        person: "",
+        role: "Panchayat Development Officer",
+        email: "pdo.kannamangala@example.gov.in",
+        phone: "080-0000-0000",
+        portal: "https://panchatantra.kar.gov.in/",
+        sources: ["https://lgdirectory.gov.in/", "https://panchatantra.kar.gov.in/"],
+        verifiedAt: Date.parse("2026-12-15T00:00:00Z"),
+      },
+    },
+  },
+);
 const works = {
   D549: {
     asOf: "2024-12-31",
