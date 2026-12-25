@@ -1,5 +1,5 @@
 import { configured, mock, districtOf } from "/next/data.js?v=1";
-import { token, user, ensure, verificationPanel } from "/next/auth.js?v=2";
+import { token, user, ensure, verificationPanel } from "/next/auth.js?v=3";
 
 const overrides = {};
 const PASS = "nx-human-pass";
@@ -24,7 +24,7 @@ function guestHeaders(path, method) {
   const headers = {};
   const pass = sessionStorage.getItem(PASS);
   if (pass) headers["X-Human-Pass"] = pass;
-  if (/\/vote$/.test(path.split("?")[0])) headers["X-Voter"] = voterId();
+  if (/\/(vote|follow)$/.test(path.split("?")[0])) headers["X-Voter"] = voterId();
   return headers;
 }
 
@@ -32,7 +32,8 @@ export async function api(path, options = {}) {
   try {
     return await request(path, options);
   } catch (error) {
-    if (error.status !== 428 || !error.human) throw error;
+    // Background requests (quiet) never interrupt the reader with the human check.
+    if (error.status !== 428 || !error.human || options.quiet) throw error;
     // The server saw unusual guest activity: ask for a tick, then send the same request once more.
     const { verify } = await import("/next/human.js?v=1");
     const answer = await verify(error.human);
@@ -50,7 +51,7 @@ async function request(path, { method = "GET", body, auth = false, headers: extr
     if (auth) await ensure();
     const override = overrides[path.split("?")[0]] || overrides["*"];
     if (override) return override(path, { method, body, auth });
-    const fixture = await import("/next/dev/mock.js?v=2");
+    const fixture = await import("/next/dev/mock.js?v=3");
     const headers = { ...guestHeaders(path, method), ...extra };
     try {
       return await fixture.request(path, { method, body, auth, headers });
@@ -137,27 +138,50 @@ export const post = (path, body, options = {}) => api(path, { ...options, method
 export const put = (path, body, options = {}) => api(path, { ...options, method: "PUT", body });
 export const del = (path, options = {}) => api(path, { ...options, method: "DELETE" });
 
-// Anonymous posts and comments carry no account. Their one-time delete keys live only in this browser.
+// Anonymous posts and comments carry no account. Their one-time delete keys live only in this browser,
+// and only for 24 hours: after that nobody, this browser included, can link the item to the person.
 const KEYS = "nx-delete-keys";
+export const TRACE_MS = 24 * 3600e3;
 export const deleteKeys = {
   all() {
+    let all;
     try {
-      return JSON.parse(localStorage.getItem(KEYS) || "{}");
+      all = JSON.parse(localStorage.getItem(KEYS) || "{}") || {};
     } catch {
-      return {};
+      all = {};
     }
+    const now = Date.now();
+    let changed = false;
+    for (const [id, value] of Object.entries(all)) {
+      // Keys saved before the 24 hour rule get their 24 hours from now.
+      if (typeof value === "string") {
+        all[id] = { key: value, at: now };
+        changed = true;
+      } else if (!value?.key || now - (value.at || 0) >= TRACE_MS) {
+        delete all[id];
+        changed = true;
+      }
+    }
+    if (changed) localStorage.setItem(KEYS, JSON.stringify(all));
+    return all;
   },
   get(id) {
-    return this.all()[id] || "";
+    return this.all()[id]?.key || "";
   },
-  set(id, value) {
+  at(id) {
+    return this.all()[id]?.at || 0;
+  },
+  set(id, value, at = Date.now()) {
     if (!id || !value) return;
-    localStorage.setItem(KEYS, JSON.stringify({ ...this.all(), [id]: value }));
+    localStorage.setItem(KEYS, JSON.stringify({ ...this.all(), [id]: { key: value, at } }));
   },
   drop(id) {
     const all = this.all();
     delete all[id];
     localStorage.setItem(KEYS, JSON.stringify(all));
+  },
+  clear() {
+    localStorage.removeItem(KEYS);
   },
 };
 

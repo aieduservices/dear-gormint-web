@@ -1,4 +1,4 @@
-import { issues, comments, t } from "/next/dev/fixtures.js?v=1";
+import { issues, comments, t } from "/next/dev/fixtures.js?v=2";
 import { user } from "/next/auth.js?v=1";
 
 let sequence = 1003;
@@ -15,6 +15,42 @@ const me = {
 };
 const votes = new Map();
 const closeVotes = new Map();
+const followers = new Map(); // issue id -> Set of follower identities
+const when = (value) => (typeof value === "number" ? value : Date.parse(value));
+const thread = (id) => comments.filter((item) => !item.issue || item.issue === id);
+const identity = (headers) => (signedIn() ? "uid:" + me.uid : "voter:" + (headers["X-Voter"] || "?"));
+
+function digest(value) {
+  const list = thread(value.id).map((item) => ({ ...item, at: when(item.at) })).sort((a, b) => a.at - b.at);
+  const last = list.at(-1);
+  return {
+    id: value.id,
+    title: value.title,
+    status: value.status || "open",
+    up: value.up || 0,
+    comments: value.comments || 0,
+    followers: value.followers || 0,
+    at: when(value.at),
+    updatedAt: Math.max(when(value.at), value.statusAt || 0, value.agent?.at || 0, ...list.map((item) => item.at)),
+    last: last ? { id: last.id, at: last.at, name: last.author?.name || "Citizen", text: String(last.text).slice(0, 160), agent: !!last.agent } : null,
+    agent: value.agent ? { state: value.agent.state, at: value.agent.at } : null,
+  };
+}
+
+// Dev helpers to see notifications: nxMock.comment("NX1001"), nxMock.agent("NX1002", "drafted"), nxMock.status("NX1001", "closed").
+globalThis.nxMock = {
+  comment(id, text = "Same problem on our street since Monday.") {
+    const value = issue(id);
+    comments.push({ id: "C" + Date.now(), issue: id, text, author: { handle: "", name: "Anonymous citizen" }, guest: true, at: Date.now(), up: 0, my: 0 });
+    value.comments = (value.comments || 0) + 1;
+  },
+  agent(id, state = "drafted") {
+    issue(id).agent = { state, at: Date.now(), priority: 10 };
+  },
+  status(id, status = "closed") {
+    Object.assign(issue(id), { status, statusAt: Date.now() });
+  },
+};
 
 function issue(id) {
   return saved.get(id) || issues.find((item) => item.id === id);
@@ -25,7 +61,8 @@ function normalize(item) {
     ...item,
     at: typeof item.at === "number" ? item.at : Date.parse(item.at),
     media: (item.media || []).map((m) => ({ ...m, url: m.url || "/v2/media/" + m.id })),
-    my: item.my || { vote: 0, close: null, following: false },
+    followers: item.followers || 0,
+    my: { ...(item.my || { vote: 0, close: null, following: false }), follow: !!followers.get(item.id)?.has("uid:" + me.uid) },
   };
   if (!user()) delete normalized.my;
   return normalized;
@@ -60,7 +97,68 @@ export async function request(path, { method = "GET", body = {}, headers = {} } 
       place: params.get("unit") === "IN" ? "India" : "Sample district",
       items: [1, 2, 3].map((n) => ({ title: `Sample civic headline ${n}: road repairs and water supply update`, url: "https://example.com/news/" + n, source: "Sample Times", at: Date.now() - n * 3600e3 })),
     };
-  if (route === "/v2/translate") return { to: body.to, from: "en", title: "[" + body.to + "] translated title", text: "[" + body.to + "] translated text" };
+  if (route === "/v2/translate") {
+    if (Array.isArray(body.texts)) {
+      if (body.texts.length > 60) throw Object.assign(Error("too many texts"), { status: 400 });
+      return { to: body.to, texts: body.texts.map((text) => "[" + body.to + "] " + text) };
+    }
+    if (body.comment) {
+      const found = comments.find((item) => item.id === body.comment);
+      return { to: body.to, from: "en", text: "[" + body.to + "] " + (found?.text || "translated comment") };
+    }
+    const value = issue(body.id);
+    return { to: body.to, from: "en", title: "[" + body.to + "] " + (value?.title || "translated title"), text: "[" + body.to + "] " + (value?.text || "translated text") };
+  }
+  if (route === "/v2/digest") {
+    const ids = (params.get("ids") || "").split(",").filter(Boolean).slice(0, 50);
+    return { items: ids.map(issue).filter(Boolean).map(digest) };
+  }
+  if (route === "/v2/me/posts")
+    return { items: [...saved.values(), ...issues].filter((item) => item.author?.handle === me.handle).slice(0, 50).map(normalize) };
+  if (route === "/v2/me/follows")
+    return { ids: [...followers].filter(([, set]) => set.has("uid:" + me.uid)).map(([id]) => id) };
+  if (route === "/v2/authorities")
+    return {
+      items: [
+        {
+          unit: params.get("unit"),
+          org: "Kannamangala Gram Panchayat",
+          role: "Panchayat Development Officer",
+          person: "",
+          email: "pdo.kannamangala@example.gov.in",
+          phone: "080-0000-0000",
+          portal: "https://panchatantra.kar.gov.in/",
+          sources: ["https://lgdirectory.gov.in/"],
+          verifiedAt: Date.now() - 10 * 86400e3,
+          method: "open-data",
+          confidence: 0.8,
+          notes: "",
+        },
+      ],
+    };
+  const follow = route.match(/^\/v2\/issues\/([^/]+)\/follow$/);
+  if (follow && method === "POST") {
+    const value = issue(follow[1]);
+    if (!value) throw Object.assign(Error("Issue not found"), { status: 404 });
+    if (!followers.has(value.id)) followers.set(value.id, new Set());
+    const set = followers.get(value.id);
+    const who = identity(headers);
+    const had = set.has(who);
+    if (body.on && !had) value.followers = (value.followers || 0) + 1;
+    if (!body.on && had) value.followers = Math.max(0, (value.followers || 0) - 1);
+    if (body.on) set.add(who);
+    else set.delete(who);
+    return { following: !!body.on, followers: value.followers || 0 };
+  }
+  const sent = route.match(/^\/v2\/issues\/([^/]+)\/agent\/sent$/);
+  if (sent && method === "POST") {
+    const value = issue(sent[1]);
+    if (!value) throw Object.assign(Error("Issue not found"), { status: 404 });
+    const owner = signedIn() && value.author?.handle === me.handle;
+    if (!owner && headers["X-Delete-Key"] !== "mock-key-" + value.id) throw Object.assign(Error("Only the reporter can mark this as sent"), { status: 403 });
+    value.agent = { ...(value.agent || {}), state: "sent", at: Date.now() };
+    return { agent: value.agent };
+  }
   if (route.startsWith("/v2/users/"))
     return { handle: route.split("/").pop(), name: "Sample Person", home: "Sample district", joined: Date.now() - 86400e3 * 30, posts: 0, up: 0, items: [] };
   if (route === "/v2/me") {
@@ -129,6 +227,8 @@ export async function request(path, { method = "GET", body = {}, headers = {} } 
         down: 0,
         score: 0,
         comments: 0,
+        followers: 0,
+        agent: null,
         author: body.asMe && signedIn() ? { handle: me.handle, name: me.name } : { handle: "", name: "Anonymous citizen" },
         ...(signedIn() ? {} : { guest: true }),
         media: (body.media || []).map((id) => ({ id, kind: kinds.get(id), url: "/v2/media/" + id })),
@@ -168,6 +268,7 @@ export async function request(path, { method = "GET", body = {}, headers = {} } 
         const parent = comments.find((item) => item.id === body.parent);
         const created = {
           id: "C" + Date.now(),
+          issue: value.id,
           parent: body.parent,
           depth: parent ? (parent.depth || 0) + 1 : 0,
           text: body.text,
@@ -189,7 +290,7 @@ export async function request(path, { method = "GET", body = {}, headers = {} } 
       }
       if (match[3] && method === "POST") return {};
       return {
-        items: comments.map((item) => ({ ...item, at: typeof item.at === "number" ? item.at : Date.parse(item.at) })),
+        items: thread(value.id).map((item) => ({ ...item, at: when(item.at) })),
       };
     }
     if (match[2] === "vote") {
@@ -206,7 +307,7 @@ export async function request(path, { method = "GET", body = {}, headers = {} } 
       closeVotes.set(key, count);
       if (body.vote === "close") value.closeVotes = count;
       else value.reopenVotes = count;
-      if (count >= 3 || value.author?.handle === me.handle) value.status = body.vote === "close" ? "closed" : "open";
+      if (count >= 3 || value.author?.handle === me.handle) Object.assign(value, { status: body.vote === "close" ? "closed" : "open", statusAt: Date.now() });
       value.my = { ...value.my, close: body.vote };
     }
     if (method === "DELETE") return {};

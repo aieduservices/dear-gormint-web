@@ -83,3 +83,13 @@ Status rule: `active` = reported in the last 7 days; `stale` = not reported for 
 website one per browser (`webDevices`), so a reinstall or a second app on the same phone counts again.
 
 ## GET /health  – `{"ok": true}`
+
+## v2 routes used by the citizen reporter feed (`/next`)
+
+The v2 API lives in the API repository; the website relies on these feed routes (all under `/v2`):
+`POST /issues/{id}/follow {"on"}` → `{"following","followers"}` (guests send `X-Voter`), `GET /digest?ids=a,b` (public, max 50,
+`{"items":[{"id","title","status","up","comments","followers","at","updatedAt","last","agent"}]}`), `GET /me/posts`, `GET /me/follows`,
+`POST /issues/{id}/agent/sent` (owner or `X-Delete-Key`), `GET /authorities?unit=`, and `POST /translate` with either
+`{"id","comment?","to"}` or `{"texts":[...],"to"}` (max 60 strings of up to 300 characters) → `{"to","texts":[...]}`.
+Issue views carry `followers`, `my.follow` (signed in) and `agent: {"state","at","priority"}`; assistant comments carry
+`agent: true`, `ask` and `draft`.

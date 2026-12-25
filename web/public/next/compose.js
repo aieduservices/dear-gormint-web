@@ -1,11 +1,12 @@
 import { html } from "/next/ui.js?v=1";
 import { json, unit, levelName, districtOf, unitType } from "/next/data.js?v=1";
-import { post, get, below, scope, deleteKeys } from "/next/api.js?v=11";
-import { ensure, user } from "/next/auth.js?v=2";
-import { asMeSwitch } from "/next/anon.js?v=1";
+import { post, get, below, scope } from "/next/api.js?v=12";
+import { mine, anonymousDialog } from "/next/alerts.js?v=1";
+import { ensure, user } from "/next/auth.js?v=3";
+import { asMeSwitch } from "/next/anon.js?v=2";
 import { sheet, closeSheet, esc, toast, empty } from "/next/ui.js?v=1";
 import { icon } from "/next/icons.js?v=1";
-import { picking, subscribe } from "/next/map.js?v=2";
+import { picking, subscribe } from "/next/map.js?v=3";
 let step = 1,
   form = { text: "", title: "", cat: "", sub: "", type: "problem", severity: 2, geo: {}, media: [] },
   place,
@@ -363,11 +364,13 @@ export async function next() {
       const district = districtOf(data.unit, p);
       if (district) data.district = district;
       const i = await post("/v2/issues", data);
-      deleteKeys.set(i.id, i.deleteKey);
+      const anonymous = !data.asMe || !user();
+      mine.add(i, anonymous);
       sessionStorage.removeItem("nx-draft");
       toast("Your issue is public.");
       closeSheet();
       location.hash = "#/i/" + i.id;
+      if (anonymous && i.deleteKey) anonymousDialog(i.id);
     } catch (x) {
       toast(x.message);
     }

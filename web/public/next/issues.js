@@ -1,11 +1,13 @@
 import { html } from "/next/ui.js?v=1";
-import { get, post, del, scope, mediaUrl, deleteKeys, removeItem } from "/next/api.js?v=11";
+import { get, post, del, scope, mediaUrl, deleteKeys, removeItem } from "/next/api.js?v=12";
 import { esc, empty, skeleton, ago, toast, sheet, closeSheet, source, follow, syncFollows } from "/next/ui.js?v=1";
 import { icon } from "/next/icons.js?v=1";
 import { json, unit as findUnit, districtOf, unitType } from "/next/data.js?v=1";
-import { user } from "/next/auth.js?v=2";
-import { asMeSwitch, guestTag } from "/next/anon.js?v=1";
-import { showGeo } from "/next/map.js?v=2";
+import { user } from "/next/auth.js?v=3";
+import { asMeSwitch, guestTag } from "/next/anon.js?v=2";
+import { showGeo } from "/next/map.js?v=3";
+import { followButton, viewed, remember } from "/next/alerts.js?v=1";
+import { readerLang, autoTranslate, inReaderScript, translatePost, translateComment } from "/next/i18n.js?v=1";
 
 let active;
 let myHandle;
@@ -338,7 +340,7 @@ export async function openIssue(id) {
     sheet(
       html`<div class="sheet-head">
           <span class="eyebrow">COMMUNITY REPORT / ${esc(item.status || "open").toUpperCase()}</span>
-          <h2 id="sheet-title">${esc(item.title)}</h2>
+          <h2 id="sheet-title" translate="no">${esc(item.title)}</h2>
           <p>${esc(item.place || item.unitName || "India")}</p>
         </div>
         <div class="issue-actions">
@@ -360,13 +362,15 @@ export async function openIssue(id) {
           >
             ${icon("down", 17)} ${esc(item.down || 0)}
           </button>
-          <button data-action="share" data-id="${esc(item.id)}">${icon("share", 17)} Share</button>${follow(
+          <button data-action="share" data-id="${esc(item.id)}">${icon("share", 17)} Share</button>${followButton(item)}${follow(
             "u:" + item.unit,
             "Follow place",
           )}
         </div>
         <div class="sheet-body">
-          <p>${esc(item.text)}</p>
+          <p class="issue-text" translate="no">${esc(item.text)}</p>
+          ${wantsTranslate(item) ? html`<button type="button" class="text-button tr-toggle" data-tr-post>🌐 Translate</button>` : ""}
+          ${agentLine(item)}
           ${item.geo?.address ? html`<p class="address">${icon("pin", 18)} ${esc(item.geo.address)}</p>` : ""}${media(
             item,
           )}
@@ -416,7 +420,10 @@ export async function openIssue(id) {
         .then((profile) => syncFollows(profile.subs || [], profile.subLabels || {}))
         .catch(() => {});
     showGeo(item.geo);
+    remember(item);
+    postTranslation(item);
     await comments(item);
+    viewed(item);
     document.querySelector("#comment-form").onsubmit = async (event) => {
       event.preventDefault();
       const input = document.querySelector("#comment-text");
@@ -431,6 +438,7 @@ export async function openIssue(id) {
         if (asMe) asMe.checked = false;
         delete input.dataset.parent;
         document.querySelector("#reply-label").innerHTML = "";
+        document.querySelector("#comment-form").classList.remove("answering");
         await comments(item);
       } catch (error) {
         toast(error.message);
@@ -451,13 +459,15 @@ async function comments(item) {
       commentsData
         .map(
           (comment) =>
-            html`<article class="comment ${comment.parent ? "reply" : ""}" data-depth="${esc(comment.depth || 0)}">
+            comment.agent
+              ? agentComment(comment, item)
+              : html`<article class="comment ${comment.parent ? "reply" : ""}" data-depth="${esc(comment.depth || 0)}" data-comment="${esc(comment.id)}">
               <div class="avatar small">${icon("user", 18)}</div>
               <div>
-                <strong>${esc(comment.author?.name || "Citizen")}</strong> ${guestTag(comment)}${comment.localLabel
+                <strong ${comment.author?.handle ? 'translate="no"' : ""}>${esc(comment.author?.name || "Citizen")}</strong> ${guestTag(comment)}${comment.localLabel
                   ? html`<span class="local">${esc(comment.localLabel)}</span>`
                   : ""}
-                <p>${esc(comment.text)}</p>
+                <p class="comment-text" translate="no">${esc(comment.text)}</p>
                 ${comment.depth >= 3 ? "" : html`<button data-action="reply" data-id="${esc(comment.id)}">Reply</button>`}
                 <button data-action="comment-vote" data-id="${esc(comment.id)}" data-issue="${esc(item.id)}">
                   ${icon("up", 13)} ${esc(comment.up || 0)}
@@ -471,6 +481,8 @@ async function comments(item) {
             </article>`,
         )
         .join("") || empty("No discussion yet", "Share something useful.");
+    root.onclick = (event) => assistantAction(event, item);
+    commentTranslations(item, root);
   } catch {
     root.innerHTML = empty("Discussion is not available yet", "Please try again.");
   }
@@ -604,6 +616,7 @@ export function cancelReply() {
   if (input) delete input.dataset.parent;
   const label = document.querySelector("#reply-label");
   if (label) label.innerHTML = "";
+  document.querySelector("#comment-form")?.classList.remove("answering");
 }
 
 export async function commentVote(id, issue) {
@@ -627,4 +640,230 @@ export async function deleteComment(id, issue) {
 /** True for my named items, and for anonymous ones whose delete key this browser holds. */
 function mine(item) {
   return (!!myHandle && item.author?.handle === myHandle) || !!deleteKeys.get(item.id);
+}
+
+/* ---------- Translation of the post and its comments ---------- */
+
+function wantsTranslate(item) {
+  const text = (item.title || "") + " " + (item.text || "");
+  return readerLang() !== "en" ? !inReaderScript(text) : !inReaderScript(text, "en");
+}
+
+/** Swaps an element between its original and translated text with a "Show original" toggle. */
+function toggleText(button, parts) {
+  let translated = true;
+  button.hidden = false;
+  button.textContent = "Show original";
+  button.onclick = () => {
+    translated = !translated;
+    for (const [element, original, value] of parts) element.textContent = translated ? value : original;
+    button.textContent = translated ? "Show original" : "🌐 Show translation";
+  };
+}
+
+async function postTranslation(item, force = false) {
+  const button = document.querySelector("#sheet [data-tr-post]");
+  if (!button) return;
+  const run = async () => {
+    button.disabled = true;
+    try {
+      const out = await translatePost(item.id);
+      const title = document.querySelector("#sheet-title");
+      const text = document.querySelector("#sheet .issue-text");
+      if (!title?.isConnected) return;
+      const parts = [];
+      if (out.title) parts.push([title, item.title, out.title]);
+      if (out.text) parts.push([text, item.text, out.text]);
+      for (const [element, , value] of parts) element.textContent = value;
+      toggleText(button, parts);
+    } catch (error) {
+      if (force) toast(error.message);
+    } finally {
+      button.disabled = false;
+    }
+  };
+  button.onclick = () => run().then(() => {});
+  if (force || autoTranslate((item.title || "") + " " + (item.text || ""))) await run();
+}
+
+function commentTranslations(item, root) {
+  if (readerLang() === "en") return;
+  const queue = commentsData.filter((comment) => autoTranslate(comment.text));
+  const next = async () => {
+    const comment = queue.shift();
+    if (!comment || !root.isConnected) return;
+    const node = root.querySelector(`[data-comment="${CSS.escape(comment.id)}"]`);
+    const text = node?.querySelector(":scope > div > .comment-text");
+    if (text) {
+      try {
+        const out = await translateComment(item.id, comment.id);
+        if (out.text && text.isConnected) {
+          text.textContent = out.text;
+          const button = document.createElement("button");
+          button.type = "button";
+          button.className = "tr-toggle";
+          text.after(button);
+          toggleText(button, [[text, comment.text, out.text]]);
+        }
+      } catch {}
+    }
+    await next();
+  };
+  for (let i = 0; i < 3; i++) next();
+}
+
+/* ---------- Resolution assistant ---------- */
+
+const EMAIL = /^[^\s@<>,;"]+@[^\s@<>,;"]+\.[^\s@<>,;"]+$/;
+const emails = (list) => (Array.isArray(list) ? list : []).filter((value) => EMAIL.test(value));
+
+/** mailto: with every part encoded, so a subject or body can never add headers of its own. */
+export function mailto(draft) {
+  const enc = encodeURIComponent;
+  const query = [];
+  const cc = emails(draft.cc);
+  if (cc.length) query.push("cc=" + cc.map(enc).join(","));
+  query.push("subject=" + enc(draft.subject || ""));
+  query.push("body=" + enc(draft.body || ""));
+  return "mailto:" + emails(draft.to).map(enc).join(",") + "?" + query.join("&");
+}
+
+const STATES = {
+  new: "🤖 The assistant will look at this post soon.",
+  asking: "🤖 The assistant is waiting for an answer below.",
+  drafted: "✉️ The assistant drafted an email to the responsible office.",
+  sent: "📨 The email was sent. The assistant will follow up if there is no response.",
+  resolved: "✅ Resolved.",
+};
+function agentLine(item) {
+  const line = STATES[item.agent?.state];
+  return line ? html`<p class="agent-line">${line}</p>` : "";
+}
+
+function draftCard(draft, item, comment) {
+  const authority = draft.authority || {};
+  const sources = (authority.sources || []).map((url) => [url, safeHttps(url)]).filter(([, url]) => url);
+  const sent = item.agent?.state === "sent" || item.agent?.state === "resolved";
+  return html`<section class="draft-card" aria-label="Email draft">
+    <header><span aria-hidden="true">✉️</span> <b>Email draft</b> <small>Send it from your own email address</small></header>
+    <dl>
+      <dt>To</dt>
+      <dd translate="no">${esc(emails(draft.to).join(", ") || "—")}</dd>
+      ${emails(draft.cc).length ? html`<dt>Cc</dt><dd translate="no">${esc(emails(draft.cc).join(", "))}</dd>` : ""}
+      <dt>Subject</dt>
+      <dd translate="no">${esc(draft.subject || "")}</dd>
+    </dl>
+    <pre class="draft-body" translate="no">${esc(draft.body || "")}</pre>
+    <div class="draft-actions">
+      <a class="primary" href="${esc(mailto(draft))}" data-draft-mail>Open email app</a>
+      <button type="button" data-draft-copy="${esc(comment.id)}">Copy</button>
+      ${sent
+        ? html`<span class="draft-sent">📨 Marked as sent</span>`
+        : html`<button type="button" data-draft-sent="${esc(comment.id)}">I sent it</button>`}
+    </div>
+    ${authority.org || authority.role
+      ? html`<p class="draft-authority">
+          <b translate="no">${esc(authority.org || "")}</b>
+          ${authority.role ? html`<span>${esc(authority.role)}</span>` : ""}
+          ${authority.person ? html`<span translate="no">${esc(authority.person)}</span>` : ""}
+          ${authority.phone ? html`<a href="tel:${esc(authority.phone.replace(/[^\d+]/g, ""))}" translate="no">${esc(authority.phone)}</a>` : ""}
+          ${safeHttps(authority.portal) ? html`<a href="${esc(safeHttps(authority.portal))}" target="_blank" rel="noopener">Grievance portal ↗</a>` : ""}
+        </p>`
+      : ""}
+    ${sources.length
+      ? html`<small class="draft-sources"
+          >Sources:
+          ${sources
+            .map(([, url]) => html`<a href="${esc(url)}" target="_blank" rel="noopener nofollow" translate="no">${esc(new URL(url).hostname)}</a>`)
+            .join(" · ")}${authority.verifiedAt ? html` · <span>checked</span> ${esc(new Date(authority.verifiedAt).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }))}` : ""}</small
+        >`
+      : ""}
+  </section>`;
+}
+
+function safeHttps(value) {
+  try {
+    const url = new URL(value);
+    return url.protocol === "https:" ? url.href : "";
+  } catch {
+    return "";
+  }
+}
+
+function agentComment(comment, item) {
+  const ask = comment.ask === "location" || comment.ask === "details" ? comment.ask : "";
+  return html`<article class="comment agent ${ask ? "asking" : ""}" data-depth="${esc(comment.depth || 0)}" data-comment="${esc(comment.id)}">
+    <div class="avatar small agent-avatar" aria-hidden="true">🤖</div>
+    <div>
+      <strong>Dear Gormint Assistant</strong> <span class="agent-tag">Assistant</span>
+      <p class="comment-text" translate="no">${esc(comment.text)}</p>
+      ${ask
+        ? html`<div class="agent-ask">
+            <span>${ask === "location"
+              ? "📍 The assistant needs the exact place: a street, landmark or area."
+              : "📝 The assistant needs a few more details."}</span>
+            <button type="button" class="primary" data-agent-answer="${esc(comment.id)}" data-ask="${ask}">Answer</button>
+          </div>`
+        : ""}
+      ${comment.draft ? draftCard(comment.draft, item, comment) : ""}
+      ${comment.depth >= 3 ? "" : html`<button data-action="reply" data-id="${esc(comment.id)}">Reply</button>`}
+      <button data-action="comment-vote" data-id="${esc(comment.id)}" data-issue="${esc(item.id)}">
+        ${icon("up", 13)} ${esc(comment.up || 0)}
+      </button>
+    </div>
+  </article>`;
+}
+
+async function assistantAction(event, item) {
+  const answer = event.target.closest("[data-agent-answer]");
+  if (answer) {
+    reply(answer.dataset.agentAnswer);
+    const input = document.querySelector("#comment-text");
+    if (input && !input.value.trim()) input.value = answer.dataset.ask === "location" ? "📍 " : "";
+    const form = document.querySelector("#comment-form");
+    form?.classList.add("answering");
+    form?.scrollIntoView({ block: "center", behavior: "smooth" });
+    input?.focus();
+    return;
+  }
+  const copy = event.target.closest("[data-draft-copy]");
+  const sent = event.target.closest("[data-draft-sent]");
+  const comment = commentsData.find((c) => c.id === (copy || sent)?.dataset[copy ? "draftCopy" : "draftSent"]);
+  if (!comment?.draft) return;
+  const draft = comment.draft;
+  if (copy) {
+    const text = ["To: " + emails(draft.to).join(", "), emails(draft.cc).length ? "Cc: " + emails(draft.cc).join(", ") : "", "Subject: " + (draft.subject || ""), "", draft.body || ""]
+      .filter((line, i) => line || i === 3)
+      .join("\n");
+    try {
+      await navigator.clipboard.writeText(text);
+      toast("Email copied. Paste it into your email app.");
+    } catch {
+      toast("Copy is not available here. Use Open email app.");
+    }
+    return;
+  }
+  sent.disabled = true;
+  try {
+    if (mine(item)) {
+      const key = deleteKeys.get(item.id);
+      const out = await post("/v2/issues/" + item.id + "/agent/sent", {}, key ? { headers: { "X-Delete-Key": key } } : { auth: true });
+      item.agent = out.agent || { ...(item.agent || {}), state: "sent", at: Date.now() };
+      toast("Thank you. The assistant will follow up if there is no response.");
+    } else {
+      const created = await post("/v2/issues/" + item.id + "/comments", {
+        text: "I sent the email to " + (emails(draft.to).join(", ") || "the office") + ".",
+        parent: comment.id,
+        asMe: false,
+      });
+      deleteKeys.set(created.id, created.deleteKey);
+      toast("Thank you. Your note was added to the discussion.");
+    }
+    const line = document.querySelector("#sheet .agent-line");
+    if (line) line.outerHTML = agentLine(item);
+    await comments(item);
+  } catch (error) {
+    toast(error.message);
+    sent.disabled = false;
+  }
 }
