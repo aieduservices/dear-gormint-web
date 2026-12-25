@@ -62,7 +62,7 @@ const touched = new Set();
 
 function load(code) {
   try {
-    cache = JSON.parse(localStorage.getItem("nx-i18n-" + code) || "{}") || {};
+    cache = JSON.parse(localStorage.getItem("nx-i18n2-" + code) || "{}") || {};
   } catch {
     cache = {};
   }
@@ -75,9 +75,9 @@ function save() {
     let entries = Object.entries(cache);
     if (entries.length > 4000) entries = entries.slice(-3000);
     try {
-      localStorage.setItem("nx-i18n-" + code, JSON.stringify(Object.fromEntries(entries)));
+      localStorage.setItem("nx-i18n2-" + code, JSON.stringify(Object.fromEntries(entries)));
     } catch {
-      localStorage.removeItem("nx-i18n-" + code);
+      localStorage.removeItem("nx-i18n2-" + code);
     }
   }, 400);
 }
@@ -128,18 +128,41 @@ function apply(target, text, translated) {
   else target.node.data = value;
 }
 
+// Brand names stay as they are; they are swapped for tokens the translator leaves alone.
+const BRANDS = [["Dear Gormint", "DGXBRANDA"], ["Dear Government", "DGXBRANDB"]];
+const protect = (text) => BRANDS.reduce((t, [name, token]) => t.split(name).join(token), text);
+const unprotect = (text) => BRANDS.reduce((t, [name, token]) => t.split(token).join(name), text);
+// Short labels machine translation gets wrong (e.g. "Following" as "the following").
+const GLOSSARY = {
+  hi: { Following: "फ़ॉलो किए गए", Explore: "एक्सप्लोर", Follow: "फ़ॉलो करें", Trending: "ट्रेंडिंग", "For you": "आपके लिए", "My feed": "मेरी फ़ीड" },
+};
+function glossary(text, code) {
+  const words = GLOSSARY[code];
+  if (!words) return null;
+  const [, lead, core] = text.match(/^([^\p{L}]*)(.*)$/u);
+  return words[core] != null ? lead + words[core] : null;
+}
+
 async function flush() {
   if (lang === "en" || !waiting.size) return;
   const code = lang;
+  for (const [text, targets] of [...waiting]) {
+    const fixed = glossary(text, code);
+    if (fixed == null) continue;
+    waiting.delete(text);
+    cache[text] = fixed;
+    for (const target of targets) apply(target, text, fixed);
+  }
   const texts = [...waiting.keys()].slice(0, BATCH);
   const targets = texts.map((t) => waiting.get(t));
   texts.forEach((t) => waiting.delete(t));
   if (waiting.size) flushTimer = setTimeout(flush, 50);
+  if (!texts.length) return save();
   try {
-    const out = await post("/v2/translate", { texts, to: code }, { quiet: true });
+    const out = await post("/v2/translate", { texts: texts.map(protect), to: code }, { quiet: true });
     if (code !== lang) return;
     texts.forEach((text, i) => {
-      const value = out.texts?.[i];
+      const value = typeof out.texts?.[i] === "string" ? unprotect(out.texts[i]) : out.texts?.[i];
       if (typeof value !== "string" || !value.trim()) return failed.add(text);
       cache[text] = value;
       for (const target of targets[i]) apply(target, text, value);

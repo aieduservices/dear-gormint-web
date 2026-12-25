@@ -6,8 +6,8 @@ import { json, unit as findUnit, districtOf, unitType } from "/next/data.js?v=1"
 import { user } from "/next/auth.js?v=3";
 import { asMeSwitch, guestTag } from "/next/anon.js?v=2";
 import { showGeo } from "/next/map.js?v=3";
-import { followButton, viewed, remember } from "/next/alerts.js?v=1";
-import { readerLang, autoTranslate, inReaderScript, translatePost, translateComment } from "/next/i18n.js?v=1";
+import { followButton, viewed, remember } from "/next/alerts.js?v=2";
+import { readerLang, autoTranslate, inReaderScript, translatePost, translateComment } from "/next/i18n.js?v=2";
 
 let active;
 let myHandle;
