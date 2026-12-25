@@ -420,6 +420,7 @@ export async function openIssue(id) {
         .then((profile) => syncFollows(profile.subs || [], profile.subLabels || {}))
         .catch(() => {});
     showGeo(item.geo);
+    departmentOfficer(item);
     remember(item);
     postTranslation(item);
     await comments(item);
@@ -640,6 +641,40 @@ export async function deleteComment(id, issue) {
 /** True for my named items, and for anonymous ones whose delete key this browser holds. */
 function mine(item) {
   return (!!myHandle && item.author?.handle === myHandle) || !!deleteKeys.get(item.id);
+}
+
+/* ---------- The post topic's department officer ---------- */
+
+/** Replaces the responsible card with the officer of the post's topic department (e.g. SP for police) when known. */
+async function departmentOfficer(item) {
+  if (!item.cat || !item.unit) return;
+  try {
+    const query = new URLSearchParams({ unit: item.unit });
+    const district = item.district || districtOf(item.unit, item.path || []);
+    if (district) query.set("district", district);
+    const directory = await get("/v2/directory?" + query);
+    const dept = (directory.departments || []).find((d) => d.cat === item.cat);
+    const entries = dept?.entries || [];
+    const officer = entries.find((e) => e.email || e.phone) || entries.find((e) => e.person || e.org);
+    const card = document.querySelector("#sheet .responsible");
+    if (!officer || !card || active?.id !== item.id) return;
+    const email = EMAIL.test(officer.email || "") ? officer.email : "";
+    const sources = (officer.sources || []).map(safeHttps).filter(Boolean);
+    card.classList.add("dept-officer");
+    card.querySelector("div").innerHTML = html`<small class="dept-label">${esc(dept.label || "Department")}</small>
+      <strong>${esc(officer.label || officer.role || "")}${officer.org ? html`, <span>${esc(officer.org)}</span>` : ""}</strong>
+      ${officer.person ? html`<small translate="no">${esc(officer.person)}</small>` : ""}
+      ${officer.phone || email ? html`<small translate="no">${[officer.phone, email].filter(Boolean).map(esc).join(" · ")}</small>` : ""}
+      <span class="dept-contact">
+        ${officer.phone ? html`<a href="tel:${esc(String(officer.phone).replace(/[^\d+]/g, ""))}">📞 Call</a>` : ""}
+        ${email ? html`<a href="mailto:${esc(encodeURIComponent(email))}">✉️ Email</a>` : ""}
+      </span>
+      ${sources.length
+        ? html`<small class="source">${sources.map((u) => html`<a href="${esc(u)}" target="_blank" rel="noopener nofollow" translate="no">${esc(new URL(u).hostname)}</a>`).join(" · ")}</small>`
+        : ""}`;
+  } catch {
+    // The open-data card stays.
+  }
 }
 
 /* ---------- Translation of the post and its comments ---------- */

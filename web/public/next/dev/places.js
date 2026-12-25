@@ -120,6 +120,31 @@ const WORKS = {
   ],
 };
 
+// Department officers for Hazaribagh district (samples), one chain per topic.
+const dept = (cat, label, entries, missing = []) => ({ cat, label, entries, missing });
+const DEPARTMENTS = [
+  dept("police", "Police", [
+    entry("sp", "Superintendent of Police", { org: "Hazaribagh Police", person: "Sample SP", email: "sp-hzb@example.gov.in", phone: "06546-000500", portal: "https://hazaribagpolice.example.gov.in/", sources: ["https://hazaribag.nic.in/police/"] }),
+  ], ["sho"]),
+  dept("health", "Health", [
+    entry("civil_surgeon", "Civil Surgeon", { org: "Sadar Hospital, Hazaribagh", person: "Sample Civil Surgeon", email: "cs-hzb@example.gov.in", phone: "06546-000600", sources: ["https://hazaribag.nic.in/health/"] }),
+  ]),
+  dept("education", "Education", [
+    entry("deo", "District Education Officer", { org: "Education Department, Hazaribagh", email: "deo-hzb@example.gov.in", sources: ["https://hazaribag.nic.in/education/"], method: "directory", confidence: 0.6 }),
+  ], ["beo"]),
+  dept("electricity", "Electricity", [
+    entry("ee_electricity", "Executive Engineer (Electric Supply Division)", { org: "Jharkhand Bijli Vitran Nigam, Hazaribagh", phone: "06546-000700", sources: ["https://jbvnl.example.gov.in/"] }),
+  ]),
+  dept("water", "Water & drainage", [], [{ role: "ee_phed", label: "Executive Engineer (PHED, water)" }]),
+  dept("roads", "Roads & transport", [
+    entry("ee_pwd", "Executive Engineer (Road Construction)", { org: "Road Construction Department, Hazaribagh", person: "Sample EE", email: "ee-rcd-hzb@example.gov.in", phone: "06546-000800", sources: ["https://rcd.example.gov.in/"] }),
+  ]),
+];
+const DEPT_FALLBACKS = {
+  ee_phed: { role: "collector", label: "Deputy Commissioner (District Collector)", org: "District Administration, Hazaribagh", person: "Sample Officer (DC)", email: "dc-hzb@example.gov.in", phone: "06546-000200" },
+  sho: { role: "sp", label: "Superintendent of Police", org: "Hazaribagh Police", person: "Sample SP", email: "sp-hzb@example.gov.in", phone: "06546-000500" },
+};
+
 export function directory(unit) {
   const d = DIRECTORY[unit] || DIRECTORY[unit?.startsWith("G") || unit?.startsWith("V") || unit?.startsWith("B") ? "G930101" : "U802"];
   const p = PLACES.find((x) => x.unit === unit);
@@ -130,6 +155,8 @@ export function directory(unit) {
     branches: { legislative: d.legislative, executive: d.executive, judiciary: d.judiciary },
     missing: d.missing,
     candidates: d.candidates || {},
+    departments: DEPARTMENTS,
+    fallbacks: DEPT_FALLBACKS,
   };
 }
 

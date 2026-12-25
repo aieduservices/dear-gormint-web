@@ -162,3 +162,30 @@
 .draft-intended { display: block; line-height: 1.5; margin: 0 0 10px; padding: 8px 10px; border-left: 3px solid var(--amber); border-radius: 4px; background: #ffb02012; color: #e2e8e2; font-size: 13px; }
 .draft-intended small { display: block; margin-top: 2px; color: #a7adad; }
 .draft-help { margin: 10px 0; padding: 8px 10px; border: 1px solid #ffb02055; border-radius: 8px; background: #ffb0200d; color: #e2e8e2; font-size: 13px; }
+
+/* Departments: topic chips that open each department's officers */
+.px-branch[data-branch="departments"] { --tone: #4fd27b; }
+.px-dept-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.px-dept {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 38px;
+  padding: 0 12px;
+  border: 1px solid #2f383c;
+  border-radius: 99px;
+  background: #171b1e;
+  color: var(--white);
+  font: 600 13px var(--font);
+  cursor: pointer;
+}
+.px-dept[aria-expanded="true"] { border-color: #4fd27b; background: #4fd27b1a; color: #a8f0c0; }
+.px-dept-open { min-width: 20px; padding: 0 6px; border-radius: 99px; background: #ff4d8d; color: #fff; font-size: 11px; line-height: 20px; text-align: center; }
+.px-dept-wait { font-style: normal; font-size: 12px; opacity: 0.8; }
+.px-dept-body { display: grid; gap: 10px; margin-top: 4px; }
+.px-dept-body[hidden] { display: none; }
+.px-dept-body h3 { margin: 4px 0 0; font: 700 18px var(--display); }
+
+.dept-label { display: block; color: #a8f0c0 !important; font-weight: 700; }
+.dept-contact { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0 2px; }
+.dept-contact a { padding: 5px 12px; border: 1px solid #3a484c; border-radius: 99px; color: var(--amber); font-size: 12px; font-weight: 700; text-decoration: none; }

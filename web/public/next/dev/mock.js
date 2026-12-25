@@ -229,8 +229,17 @@ export async function request(path, { method = "GET", body = {}, headers = {} } 
       basis: "Local body responsibility",
       url: "https://lgdirectory.gov.in/",
     };
-  if (route === "/v2/stats")
-    return { open: 2, closed: 0, byCat: { water: { open: 1, closed: 0 }, electricity: { open: 1, closed: 0 } } };
+  if (route === "/v2/stats") {
+    const id = params.get("unit");
+    if (!id || id === "IN" || id.startsWith("G25") || id.startsWith("D549"))
+      return { open: 2, closed: 0, byCat: { water: { open: 1, closed: 0 }, electricity: { open: 1, closed: 0 } } };
+    const byCat = {};
+    for (const item of [...saved.values(), ...issues].filter((x) => x.unit === id || x.path?.includes(id))) {
+      byCat[item.cat] ||= { open: 0, closed: 0 };
+      byCat[item.cat][item.status === "closed" ? "closed" : "open"]++;
+    }
+    return { open: Object.values(byCat).reduce((n, c) => n + c.open, 0), closed: Object.values(byCat).reduce((n, c) => n + c.closed, 0), byCat };
+  }
   if (route === "/v2/map") return { children: {} };
   if (route === "/v1/potholes") return { items: [] };
   if (route === "/v2/feed" || route === "/v2/issues" || route === "/v2/videos") {
