@@ -416,9 +416,11 @@ export async function account() {
         <button class="primary" type="submit">Save changes</button>
       </form>
       <div class="auth-links">
-        <button data-action="verify">Resend verification email</button>
-        <button data-action="signout">Sign out</button>
-        <button class="danger" data-action="delete-account">Delete account</button>
+        ${value?.app
+          ? html`<p class="muted">You are signed in through the app. Sign out or delete your account on its Me page.</p>`
+          : html`<button data-action="verify">Resend verification email</button>
+              <button data-action="signout">Sign out</button>
+              <button class="danger" data-action="delete-account">Delete account</button>`}
       </div>`,
   );
   const api = await import("/next/api.js?v=15");
@@ -466,6 +468,11 @@ export async function deleteAccountConfirm() {
   const api = await import("/next/api.js?v=15");
   try {
     await api.del("/v2/me", { auth: true });
+    const app = await fetch(configured("APP") + "/me", {
+      method: "DELETE",
+      headers: { Authorization: "Bearer " + (await token()) },
+    });
+    if (!app.ok && app.status !== 404) throw Error("Your account was not fully deleted. Try again.");
     await firebase("delete", { idToken: await token() });
     signout();
     closeSheet();
