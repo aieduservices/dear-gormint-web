@@ -65,8 +65,8 @@ function route() {
     return;
   }
   closeSheet();
-  if (h === "/feed") {
-    // My feed is the video feed; keep old links working.
+  if (h === "/feed" || !h || h === "/") {
+    // The feed is the landing page; "#/feed" is an old link.
     location.replace("#/videos");
     return;
   }
@@ -80,7 +80,7 @@ function route() {
   }
   setNav("explore");
   // Explore is search first: a place page with the people responsible; the map only on request.
-  const placeMode = !h || h === "/" || h === "/explore" || h.startsWith("/place/");
+  const placeMode = h === "/explore" || h.startsWith("/place/");
   document.body.classList.toggle("place-mode", placeMode);
   if (!placeMode) leavePlace();
   if (placeMode) {
